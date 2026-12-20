@@ -1,6 +1,6 @@
 {
   "name": "@blueheart0/color-picker-core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Framework-agnostic color picker logic (HSV/RGB/HEX, controller, EyeDropper)",
   "license": "MIT",
   "author": "blueheart0 (https://github.com/blueheart0)",

@@ -1,8 +1,21 @@
+import { svelte } from "@sveltejs/vite-plugin-svelte";
+import react from "@vitejs/plugin-react";
+import vue from "@vitejs/plugin-vue";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
+  plugins: [react(), vue(), svelte()],
+  resolve: {
+    conditions: ["browser"],
+    dedupe: ["react", "react-dom", "vue", "svelte"],
+  },
   test: {
-    include: ["packages/*/src/**/*.test.ts"],
-    coverage: { provider: "v8", include: ["packages/core/src/**"], exclude: ["**/*.test.ts"] },
+    environment: "jsdom",
+    include: ["packages/*/src/**/*.test.{ts,tsx}"],
+    coverage: {
+      provider: "v8",
+      include: ["packages/core/src/**"],
+      exclude: ["**/*.test.ts", "**/*.css"],
+    },
   },
 });

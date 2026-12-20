@@ -8,6 +8,25 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - unreleased
+
+### Added
+
+- Self-contained `styles.css` exported from all 4 packages (`./styles.css`) with `--cp-*` custom properties, automatic shadcn/ui variable bridging, dark-mode checkerboard/surface fallbacks, and built-in theme presets (`neutral`, `ocean`, `emerald`, `amber`, `rose`).
+- `disabled` and `theme` props across React, Vue 3, and Svelte wrappers, plus `A%` numeric alpha channel input when `enableAlpha` is enabled.
+- `stepSVFromKey` helper in `@blueheart0/color-picker-core` supporting `Arrow*`, `Home`, `End`, `PageUp`, and `PageDown`.
+- Component rendering, interaction, and `axe-core` accessibility tests for React, Vue 3, and Svelte, plus full `attw --profile esm-only` checks in `scripts/check-packages.mjs`.
+- Upgraded interactive docs & playground site with light/system/dark toggle, EN/KO switcher, color inspector, and live framework snippet generator.
+
+### Fixed
+
+- Typing a 6-digit hex code (e.g. `#abcdef`) no longer gets overwritten mid-typing when passing through `#abc`.
+- `clamp()` and `pointToSV()` now guard against `NaN`, `Infinity`, and zero-sized bounding rects.
+- Range slider thumbs are vertically centered across WebKit and Firefox; alpha slider no longer leaves baseline gap below the track.
+- EyeDropper support detection is now SSR-safe (deferred to client mount) with an inline SVG pipette icon.
+- Pointer cancel / lost pointer capture now safely reset dragging state; keyboard range changes commit to `recentColors`.
+- Fixed `attw --profile esm-only` resolution for `@blueheart0/color-picker-vue` and `@blueheart0/color-picker-svelte`.
+
 ## [0.1.0] - 2026-12-20
 
 ### Added

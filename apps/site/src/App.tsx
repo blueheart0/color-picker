@@ -1,0 +1,579 @@
+import {
+  ColorPicker,
+  type ColorPickerTheme,
+  formatRgb,
+  parseColor,
+  rgbaToHex,
+  rgbToHsv,
+} from "@blueheart0/color-picker-react";
+import { useEffect, useMemo, useState } from "react";
+
+type Lang = "en" | "ko";
+type Scheme = "light" | "system" | "dark";
+type DemoTab = "react" | "vue" | "svelte";
+type SnippetTab = "react" | "vue" | "svelte" | "core";
+
+const THEMES: readonly ColorPickerTheme[] = ["neutral", "ocean", "emerald", "amber", "rose"];
+const SWATCHES = ["#336699", "#7C3AED", "#10B981", "#F59E0B", "#EF4444", "#111827"];
+
+const COPY = {
+  en: {
+    lead: "A shadcn-style color picker built on one framework-agnostic core, with thin wrappers for React, Vue 3 and Svelte.",
+    nav: { playground: "Playground", api: "API", theming: "Theming" },
+    scheme: { light: "Light", system: "System", dark: "Dark" },
+    toggleLang: "한국어",
+    playground: {
+      title: "Interactive Playground",
+      alpha: "Enable alpha",
+      disabled: "Disabled",
+      theme: "Theme preset",
+      presets: "Quick presets",
+      inspector: "Color values",
+      copy: "Copy",
+      copied: "Copied",
+      hint: "Drag or use Arrow/Home/End/PageUp/PageDown inside the saturation/brightness area. Type #abc or #abcdef freely without premature overwriting.",
+      vueNote: "Live Vue 3 component served from Storybook, synced to the current site color scheme.",
+      svelteNote: "Live Svelte component served from Storybook, synced to the current site color scheme.",
+    },
+    install: {
+      title: "Quick start",
+      desc: "Each package ships self-contained styles that bridge shadcn/ui CSS variables automatically — no Tailwind @source configuration required.",
+    },
+    api: {
+      title: "API & Core utilities",
+      propCol: "Prop",
+      typeCol: "Type",
+      defaultCol: "Default",
+      descCol: "Description",
+    },
+    theming: {
+      title: "Theming & Dark mode",
+      desc: "Override any --cp-* custom property or let it inherit shadcn/ui variables (--popover, --background, --border, --input, --ring, --radius).",
+    },
+    footer: "MIT License © blueheart0",
+  },
+  ko: {
+    lead: "프레임워크 무관한 단일 코어 위에 React, Vue 3, Svelte 얇은 래퍼를 올린 shadcn 스타일 컬러 피커입니다.",
+    nav: { playground: "플레이그라운드", api: "API", theming: "테마" },
+    scheme: { light: "라이트", system: "시스템", dark: "다크" },
+    toggleLang: "English",
+    playground: {
+      title: "인터랙티브 플레이그라운드",
+      alpha: "알파(투명도) 사용",
+      disabled: "비활성화",
+      theme: "테마 프리셋",
+      presets: "빠른 색상",
+      inspector: "색상 값",
+      copy: "복사",
+      copied: "복사됨",
+      hint: "채도/명도 영역에서 드래그하거나 방향키·Home·End·PageUp·PageDown으로 조작할 수 있습니다. #abc 같은 중간 값 입력 시 포커스 중에는 강제 치환되지 않습니다.",
+      vueNote: "Storybook에서 빌드된 실제 Vue 3 컴포넌트이며 사이트 다크/라이트 모드와 자동 동기화됩니다.",
+      svelteNote: "Storybook에서 빌드된 실제 Svelte 컴포넌트이며 사이트 다크/라이트 모드와 자동 동기화됩니다.",
+    },
+    install: {
+      title: "빠른 시작",
+      desc: "모든 패키지는 자체 완결형 styles.css를 포함하며 shadcn/ui CSS 변수를 자동으로 이어받습니다. Tailwind @source 설정 없이도 바로 동작합니다.",
+    },
+    api: {
+      title: "API 및 코어 유틸리티",
+      propCol: "Prop",
+      typeCol: "타입",
+      defaultCol: "기본값",
+      descCol: "설명",
+    },
+    theming: {
+      title: "테마 및 다크 모드",
+      desc: "--cp-* 커스텀 프로퍼티를 직접 재정의하거나 shadcn/ui 토큰(--popover, --background, --border, --input, --ring, --radius)을 그대로 상속할 수 있습니다.",
+    },
+    footer: "MIT 라이선스 © blueheart0",
+  },
+} as const;
+
+function useSystemDark() {
+  const [dark, setDark] = useState(() =>
+    typeof window !== "undefined" ? window.matchMedia("(prefers-color-scheme: dark)").matches : false,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = (e: MediaQueryListEvent) => setDark(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+  return dark;
+}
+
+export function App() {
+  const [lang, setLang] = useState<Lang>(() => {
+    if (typeof window === "undefined") return "en";
+    return new URLSearchParams(window.location.search).get("lang") === "ko" ? "ko" : "en";
+  });
+  const [scheme, setScheme] = useState<Scheme>(() => {
+    if (typeof window === "undefined") return "system";
+    try {
+      const s = localStorage.getItem("cp-site-scheme");
+      if (s === "light" || s === "dark" || s === "system") return s;
+    } catch {
+      // ignore storage errors
+    }
+    return "system";
+  });
+  const systemDark = useSystemDark();
+  const isDark = scheme === "dark" || (scheme === "system" && systemDark);
+
+  const [demoTab, setDemoTab] = useState<DemoTab>("react");
+  const [snippetTab, setSnippetTab] = useState<SnippetTab>("react");
+  const [color, setColor] = useState("#336699");
+  const [recent, setRecent] = useState<string[]>(["#336699", "#7C3AED", "#10B981", "#F59E0B"]);
+  const [enableAlpha, setEnableAlpha] = useState(true);
+  const [disabled, setDisabled] = useState(false);
+  const [theme, setTheme] = useState<ColorPickerTheme>("neutral");
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  const t = COPY[lang];
+  const base = import.meta.env.BASE_URL;
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    const url = new URL(window.location.href);
+    if (lang === "ko") url.searchParams.set("lang", "ko");
+    else url.searchParams.delete("lang");
+    window.history.replaceState({}, "", url.toString());
+  }, [lang]);
+
+  useEffect(() => {
+    try {
+      if (scheme === "system") localStorage.removeItem("cp-site-scheme");
+      else localStorage.setItem("cp-site-scheme", scheme);
+    } catch {
+      // ignore storage errors
+    }
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+    if (meta) meta.content = scheme === "system" ? "light dark" : scheme;
+    document.documentElement.classList.toggle("dark", isDark);
+    document.documentElement.style.colorScheme = isDark ? "dark" : "light";
+  }, [scheme, isDark]);
+
+  const parsed = useMemo(() => {
+    const rgba = parseColor(color) ?? { r: 51, g: 102, b: 153, a: 1 };
+    const hsva = rgbToHsv(rgba);
+    return {
+      rgba,
+      hsva,
+      hex: rgbaToHex(rgba, enableAlpha),
+      rgb: formatRgb(rgba),
+      hsv: `hsv(${Math.round(hsva.h)}, ${Math.round(hsva.s * 100)}%, ${Math.round(hsva.v * 100)}%)`,
+    };
+  }, [color, enableAlpha]);
+
+  const copy = async (key: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedKey(key);
+      window.setTimeout(() => setCopiedKey((cur) => (cur === key ? null : cur)), 1400);
+    } catch {
+      // clipboard blocked
+    }
+  };
+
+  const snippets = useMemo<Record<SnippetTab, string>>(() => {
+    const themeAttr = theme === "neutral" ? "" : ` theme="${theme}"`;
+    const alphaAttr = enableAlpha ? " enableAlpha" : "";
+    const alphaVue = enableAlpha ? " enable-alpha" : "";
+    const disAttr = disabled ? " disabled" : "";
+    return {
+      react: `import { useState } from "react";
+import { ColorPicker } from "@blueheart0/color-picker-react";
+import "@blueheart0/color-picker-react/styles.css";
+
+export function Example() {
+  const [color, setColor] = useState("${parsed.hex}");
+  const [recent, setRecent] = useState<string[]>([]);
+
+  return (
+    <ColorPicker
+      value={color}
+      onChange={setColor}${alphaAttr}${disAttr}${themeAttr}
+      recentColors={recent}
+      onRecentColorsChange={setRecent}
+    />
+  );
+}`,
+      vue: `<script setup lang="ts">
+import { ref } from "vue";
+import { ColorPicker } from "@blueheart0/color-picker-vue";
+import "@blueheart0/color-picker-vue/styles.css";
+
+const color = ref("${parsed.hex}");
+const recent = ref<string[]>([]);
+</script>
+
+<template>
+  <ColorPicker
+    v-model="color"
+    v-model:recent-colors="recent"${alphaVue}${disAttr}${themeAttr}
+  />
+</template>`,
+      svelte: `<script lang="ts">
+  import { ColorPicker } from "@blueheart0/color-picker-svelte";
+  import "@blueheart0/color-picker-svelte/styles.css";
+
+  let color = "${parsed.hex}";
+  let recent: string[] = [];
+</script>
+
+<ColorPicker
+  bind:value={color}
+  bind:recentColors={recent}${alphaAttr}${disAttr}${themeAttr}
+/>`,
+      core: `import { ColorController, stepSVFromKey } from "@blueheart0/color-picker-core";
+
+const controller = new ColorController("${parsed.hex}");
+controller.subscribe((snap) => {
+  console.log(snap.hex, snap.hexa, snap.rgbString, snap.hsva);
+});
+
+controller.setHue(${Math.round(parsed.hsva.h)});
+controller.setRgb(${parsed.rgba.r}, ${parsed.rgba.g}, ${parsed.rgba.b});
+const next = stepSVFromKey("ArrowRight", controller.snapshot.hsva, false);`,
+    };
+  }, [parsed, enableAlpha, disabled, theme]);
+
+  const iframeStory = enableAlpha ? "colorpicker--with-alpha" : "colorpicker--default";
+  const iframeSrc = `${base}storybook/${demoTab}/iframe.html?id=${iframeStory}&viewMode=story&globals=theme:${isDark ? "dark" : "light"}`;
+
+  return (
+    <div className="site-shell">
+      <header className="site-header">
+        <div className="site-header-inner">
+          <div className="brand-group">
+            <a className="brand" href="#top">
+              <span className="brand-dot" style={{ background: parsed.rgb }} aria-hidden="true" />
+              <span>color-picker</span>
+            </a>
+            <span className="version-badge">v0.2.0</span>
+          </div>
+
+          <nav className="site-nav" aria-label="Primary">
+            <a href="#playground">{t.nav.playground}</a>
+            <a href="#api">{t.nav.api}</a>
+            <a href="#theming">{t.nav.theming}</a>
+            <a href={`${base}storybook/react/`}>Storybook</a>
+            <a href="https://github.com/blueheart0/color-picker" target="_blank" rel="noreferrer">
+              GitHub
+            </a>
+            <a href="https://www.npmjs.com/package/@blueheart0/color-picker-react" target="_blank" rel="noreferrer">
+              npm
+            </a>
+          </nav>
+
+          <div className="header-controls">
+            <fieldset className="segmented" aria-label="Color scheme">
+              {(["light", "system", "dark"] as const).map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  aria-pressed={scheme === s}
+                  onClick={() => setScheme(s)}
+                  className={scheme === s ? "is-active" : ""}
+                >
+                  {t.scheme[s]}
+                </button>
+              ))}
+            </fieldset>
+            <button type="button" className="btn-outline" onClick={() => setLang(lang === "en" ? "ko" : "en")}>
+              {t.toggleLang}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main id="top" className="site-main">
+        <section className="hero">
+          <h1>color-picker</h1>
+          <p className="hero-lead">{t.lead}</p>
+          <div className="hero-links">
+            <a className="btn-primary" href="#playground">
+              {t.nav.playground}
+            </a>
+            <a className="btn-outline" href={`${base}storybook/react/`}>
+              Storybook · React
+            </a>
+            <a className="btn-outline" href={`${base}storybook/vue/`}>
+              Storybook · Vue
+            </a>
+            <a className="btn-outline" href={`${base}storybook/svelte/`}>
+              Storybook · Svelte
+            </a>
+          </div>
+        </section>
+
+        <section id="playground" className="section">
+          <div className="section-head">
+            <h2>{t.playground.title}</h2>
+            <div className="tabs" role="tablist" aria-label="Framework preview">
+              {(["react", "vue", "svelte"] as const).map((fw) => (
+                <button
+                  key={fw}
+                  type="button"
+                  role="tab"
+                  aria-selected={demoTab === fw}
+                  className={demoTab === fw ? "is-active" : ""}
+                  onClick={() => {
+                    setDemoTab(fw);
+                    setSnippetTab(fw);
+                  }}
+                >
+                  {fw === "react" ? "React (Live)" : fw === "vue" ? "Vue 3" : "Svelte"}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="playground-grid">
+            <div className="card preview-card">
+              {demoTab === "react" ? (
+                <div className="picker-stage">
+                  <ColorPicker
+                    value={color}
+                    onChange={setColor}
+                    enableAlpha={enableAlpha}
+                    disabled={disabled}
+                    theme={theme}
+                    recentColors={recent}
+                    onRecentColorsChange={setRecent}
+                  />
+                </div>
+              ) : (
+                <div className="iframe-stage">
+                  <iframe
+                    key={`${demoTab}-${isDark}-${enableAlpha}`}
+                    src={iframeSrc}
+                    title={`${demoTab} color picker`}
+                  />
+                  <p className="muted-note">{demoTab === "vue" ? t.playground.vueNote : t.playground.svelteNote}</p>
+                </div>
+              )}
+
+              <div className="controls-bar">
+                <label className="check-label">
+                  <input type="checkbox" checked={enableAlpha} onChange={(e) => setEnableAlpha(e.target.checked)} />
+                  <span>{t.playground.alpha}</span>
+                </label>
+                <label className="check-label">
+                  <input type="checkbox" checked={disabled} onChange={(e) => setDisabled(e.target.checked)} />
+                  <span>{t.playground.disabled}</span>
+                </label>
+              </div>
+
+              <div className="control-row">
+                <span className="control-label">{t.playground.theme}</span>
+                <div className="chip-row">
+                  {THEMES.map((item) => (
+                    <button
+                      key={item}
+                      type="button"
+                      className={`chip ${theme === item ? "is-active" : ""}`}
+                      onClick={() => setTheme(item)}
+                    >
+                      {item}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="control-row">
+                <span className="control-label">{t.playground.presets}</span>
+                <div className="swatch-row">
+                  {SWATCHES.map((hex) => (
+                    <button
+                      key={hex}
+                      type="button"
+                      className="preset-dot"
+                      style={{ background: hex }}
+                      aria-label={`Set color ${hex}`}
+                      onClick={() => {
+                        setColor(hex);
+                        setRecent((prev) => [hex, ...prev.filter((c) => c.toUpperCase() !== hex)].slice(0, 8));
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <p className="muted-note">{t.playground.hint}</p>
+            </div>
+
+            <div className="side-stack">
+              <div className="card">
+                <div className="card-title">{t.playground.inspector}</div>
+                <div className="value-list">
+                  {[
+                    ["HEX", parsed.hex],
+                    ["RGB", parsed.rgb],
+                    ["HSV", parsed.hsv],
+                  ].map(([label, val]) => (
+                    <div key={label} className="value-row">
+                      <span className="value-label">{label}</span>
+                      <code className="value-code">{val}</code>
+                      <button type="button" className="btn-xs" onClick={() => copy(label, val)}>
+                        {copiedKey === label ? t.playground.copied : t.playground.copy}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="card code-card">
+                <div className="code-head">
+                  <div className="tabs tabs-sm" role="tablist" aria-label="Code snippet">
+                    {(["react", "vue", "svelte", "core"] as const).map((fw) => (
+                      <button
+                        key={fw}
+                        type="button"
+                        role="tab"
+                        aria-selected={snippetTab === fw}
+                        className={snippetTab === fw ? "is-active" : ""}
+                        onClick={() => setSnippetTab(fw)}
+                      >
+                        {fw === "core" ? "Core" : fw === "vue" ? "Vue" : fw === "react" ? "React" : "Svelte"}
+                      </button>
+                    ))}
+                  </div>
+                  <button type="button" className="btn-xs" onClick={() => copy("snippet", snippets[snippetTab])}>
+                    {copiedKey === "snippet" ? t.playground.copied : t.playground.copy}
+                  </button>
+                </div>
+                <pre className="code-block">
+                  <code>{snippets[snippetTab]}</code>
+                </pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="section">
+          <h2>{t.install.title}</h2>
+          <p className="muted-note">{t.install.desc}</p>
+          <pre className="code-block">
+            <code>{`pnpm add @blueheart0/color-picker-react   # or -vue / -svelte
+pnpm add @blueheart0/color-picker-core    # logic only
+
+// Import once (standalone CSS, auto-bridges shadcn/ui tokens):
+import "@blueheart0/color-picker-react/styles.css";`}</code>
+          </pre>
+        </section>
+
+        <section id="api" className="section">
+          <h2>{t.api.title}</h2>
+          <div className="table-wrap">
+            <table className="api-table">
+              <thead>
+                <tr>
+                  <th>{t.api.propCol}</th>
+                  <th>{t.api.typeCol}</th>
+                  <th>{t.api.defaultCol}</th>
+                  <th>{t.api.descCol}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <code>value</code> / <code>v-model</code>
+                  </td>
+                  <td>
+                    <code>string</code>
+                  </td>
+                  <td>
+                    <code>"#FF0000"</code>
+                  </td>
+                  <td>{lang === "ko" ? "제어 색상 값 (`#RRGGBB` / `#RRGGBBAA`)" : "Controlled color value."}</td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>enableAlpha</code>
+                  </td>
+                  <td>
+                    <code>boolean</code>
+                  </td>
+                  <td>
+                    <code>false</code>
+                  </td>
+                  <td>
+                    {lang === "ko" ? "알파 슬라이더 및 A% 숫자 입력 표시" : "Show alpha slider and A% numeric input."}
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>disabled</code>
+                  </td>
+                  <td>
+                    <code>boolean</code>
+                  </td>
+                  <td>
+                    <code>false</code>
+                  </td>
+                  <td>{lang === "ko" ? "모든 인터랙션 비활성화" : "Disable all controls and pointer drag."}</td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>theme</code>
+                  </td>
+                  <td>
+                    <code>"neutral" | "ocean" | "emerald" | "amber" | "rose"</code>
+                  </td>
+                  <td>
+                    <code>"neutral"</code>
+                  </td>
+                  <td>{lang === "ko" ? "내장 테두리/포커스 링 프리셋" : "Built-in border and focus-ring preset."}</td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>recentColors</code>
+                  </td>
+                  <td>
+                    <code>string[]</code>
+                  </td>
+                  <td>
+                    <code>[]</code>
+                  </td>
+                  <td>{lang === "ko" ? "최근 사용 색상 스와치 목록" : "Recent color swatches under inputs."}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="theming" className="section">
+          <h2>{t.theming.title}</h2>
+          <p className="muted-note">{t.theming.desc}</p>
+          <pre className="code-block">
+            <code>{`:root {
+  --cp-width: 16rem;
+  --cp-radius: var(--radius, 0.5rem);
+  --cp-bg: var(--popover, oklch(1 0 0));
+  --cp-fg: var(--popover-foreground, oklch(0.145 0 0));
+  --cp-border: var(--border, oklch(0.922 0 0));
+  --cp-input-border: var(--input, oklch(0.922 0 0));
+  --cp-ring: var(--ring, oklch(0.708 0 0));
+  --cp-checker-a: oklch(0.86 0 0);
+  --cp-checker-b: transparent;
+}
+
+/* Public [data-slot] selectors:
+   color-picker, area, sv-thumb, hue-slider, alpha-wrap, alpha-slider,
+   hex-row, eyedropper, swatch, hex-input, channels, channel-{r,g,b,a},
+   recent, recent-swatch */`}</code>
+          </pre>
+        </section>
+      </main>
+
+      <footer className="site-footer">
+        <span>{t.footer}</span>
+        <span>
+          <a href="https://github.com/blueheart0/color-picker/blob/main/docs/api.md">docs/api.md</a> ·{" "}
+          <a href="https://github.com/blueheart0/color-picker/blob/main/docs/theming.md">docs/theming.md</a>
+        </span>
+      </footer>
+    </div>
+  );
+}

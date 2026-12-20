@@ -9,7 +9,13 @@ const meta = {
   tags: ["autodocs"],
   argTypes: {
     modelValue: { control: "color", description: "`v-model` color (`#RRGGBB` / `#RRGGBBAA`)." },
-    enableAlpha: { control: "boolean", description: "Show the alpha slider and emit `#RRGGBBAA`." },
+    enableAlpha: { control: "boolean", description: "Show the alpha slider and alpha (%) channel input." },
+    disabled: { control: "boolean", description: "Disable all interactions." },
+    theme: {
+      control: "select",
+      options: ["neutral", "ocean", "emerald", "amber", "rose"],
+      description: "Built-in border/ring accent preset.",
+    },
     recentColors: { control: "object", description: "Swatches shown under the inputs (`v-model:recent-colors`)." },
   },
 } satisfies Meta<typeof ColorPicker>;
@@ -36,3 +42,22 @@ export const WithRecentColors: Story = {
   args: { recentColors: ["#7CC800", "#FF5733", "#3366FF", "#222222", "#FFFFFF"] },
   render: stateful("#7CC800"),
 };
+export const Controlled: Story = {
+  args: { recentColors: ["#7C3AED", "#0EA5E9", "#10B981"] },
+  render: stateful("#7C3AED"),
+};
+export const Themes: Story = {
+  render: () => ({
+    components: { ColorPicker },
+    setup() {
+      return { themes: ["neutral", "ocean", "emerald", "amber", "rose"] as const };
+    },
+    template: `<div class="flex flex-wrap justify-center gap-4">
+      <div v-for="t in themes" :key="t" class="space-y-1.5">
+        <p class="text-center text-xs font-medium capitalize text-muted-foreground">{{ t }}</p>
+        <ColorPicker default-value="#336699" :theme="t" />
+      </div>
+    </div>`,
+  }),
+};
+export const Disabled: Story = { args: { modelValue: "#336699", enableAlpha: true, disabled: true } };

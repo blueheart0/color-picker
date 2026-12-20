@@ -3,61 +3,27 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        const stored = localStorage.getItem("cp-site-scheme");
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        const isDark =
+          stored === "dark" ||
+          (stored !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        if (meta && (stored === "light" || stored === "dark")) meta.content = stored;
+        document.documentElement.classList.toggle("dark", isDark);
+        document.documentElement.style.colorScheme = isDark ? "dark" : "light";
+      } catch {}
+    </script>
     <title>color-picker — shadcn-style color picker for React, Vue and Svelte</title>
-    <meta name="description" content="A shadcn-style color picker with a framework-agnostic core and React, Vue 3 and Svelte wrappers." />
-    <link rel="stylesheet" href="/src/style.css" />
+    <meta
+      name="description"
+      content="A shadcn-style color picker with a framework-agnostic core and thin React, Vue 3 and Svelte wrappers."
+    />
   </head>
   <body>
-    <main>
-      <header>
-        <h1>color-picker</h1>
-        <p class="lead">
-          A shadcn-style color picker. One framework-agnostic core, thin wrappers for
-          <strong>React</strong>, <strong>Vue 3</strong> and <strong>Svelte</strong>.
-        </p>
-        <p class="links">
-          <a href="https://github.com/blueheart0/color-picker">GitHub</a>
-          <a href="https://www.npmjs.com/org/blueheart0">npm</a>
-          <a href="./storybook/react/">Storybook (React)</a>
-          <a href="./storybook/vue/">Storybook (Vue)</a>
-          <a href="./storybook/svelte/">Storybook (Svelte)</a>
-        </p>
-      </header>
-
-      <section>
-        <h2>Live demo</h2>
-        <div class="tabs" role="tablist">
-          <button type="button" role="tab" aria-selected="true" data-fw="react">React</button>
-          <button type="button" role="tab" aria-selected="false" data-fw="vue">Vue</button>
-          <button type="button" role="tab" aria-selected="false" data-fw="svelte">Svelte</button>
-        </div>
-        <iframe id="demo" title="Color picker demo" loading="lazy"></iframe>
-        <p class="hint">Saturation/brightness area (drag or arrow keys), hue, alpha, HEX/RGB, EyeDropper (Chromium) and recent colors.</p>
-      </section>
-
-      <section>
-        <h2>Install</h2>
-        <pre><code>pnpm add @blueheart0/color-picker-react   # or -vue / -svelte
-pnpm add @blueheart0/color-picker-core    # logic only</code></pre>
-        <p>Import the range-slider styles once, and make sure Tailwind scans the package and your shadcn CSS variables are defined:</p>
-        <pre><code>import "@blueheart0/color-picker-core/styles.css";</code></pre>
-      </section>
-
-      <section>
-        <h2>Usage</h2>
-        <h3>React</h3>
-        <pre><code>&lt;ColorPicker value={color} onChange={setColor} enableAlpha /&gt;</code></pre>
-        <h3>Vue</h3>
-        <pre><code>&lt;ColorPicker v-model="color" enable-alpha /&gt;</code></pre>
-        <h3>Svelte</h3>
-        <pre><code>&lt;ColorPicker bind:value={color} enableAlpha /&gt;</code></pre>
-        <h3>Core only</h3>
-        <pre><code>const c = new ColorController("#336699");
-c.subscribe((s) =&gt; console.log(s.hex, s.rgba, s.hsva));</code></pre>
-      </section>
-
-      <footer>MIT © blueheart0</footer>
-    </main>
-    <script type="module" src="/src/main.ts"></script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

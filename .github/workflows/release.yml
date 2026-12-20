@@ -58,7 +58,7 @@ jobs:
       - run: pnpm build
       - run: pnpm typecheck
       - run: pnpm test
-      - run: node --input-type=module -e "await import('./packages/core/dist/index.js'); await import('./packages/react/dist/index.js')"
+      - run: node --input-type=module -e "await import('./packages/core/dist/index.js'); await import('./packages/react/dist/index.js'); await import('./packages/vue/dist/index.js')"
       - run: pnpm check:packages
 
       - name: ${{ inputs.publish && 'Publish to npm' || 'Publish to npm (dry run)' }}

@@ -1,12 +1,16 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  "vcs": {
-    "enabled": true,
-    "clientKind": "git",
-    "useIgnoreFile": true
-  },
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "files": {
-    "includes": ["**", "!**/dist", "!**/node_modules", "!**/*.log"]
+    "includes": [
+      "**",
+      "!**/dist",
+      "!**/node_modules",
+      "!**/.svelte-kit",
+      "!**/storybook-static",
+      "!**/coverage",
+      "!**/*.log"
+    ]
   },
   "formatter": {
     "enabled": true,
@@ -15,28 +19,30 @@
     "lineWidth": 120
   },
   "javascript": {
-    "formatter": {
-      "quoteStyle": "double",
-      "trailingCommas": "all",
-      "semicolons": "always"
-    }
+    "formatter": { "quoteStyle": "double", "trailingCommas": "all", "semicolons": "always" }
+  },
+  "css": {
+    "parser": { "tailwindDirectives": true }
   },
   "linter": {
     "enabled": true,
-    "rules": {
-      "preset": "recommended"
-    }
+    "rules": { "preset": "recommended" }
   },
-  "assist": {
-    "actions": {
-      "source": {
-        "organizeImports": "on"
+  "overrides": [
+    {
+      "includes": ["**/*.vue", "**/*.svelte"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUnusedVariables": "off",
+            "noUnusedImports": "off"
+          },
+          "style": {
+            "noNonNullAssertion": "off"
+          }
+        }
       }
     }
-  },
-  "css": {
-    "parser": {
-      "tailwindDirectives": true
-    }
-  }
+  ],
+  "assist": { "actions": { "source": { "organizeImports": "on" } } }
 }

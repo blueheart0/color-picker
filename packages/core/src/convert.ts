@@ -12,7 +12,12 @@ export interface Hsva {
   a: number; // 0-1
 }
 
-export const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
+export type ColorPickerTheme = "neutral" | "ocean" | "emerald" | "amber" | "rose";
+
+export const clamp = (n: number, min: number, max: number) => {
+  if (!Number.isFinite(n)) return min;
+  return Math.min(max, Math.max(min, n));
+};
 
 export function hsvToRgb({ h, s, v, a }: Hsva): Rgba {
   const hh = (((h % 360) + 360) % 360) / 60;

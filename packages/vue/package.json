@@ -1,6 +1,6 @@
 {
   "name": "@blueheart0/color-picker-vue",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "shadcn-styled Vue 3 color picker",
   "license": "MIT",
   "author": "blueheart0 (https://github.com/blueheart0)",
@@ -9,20 +9,23 @@
     "url": "https://github.com/blueheart0/color-picker/issues"
   },
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "*.css"
+  ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
-    }
+    },
+    "./styles.css": "./dist/styles.css"
   },
   "files": [
     "dist"
   ],
   "scripts": {
-    "build": "vite build && vue-tsc --declaration --emitDeclarationOnly --noEmit false --outDir dist -p .",
+    "build": "node scripts/build.mjs",
     "typecheck": "vue-tsc --noEmit -p .",
     "test": "echo 'no tests'"
   },

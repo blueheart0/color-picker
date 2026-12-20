@@ -1,13 +1,18 @@
 import {
   ColorController,
+  type ColorPickerTheme,
   type ColorSnapshot,
+  clamp,
   isEyeDropperSupported,
   pickWithEyeDropper,
   pointToSV,
   pushRecentColor,
+  stepSVFromKey,
 } from "@blueheart0/color-picker-core";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "./cn";
+
+export type { ColorPickerTheme };
 
 export interface ColorPickerProps {
   value?: string;
@@ -15,18 +20,24 @@ export interface ColorPickerProps {
   /** Called with `#RRGGBB` (or `#RRGGBBAA` when alpha < 1 and enableAlpha). */
   onChange?: (hex: string) => void;
   enableAlpha?: boolean;
+  disabled?: boolean;
+  theme?: ColorPickerTheme;
   recentColors?: string[];
   onRecentColorsChange?: (colors: string[]) => void;
   className?: string;
 }
 
-const CHECKER = "repeating-conic-gradient(#d4d4d8 0% 25%, transparent 0% 50%) 50% / 10px 10px";
+const CHANNEL_LABELS = { r: "Red", g: "Green", b: "Blue" } as const;
+const CHANNELS = ["r", "g", "b"] as const;
+const COMMIT_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"]);
 
 export function ColorPicker({
   value,
   defaultValue = "#FF0000",
   onChange,
   enableAlpha = false,
+  disabled = false,
+  theme = "neutral",
   recentColors = [],
   onRecentColorsChange,
   className,
@@ -34,19 +45,25 @@ export function ColorPicker({
   // biome-ignore lint/correctness/useExhaustiveDependencies: the initial color is read once; later changes go through `value`
   const controller = useMemo(() => new ColorController(value ?? defaultValue), []);
   const [snap, setSnap] = useState<ColorSnapshot>(controller.snapshot);
-  const [hexInput, setHexInput] = useState(snap.hex);
+  const [hexInput, setHexInput] = useState(() => (enableAlpha ? controller.snapshot.hexa : controller.snapshot.hex));
+  const [eyeDropper, setEyeDropper] = useState(false);
   const areaRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
-  const emitted = useRef(snap.hex);
+  const hexFocused = useRef(false);
+  const emitted = useRef(enableAlpha ? controller.snapshot.hexa : controller.snapshot.hex);
 
   const out = (s: ColorSnapshot) => (enableAlpha ? s.hexa : s.hex);
+
+  useEffect(() => {
+    setEyeDropper(isEyeDropperSupported());
+  }, []);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: `out` only depends on enableAlpha, which is listed
   useEffect(
     () =>
       controller.subscribe((s) => {
         setSnap(s);
-        setHexInput(out(s));
+        if (!hexFocused.current) setHexInput(out(s));
       }),
     [controller, enableAlpha],
   );
@@ -67,134 +84,204 @@ export function ColorPicker({
   };
 
   const moveTo = (e: React.PointerEvent) => {
-    const rect = areaRef.current!.getBoundingClientRect();
-    const { s, v } = pointToSV(e.clientX, e.clientY, rect);
+    const el = areaRef.current;
+    if (!el) return;
+    const { s, v } = pointToSV(e.clientX, e.clientY, el.getBoundingClientRect());
     controller.setSV(s, v);
     emit();
+  };
+
+  const endDrag = () => {
+    if (!dragging.current) return;
+    dragging.current = false;
+    commit();
   };
 
   const { hsva, rgba } = snap;
   const pure = `hsl(${hsva.h} 100% 50%)`;
 
   return (
-    <div className={cn("w-64 space-y-3 rounded-lg border bg-popover p-3 text-popover-foreground shadow-md", className)}>
+    <div
+      data-slot="color-picker"
+      data-theme={theme}
+      data-disabled={disabled ? "true" : undefined}
+      aria-disabled={disabled || undefined}
+      className={cn("cp-root", className)}
+    >
       <div
         ref={areaRef}
+        data-slot="area"
         role="slider"
         aria-label="Saturation and brightness"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(hsva.v * 100)}
         aria-valuetext={`saturation ${Math.round(hsva.s * 100)}%, brightness ${Math.round(hsva.v * 100)}%`}
-        tabIndex={0}
-        className="relative h-36 w-full cursor-crosshair touch-none rounded-md"
+        aria-disabled={disabled || undefined}
+        tabIndex={disabled ? -1 : 0}
+        className="cp-area"
         style={{ backgroundImage: `linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,${pure})` }}
         onPointerDown={(e) => {
+          if (disabled) return;
           dragging.current = true;
-          e.currentTarget.setPointerCapture(e.pointerId);
+          if (typeof e.currentTarget.setPointerCapture === "function") {
+            try {
+              e.currentTarget.setPointerCapture(e.pointerId);
+            } catch {
+              // Synthetic or unsupported pointer capture.
+            }
+          }
           moveTo(e);
         }}
-        onPointerMove={(e) => dragging.current && moveTo(e)}
-        onPointerUp={() => {
+        onPointerMove={(e) => {
+          if (dragging.current && !disabled) moveTo(e);
+        }}
+        onPointerUp={endDrag}
+        onPointerCancel={() => {
           dragging.current = false;
-          commit();
+        }}
+        onLostPointerCapture={() => {
+          dragging.current = false;
         }}
         onKeyDown={(e) => {
-          const step = e.shiftKey ? 0.1 : 0.01;
-          const d: Record<string, [number, number]> = {
-            ArrowLeft: [-step, 0],
-            ArrowRight: [step, 0],
-            ArrowUp: [0, step],
-            ArrowDown: [0, -step],
-          };
-          if (!d[e.key]) return;
+          if (disabled) return;
+          const next = stepSVFromKey(e.key, hsva, e.shiftKey);
+          if (!next) return;
           e.preventDefault();
-          controller.setSV(hsva.s + d[e.key][0], hsva.v + d[e.key][1]);
+          controller.setSV(next.s, next.v);
           commit();
         }}
       >
         <span
-          className="pointer-events-none absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow ring-1 ring-black/30"
+          data-slot="sv-thumb"
+          className="cp-sv-thumb"
           style={{ left: `${hsva.s * 100}%`, top: `${(1 - hsva.v) * 100}%`, background: snap.hex }}
         />
       </div>
 
       <input
         type="range"
+        data-slot="hue-slider"
         aria-label="Hue"
         min={0}
         max={360}
+        disabled={disabled}
         value={Math.round(hsva.h)}
-        className="cp-range h-3 w-full cursor-pointer appearance-none rounded-full"
-        style={{ background: "linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)" }}
+        className="cp-range"
+        style={{ backgroundImage: "linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)" }}
         onChange={(e) => {
           controller.setHue(Number(e.target.value));
           emit();
         }}
         onPointerUp={commit}
+        onKeyUp={(e) => {
+          if (COMMIT_KEYS.has(e.key)) commit();
+        }}
       />
 
       {enableAlpha && (
-        <div className="rounded-full" style={{ background: CHECKER }}>
+        <div data-slot="alpha-wrap" className="cp-alpha-wrap">
           <input
             type="range"
+            data-slot="alpha-slider"
             aria-label="Alpha"
             min={0}
             max={100}
+            disabled={disabled}
             value={Math.round(hsva.a * 100)}
-            className="cp-range h-3 w-full cursor-pointer appearance-none rounded-full"
-            style={{ background: `linear-gradient(to right,transparent,rgb(${rgba.r} ${rgba.g} ${rgba.b}))` }}
+            className="cp-range"
+            style={{ backgroundImage: `linear-gradient(to right,transparent,rgb(${rgba.r} ${rgba.g} ${rgba.b}))` }}
             onChange={(e) => {
               controller.setAlpha(Number(e.target.value) / 100);
               emit();
             }}
             onPointerUp={commit}
+            onKeyUp={(e) => {
+              if (COMMIT_KEYS.has(e.key)) commit();
+            }}
           />
         </div>
       )}
 
-      <div className="flex items-center gap-2">
-        {isEyeDropperSupported() && (
+      <div data-slot="hex-row" className="cp-row">
+        {eyeDropper && (
           <button
             type="button"
+            data-slot="eyedropper"
             aria-label="Pick color from screen"
-            className="inline-flex size-8 shrink-0 items-center justify-center rounded-md border bg-background text-sm hover:bg-accent"
+            disabled={disabled}
+            className="cp-icon-btn"
             onClick={async () => {
               const picked = await pickWithEyeDropper();
               if (picked && controller.setColor(picked)) commit();
             }}
           >
-            ⌖
+            <svg
+              aria-hidden="true"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="m2 22 1-1h3l9-9" />
+              <path d="M3 21v-3l9-9" />
+              <path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z" />
+            </svg>
           </button>
         )}
-        <span className="size-8 shrink-0 rounded-md border" style={{ background: `${CHECKER}` }}>
-          <span className="block size-full rounded-md" style={{ background: snap.rgbString }} />
+        <span data-slot="swatch" className="cp-swatch">
+          <span className="cp-swatch-fill" style={{ background: snap.rgbString }} />
         </span>
         <input
+          data-slot="hex-input"
           aria-label="Hex"
           value={hexInput}
+          disabled={disabled}
           spellCheck={false}
-          className="h-8 w-full min-w-0 rounded-md border border-input bg-background px-2 font-mono text-sm uppercase"
+          className="cp-hex-input"
+          onFocus={() => {
+            hexFocused.current = true;
+          }}
           onChange={(e) => {
             setHexInput(e.target.value);
             if (controller.setColor(e.target.value)) emit();
           }}
-          onBlur={() => setHexInput(out(controller.snapshot))}
-          onKeyDown={(e) => e.key === "Enter" && commit()}
+          onBlur={() => {
+            hexFocused.current = false;
+            setHexInput(out(controller.snapshot));
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              hexFocused.current = false;
+              setHexInput(out(controller.snapshot));
+              commit();
+            }
+          }}
         />
       </div>
 
-      <div className="grid grid-cols-3 gap-2">
-        {(["r", "g", "b"] as const).map((ch) => (
-          <label key={ch} className="text-center text-xs uppercase text-muted-foreground">
+      <div data-slot="channels" data-alpha={enableAlpha ? "true" : undefined} className="cp-channels">
+        {CHANNELS.map((ch) => (
+          <label key={ch} className="cp-channel">
             <input
               type="number"
+              data-slot={`channel-${ch}`}
+              aria-label={CHANNEL_LABELS[ch]}
               min={0}
               max={255}
+              disabled={disabled}
               value={rgba[ch]}
-              className="mb-0.5 h-8 w-full rounded-md border border-input bg-background px-1 text-center text-sm text-foreground"
+              className="cp-number-input"
               onChange={(e) => {
-                const n = { r: rgba.r, g: rgba.g, b: rgba.b, [ch]: Number(e.target.value) };
+                const raw = e.target.value;
+                if (raw.trim() === "") return;
+                const parsed = Number(raw);
+                if (!Number.isFinite(parsed)) return;
+                const n = { r: rgba.r, g: rgba.g, b: rgba.b, [ch]: parsed };
                 controller.setRgb(n.r, n.g, n.b);
                 emit();
               }}
@@ -203,17 +290,43 @@ export function ColorPicker({
             {ch}
           </label>
         ))}
+        {enableAlpha && (
+          <label className="cp-channel">
+            <input
+              type="number"
+              data-slot="channel-a"
+              aria-label="Alpha percentage"
+              min={0}
+              max={100}
+              disabled={disabled}
+              value={Math.round(hsva.a * 100)}
+              className="cp-number-input"
+              onChange={(e) => {
+                const raw = e.target.value;
+                if (raw.trim() === "") return;
+                const parsed = Number(raw);
+                if (!Number.isFinite(parsed)) return;
+                controller.setAlpha(clamp(parsed, 0, 100) / 100);
+                emit();
+              }}
+              onBlur={commit}
+            />
+            a%
+          </label>
+        )}
       </div>
 
       {recentColors.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
+        <div data-slot="recent" className="cp-recent">
           {recentColors.map((c) => (
             <button
               key={c}
               type="button"
+              data-slot="recent-swatch"
               title={c}
+              disabled={disabled}
               aria-label={`Use recent color ${c}`}
-              className="size-5 rounded border"
+              className="cp-recent-btn"
               style={{ background: c }}
               onClick={() => {
                 controller.setColor(c);

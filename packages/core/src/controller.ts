@@ -21,9 +21,34 @@ export function pointToSV(
   clientY: number,
   rect: { left: number; top: number; width: number; height: number },
 ): { s: number; v: number } {
-  const s = clamp((clientX - rect.left) / rect.width, 0, 1);
-  const v = 1 - clamp((clientY - rect.top) / rect.height, 0, 1);
+  const s = rect.width <= 0 ? 0 : clamp((clientX - rect.left) / rect.width, 0, 1);
+  const v = rect.height <= 0 ? 1 : 1 - clamp((clientY - rect.top) / rect.height, 0, 1);
   return { s, v };
+}
+
+/** Computes the next saturation/value for keyboard navigation on the SV area. */
+export function stepSVFromKey(key: string, hsva: Hsva, shiftKey = false): { s: number; v: number } | null {
+  const step = shiftKey ? 0.1 : 0.01;
+  switch (key) {
+    case "ArrowLeft":
+      return { s: clamp(hsva.s - step, 0, 1), v: hsva.v };
+    case "ArrowRight":
+      return { s: clamp(hsva.s + step, 0, 1), v: hsva.v };
+    case "ArrowUp":
+      return { s: hsva.s, v: clamp(hsva.v + step, 0, 1) };
+    case "ArrowDown":
+      return { s: hsva.s, v: clamp(hsva.v - step, 0, 1) };
+    case "Home":
+      return { s: 0, v: hsva.v };
+    case "End":
+      return { s: 1, v: hsva.v };
+    case "PageUp":
+      return { s: hsva.s, v: clamp(hsva.v + 0.1, 0, 1) };
+    case "PageDown":
+      return { s: hsva.s, v: clamp(hsva.v - 0.1, 0, 1) };
+    default:
+      return null;
+  }
 }
 
 /** Framework-agnostic color state. Each framework wrapper just subscribes to it. */
@@ -66,9 +91,11 @@ export class ColorController {
   }
 
   setRgb(r: number, g: number, b: number) {
-    this.commit(
-      rgbToHsv({ r: clamp(r, 0, 255), g: clamp(g, 0, 255), b: clamp(b, 0, 255), a: this.hsva.a }, this.hsva.h),
-    );
+    const current = this.snapshot.rgba;
+    const nextR = Number.isFinite(r) ? clamp(r, 0, 255) : current.r;
+    const nextG = Number.isFinite(g) ? clamp(g, 0, 255) : current.g;
+    const nextB = Number.isFinite(b) ? clamp(b, 0, 255) : current.b;
+    this.commit(rgbToHsv({ r: nextR, g: nextG, b: nextB, a: this.hsva.a }, this.hsva.h));
   }
 
   /** Returns false (and leaves the state untouched) when the string cannot be parsed. */

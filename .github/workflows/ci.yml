@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node: [22, 24]
+        node: [22, 24, 26]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -30,8 +30,8 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test:coverage
       # The published files must load in plain Node ESM (no bundler).
-      - run: node --input-type=module -e "await import('./packages/core/dist/index.js'); await import('./packages/react/dist/index.js')"
-      # The packed tarballs as npm would receive them: publint, no "workspace:" ranges, README and LICENSE.
+      - run: node --input-type=module -e "await import('./packages/core/dist/index.js'); await import('./packages/react/dist/index.js'); await import('./packages/vue/dist/index.js')"
+      # The packed tarballs as npm would receive them: publint, attw, no "workspace:" ranges, README, LICENSE and styles.css.
       - run: pnpm check:packages
       - run: pnpm --filter site build
       - run: pnpm build-storybook
