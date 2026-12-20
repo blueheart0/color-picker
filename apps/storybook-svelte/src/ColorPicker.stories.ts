@@ -1,17 +1,15 @@
 import {
   ChromeColorPicker,
   CircleColorPicker,
-  ColorInput,
   ColorPicker,
-  ColorPickerPopover,
   CompactColorPicker,
-  ContrastBadge,
   SliderColorPicker,
   SwatchesColorPicker,
   WheelColorPicker,
 } from "@blueheart0/color-picker-svelte";
 import type { Meta, StoryObj } from "@storybook/svelte-vite";
 import "@blueheart0/color-picker-core/styles.css";
+import StoryDemos from "./StoryDemos.svelte";
 
 const meta: Meta = {
   title: "ColorPicker",
@@ -28,11 +26,29 @@ const meta: Meta = {
       description: "Built-in border/ring accent preset.",
     },
     recentColors: { control: "object", description: "Swatches shown under the inputs (bindable)." },
+    outputFormat: {
+      control: "select",
+      options: ["hex", "rgb", "hsl", "oklch"],
+      description: "Format passed to onChange / onChangeEnd / hidden input.",
+    },
+    locale: {
+      control: "inline-radio",
+      options: ["en", "ko"],
+      description: "Built-in ARIA labels & screen-reader color descriptions.",
+    },
+    contrastAgainst: { control: "color", description: "Renders a real-time WCAG contrast badge against this color." },
+    name: { control: "text", description: "Hidden form input name." },
   },
 };
 
 export default meta;
 type Story = StoryObj;
+type DemoMode = "popover" | "custom" | "controlled" | "themes" | "contrast" | "oklch" | "color-input";
+
+const demo = (mode: DemoMode) => () => ({
+  Component: StoryDemos as never,
+  props: { mode },
+});
 
 export const Default: Story = { args: { value: "#336699" } };
 export const WithAlpha: Story = { args: { value: "#FF000080", enableAlpha: true } };
@@ -54,36 +70,20 @@ export const Swatches: Story = {
 export const Slider: Story = {
   render: () => ({ Component: SliderColorPicker as never, props: { value: "#0EA5E9" } }),
 };
-export const Popover: Story = {
-  render: () => ({
-    Component: ColorPickerPopover as never,
-    props: { value: "#6366F1", variant: "chrome", enableAlpha: true },
-  }),
-};
-export const OceanTheme: Story = { args: { value: "#336699", theme: "ocean" } };
+export const Popover: Story = { render: demo("popover") };
+export const CustomComposed: Story = { render: demo("custom") };
+export const Controlled: Story = { render: demo("controlled") };
+export const Themes: Story = { render: demo("themes") };
 export const Disabled: Story = { args: { value: "#336699", enableAlpha: true, disabled: true } };
-
 export const Wheel: Story = {
   render: () => ({
     Component: WheelColorPicker as never,
     props: { value: "#3B82F6", enableAlpha: true, contrastAgainst: "#FFFFFF" },
   }),
 };
-
-export const ColorInputField: Story = {
-  render: () => ({
-    Component: ColorInput as never,
-    props: { value: "#10B981", name: "accent", clearable: true, copyable: true, contrastAgainst: "#FFFFFF" },
-  }),
-};
-
-export const ContrastChecker: Story = {
-  render: () => ({
-    Component: ContrastBadge as never,
-    props: { foreground: "#1D4ED8", background: "#FFFFFF" },
-  }),
-};
-
+export const ColorInputField: Story = { render: demo("color-input") };
+export const ContrastChecker: Story = { render: demo("contrast") };
+export const OklchOutput: Story = { render: demo("oklch") };
 export const KoreanLocale: Story = {
   render: () => ({
     Component: WheelColorPicker as never,

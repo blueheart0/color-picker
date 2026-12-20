@@ -34,8 +34,21 @@ const meta = {
       description: "Built-in border/ring accent preset.",
     },
     recentColors: { control: "object", description: "Swatches shown under the inputs." },
-    onChange: { action: "change", description: "Called on every change with the hex string." },
+    onChange: { action: "change", description: "Called on every change with the formatted string." },
+    onChangeEnd: { action: "changeEnd", description: "Called when an interaction commits." },
     onRecentColorsChange: { action: "recent", description: "Called with the updated recent list after a commit." },
+    outputFormat: {
+      control: "select",
+      options: ["hex", "rgb", "hsl", "oklch"],
+      description: "Format passed to `onChange` / `onChangeEnd` / hidden input.",
+    },
+    locale: {
+      control: "inline-radio",
+      options: ["en", "ko"],
+      description: "Built-in ARIA labels & screen-reader color descriptions.",
+    },
+    contrastAgainst: { control: "color", description: "Renders a real-time WCAG contrast badge against this color." },
+    name: { control: "text", description: "Hidden form input name." },
   },
 } satisfies Meta<typeof ColorPicker>;
 
@@ -91,6 +104,7 @@ export const Popover: Story = {
     return (
       <div className="flex flex-wrap gap-3">
         <ColorPickerPopover value={color} onChange={setColor} variant="chrome" enableAlpha />
+        <ColorPickerPopover value={color} onChange={setColor} variant="wheel" enableAlpha />
         <ColorPickerPopover value={color} onChange={setColor} variant="circle" />
         <ColorPickerPopover value={color} onChange={setColor} variant="swatches" />
       </div>
@@ -176,6 +190,18 @@ export const ContrastChecker: Story = {
       <div className="space-y-2">
         <ColorPicker value={color} onChange={setColor} contrastAgainst="#FFFFFF" />
         <ContrastBadge foreground={color} background="#09090B" />
+      </div>
+    );
+  },
+};
+
+export const OklchOutput: Story = {
+  render: () => {
+    const [color, setColor] = useState("oklch(0.623 0.188 259.8)");
+    return (
+      <div className="space-y-3">
+        <ChromeColorPicker value={color} onChange={setColor} outputFormat="oklch" defaultFormat="oklch" enableAlpha />
+        <p className="text-center font-mono text-xs">{color}</p>
       </div>
     );
   },

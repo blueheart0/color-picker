@@ -119,6 +119,15 @@ async function main() {
     await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
     await page.waitForSelector('[data-slot="color-picker"], [data-slot="chrome-color-picker"]');
 
+    const variantsText = (await page.locator("#variants").textContent()) || "";
+    if (!variantsText.includes("WheelColorPicker") || !variantsText.includes("ColorInput")) {
+      throw new Error("#variants section is missing WheelColorPicker or ColorInput.");
+    }
+    const apiText = (await page.locator("#api").textContent()) || "";
+    if (!apiText.includes("outputFormat") || !apiText.includes("onChangeEnd")) {
+      throw new Error("#api section is missing outputFormat or onChangeEnd.");
+    }
+
     // Check Wheel tab and drag ring
     const wheelTab = page.getByRole("button", { name: /^Wheel$/i });
     if ((await wheelTab.count()) > 0) {
@@ -176,7 +185,14 @@ async function main() {
     }
 
     // 4. Storybooks smoke check (if built)
-    const storyIds = ["colorpicker--default", "colorpicker--wheel", "colorpicker--color-input-field"];
+    const storyIds = [
+      "colorpicker--default",
+      "colorpicker--wheel",
+      "colorpicker--color-input-field",
+      "colorpicker--custom-composed",
+      "colorpicker--oklch-output",
+      "colorpicker--korean-locale",
+    ];
     for (const [fw, dir] of Object.entries(SB_DIRS)) {
       if (!fs.existsSync(dir)) {
         console.log(`Skipping ${fw} storybook (not built yet).`);

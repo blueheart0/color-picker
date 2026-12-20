@@ -42,7 +42,7 @@ const VARIANTS: readonly { id: ShowcaseVariant; label: string; story: string }[]
   { id: "swatches", label: "Swatches", story: "colorpicker--swatches" },
   { id: "slider", label: "Slider", story: "colorpicker--slider" },
   { id: "popover", label: "Popover", story: "colorpicker--popover" },
-  { id: "custom", label: "Custom", story: "colorpicker--default" },
+  { id: "custom", label: "Custom", story: "colorpicker--custom-composed" },
 ];
 const SWATCHES = ["#336699", "#7C3AED", "#10B981", "#F59E0B", "#EF4444", "#111827"];
 
@@ -294,11 +294,28 @@ export function App() {
 
   const snippets = useMemo<Record<SnippetTab, string>>(() => {
     const themeAttr = theme === "neutral" ? "" : ` theme="${theme}"`;
-    const alphaProp = enableAlpha && (variant === "default" || variant === "chrome" || variant === "popover");
+    const alphaProp =
+      enableAlpha &&
+      (variant === "default" ||
+        variant === "chrome" ||
+        variant === "wheel" ||
+        variant === "color-input" ||
+        variant === "popover");
     const alphaAttr = alphaProp ? " enableAlpha" : "";
     const alphaVue = alphaProp ? " enable-alpha" : "";
     const disAttr = disabled ? " disabled" : "";
     const popAttr = variant === "popover" ? ' variant="chrome"' : "";
+    const localeAttr = lang === "ko" ? ' locale="ko"' : "";
+    const contrastAttr =
+      variant === "default" ||
+      variant === "chrome" ||
+      variant === "wheel" ||
+      variant === "color-input" ||
+      variant === "popover"
+        ? ` contrastAgainst="${contrastBg}"`
+        : "";
+    const contrastVue = contrastAttr ? ` contrast-against="${contrastBg}"` : "";
+    const inputAttr = variant === "color-input" ? ' name="color" clearable copyable' : "";
     if (variant === "custom") {
       return {
         react: `import { ColorArea, ColorController, ColorSwatch, HueSlider } from "@blueheart0/color-picker-react";
@@ -338,11 +355,14 @@ import "@blueheart0/color-picker-vue/styles.css";
     <HueSlider hue={snap.hsva.h} on:change={(e) => controller.setHue(e.detail)} />
   </div>
 </div>`,
-        core: `import { ColorController, getContrastColor, parseColor } from "@blueheart0/color-picker-core";
+        core: `import { ColorController, describeColor, getContrastReport } from "@blueheart0/color-picker-core";
 
 const controller = new ColorController("${parsed.hex}");
-controller.setHsl(210, 50, 40);
-console.log(controller.snapshot.hslString, getContrastColor(controller.snapshot.hex));`,
+controller.subscribe((snap) => {
+  console.log(snap.oklchString, describeColor(snap.hsva, "${lang}"));
+  console.log(getContrastReport(snap.hex, "${contrastBg}"));
+});
+controller.setHsl(210, 50, 40);`,
       };
     }
     return {
@@ -356,7 +376,7 @@ export function Example() {
   return (
     <${componentName}
       value={color}
-      onChange={setColor}${popAttr}${alphaAttr}${disAttr}${themeAttr}
+      onChange={setColor}${popAttr}${inputAttr}${alphaAttr}${disAttr}${themeAttr}${localeAttr}${contrastAttr}
     />
   );
 }`,
@@ -370,7 +390,7 @@ const color = ref("${parsed.hex}");
 
 <template>
   <${componentName}
-    v-model="color"${popAttr}${alphaVue}${disAttr}${themeAttr}
+    v-model="color"${popAttr}${inputAttr}${alphaVue}${disAttr}${themeAttr}${localeAttr}${contrastVue}
   />
 </template>`,
       svelte: `<script lang="ts">
@@ -381,16 +401,17 @@ const color = ref("${parsed.hex}");
 </script>
 
 <${componentName}
-  bind:value={color}${popAttr}${alphaAttr}${disAttr}${themeAttr}
+  bind:value={color}${popAttr}${inputAttr}${alphaAttr}${disAttr}${themeAttr}${localeAttr}${contrastAttr}
 />`,
-      core: `import { ColorController, computePopoverPosition, getContrastColor } from "@blueheart0/color-picker-core";
+      core: `import { ColorController, describeColor, getContrastReport } from "@blueheart0/color-picker-core";
 
 const controller = new ColorController("${parsed.hex}");
 controller.subscribe((snap) => {
-  console.log(snap.hex, snap.rgbString, snap.hslString);
+  console.log(snap.hex, snap.rgbString, snap.hslString, snap.oklchString);
+  console.log(describeColor(snap.hsva, "${lang}"), getContrastReport(snap.hex, "${contrastBg}"));
 });`,
     };
-  }, [parsed, variant, componentName, enableAlpha, disabled, theme]);
+  }, [parsed, variant, componentName, enableAlpha, disabled, theme, lang, contrastBg]);
 
   const activeVariantMeta = VARIANTS.find((v) => v.id === variant) ?? VARIANTS[0];
   const iframeStory = variant === "default" && enableAlpha ? "colorpicker--with-alpha" : activeVariantMeta.story;
@@ -740,7 +761,20 @@ controller.subscribe((snap) => {
                   </td>
                   <td>Preset</td>
                   <td>
-                    {lang === "ko" ? "압축형 2단 슬라이더 + HEX↔RGB↔HSL 전환" : "Compact inspector with format toggle"}
+                    {lang === "ko"
+                      ? "압축형 2단 슬라이더 + HEX ↔ RGB ↔ HSL ↔ OKLCH 전환"
+                      : "Compact inspector with HEX ↔ RGB ↔ HSL ↔ OKLCH format toggle"}
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>WheelColorPicker</code>
+                  </td>
+                  <td>Preset</td>
+                  <td>
+                    {lang === "ko"
+                      ? "원형 색상환 + 내부 2D 채도/명도 보드 + OKLCH 포맷 전환"
+                      : "Circular hue wheel + inner SV board + OKLCH format toggle"}
                   </td>
                 </tr>
                 <tr>
@@ -784,8 +818,20 @@ controller.subscribe((snap) => {
                 </tr>
                 <tr>
                   <td>
+                    <code>ColorInput</code>
+                  </td>
+                  <td>Form / Trigger</td>
+                  <td>
+                    {lang === "ko"
+                      ? "스와치 팝오버 트리거 + 텍스트 입력 + hidden name·복사·지우기"
+                      : "Form text input with swatch popover, hidden name input, copy & clear"}
+                  </td>
+                </tr>
+                <tr>
+                  <td>
                     <code>ColorArea</code>, <code>HueSlider</code>, <code>AlphaSlider</code>, <code>ColorSwatch</code>,{" "}
-                    <code>SwatchGrid</code>, <code>ColorFormatInput</code>
+                    <code>SwatchGrid</code>, <code>ColorFormatInput</code>, <code>ColorWheel</code>,{" "}
+                    <code>ContrastBadge</code>
                   </td>
                   <td>Primitives</td>
                   <td>{lang === "ko" ? "커스텀 피커를 직접 조립하는 빌딩 블록" : "Tree-shakeable building blocks"}</td>
@@ -834,11 +880,15 @@ import "@blueheart0/color-picker-react/styles.css";`}</code>
                   <td>
                     <code>"#FF0000"</code>
                   </td>
-                  <td>{lang === "ko" ? "제어 색상 값 (HEX / RGB / HSL)" : "Controlled color value."}</td>
+                  <td>
+                    {lang === "ko"
+                      ? '제어 색상 값 (HEX / RGB / HSL / OKLCH / "transparent")'
+                      : 'Controlled color value (HEX / RGB / HSL / OKLCH / "transparent").'}
+                  </td>
                 </tr>
                 <tr>
                   <td>
-                    <code>variant</code> (Popover)
+                    <code>variant</code> (Popover / ColorInput)
                   </td>
                   <td>
                     <code>"default" | "chrome" | "compact" | "circle" | "swatches" | "slider" | "wheel"</code>
@@ -886,6 +936,86 @@ import "@blueheart0/color-picker-react/styles.css";`}</code>
                   </td>
                   <td>{lang === "ko" ? "모든 인터랙션 비활성화" : "Disable all controls and pointer drag."}</td>
                 </tr>
+                <tr>
+                  <td>
+                    <code>outputFormat</code>
+                  </td>
+                  <td>
+                    <code>"hex" | "rgb" | "hsl" | "oklch"</code>
+                  </td>
+                  <td>
+                    <code>"hex"</code>
+                  </td>
+                  <td>
+                    {lang === "ko"
+                      ? "onChange · onChangeEnd · hidden input 출력 포맷"
+                      : "Format passed to onChange / onChangeEnd / hidden input."}
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>onChangeEnd</code> / <code>@change-end</code>
+                  </td>
+                  <td>
+                    <code>(value: string, snapshot: ColorSnapshot) =&gt; void</code>
+                  </td>
+                  <td>
+                    <code>undefined</code>
+                  </td>
+                  <td>
+                    {lang === "ko"
+                      ? "조작 완료 시점(드래그 종료·Enter·블러·스와치 클릭) 커밋 콜백"
+                      : "Fires on interaction commit (pointer up, Enter, blur, preset click)."}
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>locale</code> / <code>labels</code>
+                  </td>
+                  <td>
+                    <code>"en" | "ko"</code> / <code>Partial&lt;ColorPickerLabels&gt;</code>
+                  </td>
+                  <td>
+                    <code>"en"</code>
+                  </td>
+                  <td>
+                    {lang === "ko"
+                      ? "내장 영/한 ARIA 라벨 및 스크린 리더 색상 설명"
+                      : "Built-in EN/KO ARIA labels & screen-reader color descriptions."}
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>contrastAgainst</code>
+                  </td>
+                  <td>
+                    <code>string</code>
+                  </td>
+                  <td>
+                    <code>undefined</code>
+                  </td>
+                  <td>
+                    {lang === "ko"
+                      ? "지정 배경색 대비 실시간 WCAG 2.1 대비율·등급 배지 표시"
+                      : "Renders real-time WCAG 2.1 ContrastBadge (AA / AAA) against background."}
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>name</code>, <code>clearable</code>, <code>copyable</code>, <code>allowEmpty</code>
+                  </td>
+                  <td>
+                    <code>string</code> / <code>boolean</code>
+                  </td>
+                  <td>
+                    <code>false</code>
+                  </td>
+                  <td>
+                    {lang === "ko"
+                      ? "폼 hidden input 및 ColorInput 복사·초기화·빈 값 허용 옵션"
+                      : "Form hidden input & quick actions on ColorInput / ColorPicker."}
+                  </td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -911,7 +1041,10 @@ import "@blueheart0/color-picker-react/styles.css";`}</code>
    circle-color-picker, swatches-color-picker, slider-color-picker,
    popover-trigger, popover-content, area, sv-thumb, hue-slider,
    alpha-slider, format-bar, format-toggle, swatch-grid, swatch-item,
-   shade-swatch, strip-swatch, hex-input, channels, channel-{r,g,b,h,s,l,a} */`}</code>
+   shade-swatch, strip-swatch, hex-input, channels, channel-{r,g,b,h,s,l,a},
+   wheel-color-picker, color-wheel, wheel-ring, wheel-thumb, color-input,
+   color-input-trigger, color-input-field, color-input-copy, color-input-clear,
+   contrast-badge, channel-oklch-{l,c,h} */`}</code>
           </pre>
         </section>
       </main>

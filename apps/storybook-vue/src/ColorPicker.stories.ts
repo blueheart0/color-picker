@@ -1,18 +1,22 @@
 import {
   ChromeColorPicker,
   CircleColorPicker,
+  ColorArea,
+  ColorController,
   ColorInput,
   ColorPicker,
   ColorPickerPopover,
+  ColorSwatch,
   CompactColorPicker,
   ContrastBadge,
+  HueSlider,
   SliderColorPicker,
   SwatchesColorPicker,
   WheelColorPicker,
 } from "@blueheart0/color-picker-vue";
 import type { Meta, StoryObj } from "@storybook/vue3-vite";
 import "@blueheart0/color-picker-core/styles.css";
-import { ref } from "vue";
+import { onBeforeUnmount, ref } from "vue";
 
 const meta: Meta = {
   title: "ColorPicker",
@@ -28,6 +32,18 @@ const meta: Meta = {
       description: "Built-in border/ring accent preset.",
     },
     recentColors: { control: "object", description: "Swatches shown under the inputs (`v-model:recent-colors`)." },
+    outputFormat: {
+      control: "select",
+      options: ["hex", "rgb", "hsl", "oklch"],
+      description: "Format passed to `v-model` updates and hidden input.",
+    },
+    locale: {
+      control: "inline-radio",
+      options: ["en", "ko"],
+      description: "Built-in ARIA labels & screen-reader color descriptions.",
+    },
+    contrastAgainst: { control: "color", description: "Renders a real-time WCAG contrast badge against this color." },
+    name: { control: "text", description: "Hidden form input name." },
   },
 };
 
@@ -94,8 +110,31 @@ export const Popover: Story = {
     setup: () => ({ color: ref("#6366F1") }),
     template: `<div class="flex flex-wrap gap-3">
       <ColorPickerPopover v-model="color" variant="chrome" enable-alpha />
+      <ColorPickerPopover v-model="color" variant="wheel" enable-alpha />
       <ColorPickerPopover v-model="color" variant="circle" />
       <ColorPickerPopover v-model="color" variant="swatches" />
+    </div>`,
+  }),
+};
+export const CustomComposed: Story = {
+  render: () => ({
+    components: { ColorArea, ColorSwatch, HueSlider },
+    setup() {
+      const controller = new ColorController("#EC4899");
+      const snap = ref(controller.snapshot);
+      const off = controller.subscribe((s) => {
+        snap.value = s;
+      });
+      onBeforeUnmount(off);
+      return { snap, controller };
+    },
+    template: `<div class="cp-root">
+      <ColorArea :hsva="snap.hsva" :hex="snap.hex" @change="(s, v) => controller.setSV(s, v)" />
+      <div class="cp-row">
+        <ColorSwatch :color="snap.hex" circle />
+        <HueSlider :hue="snap.hsva.h" @change="(h) => controller.setHue(h)" />
+      </div>
+      <div class="text-center font-mono text-xs">{{ snap.hex }}</div>
     </div>`,
   }),
 };
@@ -142,6 +181,17 @@ export const ContrastChecker: Story = {
     template: `<div class="space-y-2">
       <ColorPicker v-model="color" contrast-against="#FFFFFF" />
       <ContrastBadge :foreground="color" background="#09090B" />
+    </div>`,
+  }),
+};
+
+export const OklchOutput: Story = {
+  render: () => ({
+    components: { ChromeColorPicker },
+    setup: () => ({ color: ref("oklch(0.623 0.188 259.8)") }),
+    template: `<div class="space-y-3">
+      <ChromeColorPicker v-model="color" output-format="oklch" default-format="oklch" enable-alpha />
+      <p class="text-center font-mono text-xs">{{ color }}</p>
     </div>`,
   }),
 };
