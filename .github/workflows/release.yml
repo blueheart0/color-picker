@@ -54,9 +54,10 @@ jobs:
           echo "VERSION=$(node -p "require('./packages/core/package.json').version")" >> "$GITHUB_ENV"
 
       - run: pnpm lint
+      # The wrappers type-check against the core's built declarations, so build first.
+      - run: pnpm build
       - run: pnpm typecheck
       - run: pnpm test
-      - run: pnpm build
       - run: node --input-type=module -e "await import('./packages/core/dist/index.js'); await import('./packages/react/dist/index.js')"
       - run: pnpm check:packages
 
