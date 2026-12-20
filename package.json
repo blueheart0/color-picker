@@ -2,18 +2,30 @@
   "name": "color-picker-monorepo",
   "private": true,
   "scripts": {
-    "build": "pnpm -r build",
-    "test": "pnpm -r test",
-    "typecheck": "pnpm -r typecheck"
+    "build": "pnpm -r --filter \"./packages/*\" build",
+    "dev": "pnpm --filter site dev",
+    "storybook": "pnpm --filter storybook-react storybook",
+    "build-storybook": "pnpm -r --filter \"./apps/storybook-*\" build-storybook",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "check:packages": "node scripts/check-packages.mjs",
+    "check:release": "node scripts/check-release.mjs"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.6",
+    "@biomejs/biome": "^2.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "publint": "^0.3.25",
+    "tsup": "^8.3.0",
     "typescript": "^5.6.0",
-    "vitest": "^2.1.0",
-    "tsup": "^8.3.0"
+    "vitest": "^5.1.2"
   },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild"
-    ]
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=22"
   }
 }

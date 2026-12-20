@@ -1,30 +1,31 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
 import {
   ColorController,
+  type ColorSnapshot,
   isEyeDropperSupported,
   pickWithEyeDropper,
   pointToSV,
   pushRecentColor,
-  type ColorSnapshot,
-} from '@color-picker/core';
+} from "@blueheart0/color-picker-core";
+import { computed, onBeforeUnmount, ref, shallowRef, watch } from "vue";
 
-const props = withDefaults(
-  defineProps<{ modelValue?: string; enableAlpha?: boolean; recentColors?: string[] }>(),
-  { modelValue: '#FF0000', enableAlpha: false, recentColors: () => [] },
-);
+const props = withDefaults(defineProps<{ modelValue?: string; enableAlpha?: boolean; recentColors?: string[] }>(), {
+  modelValue: "#FF0000",
+  enableAlpha: false,
+  recentColors: () => [],
+});
 const emit = defineEmits<{
-  'update:modelValue': [hex: string];
-  'update:recentColors': [colors: string[]];
+  "update:modelValue": [hex: string];
+  "update:recentColors": [colors: string[]];
   change: [hex: string];
 }>();
 
 const controller = new ColorController(props.modelValue);
 const snap = shallowRef<ColorSnapshot>(controller.snapshot);
-const hexInput = ref('');
+const hexInput = ref("");
 const area = ref<HTMLDivElement>();
 let dragging = false;
-let emitted = '';
+let emitted = "";
 
 const out = (s: ColorSnapshot) => (props.enableAlpha ? s.hexa : s.hex);
 const off = controller.subscribe((s) => {
@@ -41,7 +42,7 @@ watch(
   },
 );
 
-const CHECKER = 'repeating-conic-gradient(#d4d4d8 0% 25%, transparent 0% 50%) 50% / 10px 10px';
+const CHECKER = "repeating-conic-gradient(#d4d4d8 0% 25%, transparent 0% 50%) 50% / 10px 10px";
 const hsva = computed(() => snap.value.hsva);
 const rgba = computed(() => snap.value.rgba);
 const areaBg = computed(
@@ -55,12 +56,12 @@ const eyeDropper = isEyeDropperSupported();
 function push() {
   const next = out(controller.snapshot);
   emitted = next;
-  emit('update:modelValue', next);
-  emit('change', next);
+  emit("update:modelValue", next);
+  emit("change", next);
 }
 function commit() {
   push();
-  emit('update:recentColors', pushRecentColor(props.recentColors, controller.snapshot.hex));
+  emit("update:recentColors", pushRecentColor(props.recentColors, controller.snapshot.hex));
 }
 function moveTo(e: PointerEvent) {
   const { s, v } = pointToSV(e.clientX, e.clientY, area.value!.getBoundingClientRect());
@@ -105,7 +106,7 @@ function onHex(e: Event) {
   hexInput.value = v;
   if (controller.setColor(v)) push();
 }
-function onRgb(ch: 'r' | 'g' | 'b', e: Event) {
+function onRgb(ch: "r" | "g" | "b", e: Event) {
   const n = { r: rgba.value.r, g: rgba.value.g, b: rgba.value.b, [ch]: Number((e.target as HTMLInputElement).value) };
   controller.setRgb(n.r, n.g, n.b);
   push();
@@ -126,6 +127,9 @@ function useRecent(c: string) {
       ref="area"
       role="slider"
       aria-label="Saturation and brightness"
+      :aria-valuemin="0"
+      :aria-valuemax="100"
+      :aria-valuenow="Math.round(hsva.v * 100)"
       :aria-valuetext="`saturation ${Math.round(hsva.s * 100)}%, brightness ${Math.round(hsva.v * 100)}%`"
       tabindex="0"
       class="relative h-36 w-full cursor-crosshair touch-none rounded-md"
@@ -147,7 +151,7 @@ function useRecent(c: string) {
       min="0"
       max="360"
       :value="Math.round(hsva.h)"
-      class="h-3 w-full cursor-pointer appearance-none rounded-full"
+      class="cp-range h-3 w-full cursor-pointer appearance-none rounded-full"
       style="background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)"
       @input="onHue"
       @pointerup="commit"
@@ -160,7 +164,7 @@ function useRecent(c: string) {
         min="0"
         max="100"
         :value="Math.round(hsva.a * 100)"
-        class="h-3 w-full cursor-pointer appearance-none rounded-full"
+        class="cp-range h-3 w-full cursor-pointer appearance-none rounded-full"
         :style="{ background: alphaBg }"
         @input="onAlpha"
         @pointerup="commit"
@@ -206,12 +210,13 @@ function useRecent(c: string) {
       </label>
     </div>
 
-    <div v-if="recentColors.length" class="flex flex-wrap gap-1.5" aria-label="Recent colors">
+    <div v-if="recentColors.length" class="flex flex-wrap gap-1.5">
       <button
         v-for="c in recentColors"
         :key="c"
         type="button"
         :title="c"
+        :aria-label="`Use recent color ${c}`"
         class="size-5 rounded border"
         :style="{ background: c }"
         @click="useRecent(c)"

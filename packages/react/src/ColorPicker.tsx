@@ -1,13 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ColorController,
+  type ColorSnapshot,
   isEyeDropperSupported,
   pickWithEyeDropper,
   pointToSV,
   pushRecentColor,
-  type ColorSnapshot,
-} from '@color-picker/core';
-import { cn } from './cn';
+} from "@blueheart0/color-picker-core";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { cn } from "./cn";
 
 export interface ColorPickerProps {
   value?: string;
@@ -20,19 +20,19 @@ export interface ColorPickerProps {
   className?: string;
 }
 
-const CHECKER =
-  'repeating-conic-gradient(#d4d4d8 0% 25%, transparent 0% 50%) 50% / 10px 10px';
+const CHECKER = "repeating-conic-gradient(#d4d4d8 0% 25%, transparent 0% 50%) 50% / 10px 10px";
 
 export function ColorPicker({
   value,
-  defaultValue = '#FF0000',
+  defaultValue = "#FF0000",
   onChange,
   enableAlpha = false,
   recentColors = [],
   onRecentColorsChange,
   className,
 }: ColorPickerProps) {
-  const controller = useMemo(() => new ColorController(value ?? defaultValue), []); // eslint-disable-line react-hooks/exhaustive-deps
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the initial color is read once; later changes go through `value`
+  const controller = useMemo(() => new ColorController(value ?? defaultValue), []);
   const [snap, setSnap] = useState<ColorSnapshot>(controller.snapshot);
   const [hexInput, setHexInput] = useState(snap.hex);
   const areaRef = useRef<HTMLDivElement>(null);
@@ -41,13 +41,14 @@ export function ColorPicker({
 
   const out = (s: ColorSnapshot) => (enableAlpha ? s.hexa : s.hex);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `out` only depends on enableAlpha, which is listed
   useEffect(
     () =>
       controller.subscribe((s) => {
         setSnap(s);
         setHexInput(out(s));
       }),
-    [controller, enableAlpha], // eslint-disable-line react-hooks/exhaustive-deps
+    [controller, enableAlpha],
   );
 
   // controlled value → controller
@@ -76,11 +77,14 @@ export function ColorPicker({
   const pure = `hsl(${hsva.h} 100% 50%)`;
 
   return (
-    <div className={cn('w-64 space-y-3 rounded-lg border bg-popover p-3 text-popover-foreground shadow-md', className)}>
+    <div className={cn("w-64 space-y-3 rounded-lg border bg-popover p-3 text-popover-foreground shadow-md", className)}>
       <div
         ref={areaRef}
         role="slider"
         aria-label="Saturation and brightness"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(hsva.v * 100)}
         aria-valuetext={`saturation ${Math.round(hsva.s * 100)}%, brightness ${Math.round(hsva.v * 100)}%`}
         tabIndex={0}
         className="relative h-36 w-full cursor-crosshair touch-none rounded-md"
@@ -121,8 +125,8 @@ export function ColorPicker({
         min={0}
         max={360}
         value={Math.round(hsva.h)}
-        className="h-3 w-full cursor-pointer appearance-none rounded-full"
-        style={{ background: 'linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)' }}
+        className="cp-range h-3 w-full cursor-pointer appearance-none rounded-full"
+        style={{ background: "linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)" }}
         onChange={(e) => {
           controller.setHue(Number(e.target.value));
           emit();
@@ -138,7 +142,7 @@ export function ColorPicker({
             min={0}
             max={100}
             value={Math.round(hsva.a * 100)}
-            className="h-3 w-full cursor-pointer appearance-none rounded-full"
+            className="cp-range h-3 w-full cursor-pointer appearance-none rounded-full"
             style={{ background: `linear-gradient(to right,transparent,rgb(${rgba.r} ${rgba.g} ${rgba.b}))` }}
             onChange={(e) => {
               controller.setAlpha(Number(e.target.value) / 100);
@@ -176,12 +180,12 @@ export function ColorPicker({
             if (controller.setColor(e.target.value)) emit();
           }}
           onBlur={() => setHexInput(out(controller.snapshot))}
-          onKeyDown={(e) => e.key === 'Enter' && commit()}
+          onKeyDown={(e) => e.key === "Enter" && commit()}
         />
       </div>
 
       <div className="grid grid-cols-3 gap-2">
-        {(['r', 'g', 'b'] as const).map((ch) => (
+        {(["r", "g", "b"] as const).map((ch) => (
           <label key={ch} className="text-center text-xs uppercase text-muted-foreground">
             <input
               type="number"
@@ -202,12 +206,13 @@ export function ColorPicker({
       </div>
 
       {recentColors.length > 0 && (
-        <div className="flex flex-wrap gap-1.5" aria-label="Recent colors">
+        <div className="flex flex-wrap gap-1.5">
           {recentColors.map((c) => (
             <button
               key={c}
               type="button"
               title={c}
+              aria-label={`Use recent color ${c}`}
               className="size-5 rounded border"
               style={{ background: c }}
               onClick={() => {

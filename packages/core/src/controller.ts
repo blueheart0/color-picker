@@ -1,4 +1,4 @@
-import { clamp, formatRgb, hsvToRgb, parseColor, rgbaToHex, rgbToHsv, type Hsva, type Rgba } from './convert';
+import { clamp, formatRgb, type Hsva, hsvToRgb, parseColor, type Rgba, rgbaToHex, rgbToHsv } from "./convert";
 
 export interface ColorSnapshot {
   hsva: Hsva;
@@ -31,7 +31,7 @@ export class ColorController {
   private hsva: Hsva;
   private listeners = new Set<ColorListener>();
 
-  constructor(initial: string = '#FF0000') {
+  constructor(initial: string = "#FF0000") {
     const rgba = parseColor(initial) ?? { r: 255, g: 0, b: 0, a: 1 };
     this.hsva = rgbToHsv(rgba);
   }
@@ -49,7 +49,7 @@ export class ColorController {
   private commit(next: Hsva) {
     this.hsva = next;
     const snap = this.snapshot;
-    this.listeners.forEach((l) => l(snap));
+    for (const listener of this.listeners) listener(snap);
   }
 
   setSV(s: number, v: number) {
@@ -66,7 +66,9 @@ export class ColorController {
   }
 
   setRgb(r: number, g: number, b: number) {
-    this.commit(rgbToHsv({ r: clamp(r, 0, 255), g: clamp(g, 0, 255), b: clamp(b, 0, 255), a: this.hsva.a }, this.hsva.h));
+    this.commit(
+      rgbToHsv({ r: clamp(r, 0, 255), g: clamp(g, 0, 255), b: clamp(b, 0, 255), a: this.hsva.a }, this.hsva.h),
+    );
   }
 
   /** Returns false (and leaves the state untouched) when the string cannot be parsed. */

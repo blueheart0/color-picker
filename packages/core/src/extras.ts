@@ -3,7 +3,7 @@ interface EyeDropperLike {
 }
 
 export function isEyeDropperSupported(): boolean {
-  return typeof window !== 'undefined' && 'EyeDropper' in window;
+  return typeof window !== "undefined" && "EyeDropper" in window;
 }
 
 /** Opens the native EyeDropper (Chromium only). Resolves to a hex string, or null if cancelled/unsupported. */

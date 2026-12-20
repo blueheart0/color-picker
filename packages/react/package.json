@@ -1,22 +1,59 @@
 {
-  "name": "@color-picker/react",
+  "name": "@blueheart0/color-picker-react",
   "version": "0.1.0",
   "description": "shadcn-styled React color picker",
   "license": "MIT",
+  "author": "blueheart0 (https://github.com/blueheart0)",
+  "homepage": "https://blueheart0.github.io/color-picker/",
+  "bugs": {
+    "url": "https://github.com/blueheart0/color-picker/issues"
+  },
   "type": "module",
-  "main": "./dist/index.cjs",
-  "module": "./dist/index.js",
+  "sideEffects": false,
+  "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js", "require": "./dist/index.cjs" }
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
-    "build": "tsup src/index.ts --format esm,cjs --dts --clean --external react --external @color-picker/core",
+    "build": "tsup src/index.ts --format esm --dts --clean --external react --external @blueheart0/color-picker-core",
     "typecheck": "tsc --noEmit -p .",
     "test": "echo 'no tests'"
   },
-  "dependencies": { "@color-picker/core": "workspace:*" },
-  "peerDependencies": { "react": ">=18", "react-dom": ">=18" },
-  "devDependencies": { "@types/react": "^18.3.0", "react": "^18.3.0", "react-dom": "^18.3.0" }
+  "dependencies": {
+    "@blueheart0/color-picker-core": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.0",
+    "react": "^18.3.0",
+    "react-dom": "^18.3.0"
+  },
+  "keywords": [
+    "color-picker",
+    "colorpicker",
+    "shadcn",
+    "tailwind",
+    "react"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/blueheart0/color-picker.git",
+    "directory": "packages/react"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22"
+  }
 }

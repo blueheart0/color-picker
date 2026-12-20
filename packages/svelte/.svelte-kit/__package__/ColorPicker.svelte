@@ -1,110 +1,110 @@
 <script lang="ts">
-  import { onDestroy, createEventDispatcher } from 'svelte';
-  import {
-    ColorController,
-    isEyeDropperSupported,
-    pickWithEyeDropper,
-    pointToSV,
-    pushRecentColor,
-    type ColorSnapshot,
-  } from '@color-picker/core';
+import {
+  ColorController,
+  type ColorSnapshot,
+  isEyeDropperSupported,
+  pickWithEyeDropper,
+  pointToSV,
+  pushRecentColor,
+} from "@blueheart0/color-picker-core";
+import { createEventDispatcher, onDestroy } from "svelte";
 
-  export let value = '#FF0000';
-  export let enableAlpha = false;
-  export let recentColors: string[] = [];
+export let value = "#FF0000";
+export let enableAlpha = false;
+export let recentColors: string[] = [];
 
-  const dispatch = createEventDispatcher<{ change: string }>();
-  const CHECKER = 'repeating-conic-gradient(#d4d4d8 0% 25%, transparent 0% 50%) 50% / 10px 10px';
+const dispatch = createEventDispatcher<{ change: string }>();
+const CHECKER = "repeating-conic-gradient(#d4d4d8 0% 25%, transparent 0% 50%) 50% / 10px 10px";
 
-  const controller = new ColorController(value);
-  let snap: ColorSnapshot = controller.snapshot;
-  let hexInput = '';
-  let area: HTMLDivElement;
-  let dragging = false;
+const controller = new ColorController(value);
+let snap: ColorSnapshot = controller.snapshot;
+let hexInput = "";
+let area: HTMLDivElement;
+let dragging = false;
 
-  const out = (s: ColorSnapshot) => (enableAlpha ? s.hexa : s.hex);
-  let emitted = out(snap);
-  const off = controller.subscribe((s) => {
-    snap = s;
-    hexInput = out(s);
-  });
-  onDestroy(off);
+const out = (s: ColorSnapshot) => (enableAlpha ? s.hexa : s.hex);
+let emitted = out(snap);
+const off = controller.subscribe((s) => {
+  snap = s;
+  hexInput = out(s);
+});
+onDestroy(off);
 
-  // controlled value → controller
-  $: if (value.toUpperCase() !== emitted.toUpperCase()) controller.setColor(value);
+// controlled value → controller
+$: if (value.toUpperCase() !== emitted.toUpperCase()) controller.setColor(value);
 
-  $: hsva = snap.hsva;
-  $: rgba = snap.rgba;
-  $: areaBg = `linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl(${hsva.h} 100% 50%))`;
-  $: alphaBg = `linear-gradient(to right,transparent,rgb(${rgba.r} ${rgba.g} ${rgba.b}))`;
-  const eyeDropper = isEyeDropperSupported();
-  const channels = ['r', 'g', 'b'] as const;
+$: hsva = snap.hsva;
+$: rgba = snap.rgba;
+$: areaBg = `linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl(${hsva.h} 100% 50%))`;
+$: alphaBg = `linear-gradient(to right,transparent,rgb(${rgba.r} ${rgba.g} ${rgba.b}))`;
+const eyeDropper = isEyeDropperSupported();
+const channels = ["r", "g", "b"] as const;
 
-  function push() {
-    emitted = out(controller.snapshot);
-    value = emitted;
-    dispatch('change', emitted);
-  }
-  function commit() {
-    push();
-    recentColors = pushRecentColor(recentColors, controller.snapshot.hex);
-  }
-  function moveTo(e: PointerEvent) {
-    const { s, v } = pointToSV(e.clientX, e.clientY, area.getBoundingClientRect());
-    controller.setSV(s, v);
-    push();
-  }
-  function onDown(e: PointerEvent) {
-    dragging = true;
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    moveTo(e);
-  }
-  function onMove(e: PointerEvent) {
-    if (dragging) moveTo(e);
-  }
-  function onUp() {
-    dragging = false;
-    commit();
-  }
-  function onKey(e: KeyboardEvent) {
-    const step = e.shiftKey ? 0.1 : 0.01;
-    const d: Record<string, [number, number]> = {
-      ArrowLeft: [-step, 0],
-      ArrowRight: [step, 0],
-      ArrowUp: [0, step],
-      ArrowDown: [0, -step],
-    };
-    if (!d[e.key]) return;
-    e.preventDefault();
-    controller.setSV(hsva.s + d[e.key][0], hsva.v + d[e.key][1]);
-    commit();
-  }
-  function onHue(e: Event) {
-    controller.setHue(Number((e.target as HTMLInputElement).value));
-    push();
-  }
-  function onAlpha(e: Event) {
-    controller.setAlpha(Number((e.target as HTMLInputElement).value) / 100);
-    push();
-  }
-  function onHex(e: Event) {
-    const v = (e.target as HTMLInputElement).value;
-    hexInput = v;
-    if (controller.setColor(v)) push();
-  }
-  function onRgb(ch: 'r' | 'g' | 'b', e: Event) {
-    const n = { r: rgba.r, g: rgba.g, b: rgba.b, [ch]: Number((e.target as HTMLInputElement).value) };
-    controller.setRgb(n.r, n.g, n.b);
-    push();
-  }
-  async function pick() {
-    const picked = await pickWithEyeDropper();
-    if (picked && controller.setColor(picked)) commit();
-  }
-  function useRecent(c: string) {
-    controller.setColor(c);
-    commit();
-  }
+function push() {
+  emitted = out(controller.snapshot);
+  value = emitted;
+  dispatch("change", emitted);
+}
+function commit() {
+  push();
+  recentColors = pushRecentColor(recentColors, controller.snapshot.hex);
+}
+function moveTo(e: PointerEvent) {
+  const { s, v } = pointToSV(e.clientX, e.clientY, area.getBoundingClientRect());
+  controller.setSV(s, v);
+  push();
+}
+function onDown(e: PointerEvent) {
+  dragging = true;
+  (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  moveTo(e);
+}
+function onMove(e: PointerEvent) {
+  if (dragging) moveTo(e);
+}
+function onUp() {
+  dragging = false;
+  commit();
+}
+function onKey(e: KeyboardEvent) {
+  const step = e.shiftKey ? 0.1 : 0.01;
+  const d: Record<string, [number, number]> = {
+    ArrowLeft: [-step, 0],
+    ArrowRight: [step, 0],
+    ArrowUp: [0, step],
+    ArrowDown: [0, -step],
+  };
+  if (!d[e.key]) return;
+  e.preventDefault();
+  controller.setSV(hsva.s + d[e.key][0], hsva.v + d[e.key][1]);
+  commit();
+}
+function onHue(e: Event) {
+  controller.setHue(Number((e.target as HTMLInputElement).value));
+  push();
+}
+function onAlpha(e: Event) {
+  controller.setAlpha(Number((e.target as HTMLInputElement).value) / 100);
+  push();
+}
+function onHex(e: Event) {
+  const v = (e.target as HTMLInputElement).value;
+  hexInput = v;
+  if (controller.setColor(v)) push();
+}
+function onRgb(ch: "r" | "g" | "b", e: Event) {
+  const n = { r: rgba.r, g: rgba.g, b: rgba.b, [ch]: Number((e.target as HTMLInputElement).value) };
+  controller.setRgb(n.r, n.g, n.b);
+  push();
+}
+async function pick() {
+  const picked = await pickWithEyeDropper();
+  if (picked && controller.setColor(picked)) commit();
+}
+function useRecent(c: string) {
+  controller.setColor(c);
+  commit();
+}
 </script>
 
 <div class="w-64 space-y-3 rounded-lg border bg-popover p-3 text-popover-foreground shadow-md">
@@ -113,6 +113,8 @@
     bind:this={area}
     role="slider"
     aria-label="Saturation and brightness"
+    aria-valuemin="0"
+    aria-valuemax="100"
     aria-valuenow={Math.round(hsva.v * 100)}
     aria-valuetext={`saturation ${Math.round(hsva.s * 100)}%, brightness ${Math.round(hsva.v * 100)}%`}
     tabindex="0"
@@ -137,7 +139,7 @@
     min="0"
     max="360"
     value={Math.round(hsva.h)}
-    class="h-3 w-full cursor-pointer appearance-none rounded-full"
+    class="cp-range h-3 w-full cursor-pointer appearance-none rounded-full"
     style="background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)"
     on:input={onHue}
     on:pointerup={commit}
@@ -151,7 +153,7 @@
         min="0"
         max="100"
         value={Math.round(hsva.a * 100)}
-        class="h-3 w-full cursor-pointer appearance-none rounded-full"
+        class="cp-range h-3 w-full cursor-pointer appearance-none rounded-full"
         style:background={alphaBg}
         on:input={onAlpha}
         on:pointerup={commit}
@@ -202,9 +204,9 @@
   </div>
 
   {#if recentColors.length}
-    <div class="flex flex-wrap gap-1.5" aria-label="Recent colors">
+    <div class="flex flex-wrap gap-1.5">
       {#each recentColors as c (c)}
-        <button type="button" title={c} class="size-5 rounded border" style:background={c} on:click={() => useRecent(c)} />
+        <button type="button" title={c} aria-label="Use recent color {c}" class="size-5 rounded border" style:background={c} on:click={() => useRecent(c)} />
       {/each}
     </div>
   {/if}

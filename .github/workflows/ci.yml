@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      # All four packages share one version, and both changelogs have a section for it.
+      - run: pnpm check:release
+      - run: pnpm typecheck
+      - run: pnpm test:coverage
+      - run: pnpm build
+      # The published files must load in plain Node ESM (no bundler).
+      - run: node --input-type=module -e "await import('./packages/core/dist/index.js'); await import('./packages/react/dist/index.js')"
+      # The packed tarballs as npm would receive them: publint, no "workspace:" ranges, README and LICENSE.
+      - run: pnpm check:packages
+      - run: pnpm --filter site build
+      - run: pnpm build-storybook

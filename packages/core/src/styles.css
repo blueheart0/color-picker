@@ -1,0 +1,33 @@
+/* Thumb styling for the hue/alpha range inputs. Import once:
+   import "@blueheart0/color-picker-core/styles.css"; */
+.cp-range {
+  --cp-thumb: 1rem;
+}
+.cp-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--cp-thumb);
+  height: var(--cp-thumb);
+  border-radius: 9999px;
+  border: 2px solid #fff;
+  background: transparent;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.3),
+    0 1px 3px rgb(0 0 0 / 0.3);
+  cursor: pointer;
+}
+.cp-range::-moz-range-thumb {
+  width: var(--cp-thumb);
+  height: var(--cp-thumb);
+  border-radius: 9999px;
+  border: 2px solid #fff;
+  background: transparent;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.3),
+    0 1px 3px rgb(0 0 0 / 0.3);
+  cursor: pointer;
+}
+.cp-range:focus-visible {
+  outline: 2px solid var(--ring, #3b82f6);
+  outline-offset: 2px;
+}

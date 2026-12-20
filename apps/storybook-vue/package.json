@@ -1,0 +1,26 @@
+{
+  "name": "storybook-vue",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "storybook": "storybook dev -p 6007",
+    "build-storybook": "storybook build",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@blueheart0/color-picker-vue": "workspace:*",
+    "@blueheart0/color-picker-core": "workspace:*",
+    "vue": "^3.5.48"
+  },
+  "devDependencies": {
+    "@storybook/addon-docs": "^11.0.7",
+    "@tailwindcss/vite": "^4.1.0",
+    "storybook": "^11.0.7",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.6.0",
+    "vite": "^8.4.0",
+    "@storybook/vue3-vite": "^11.0.7",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "vue-tsc": "^2.1.0"
+  }
+}

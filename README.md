@@ -1,25 +1,33 @@
 # color-picker
 
-shadcn 스타일(Tailwind 토큰 기반)의 컬러 피커. 색상 로직은 프레임워크 무관한 코어에 있고, React / Vue 3 / Svelte 래퍼가 얇게 얹혀 있습니다.
+[한국어](./README.ko.md) · [Docs & demo](https://blueheart0.github.io/color-picker/) · Storybook: [React](https://blueheart0.github.io/color-picker/storybook/react/) · [Vue](https://blueheart0.github.io/color-picker/storybook/vue/) · [Svelte](https://blueheart0.github.io/color-picker/storybook/svelte/)
 
-| 패키지 | 설명 |
-|---|---|
-| `@color-picker/core` | HSV/RGB/HEX 변환, 파서, `ColorController`, EyeDropper, 최근 색상 헬퍼 (의존성 없음) |
-| `@color-picker/react` | `<ColorPicker />` (peer: react ≥ 18) |
-| `@color-picker/vue` | `<ColorPicker v-model />` (peer: vue ^3.4) |
-| `@color-picker/svelte` | `<ColorPicker bind:value />` (peer: svelte 4/5) |
+A [shadcn](https://ui.shadcn.com)-style color picker. The color logic lives in a framework-agnostic core;
+React, Vue 3 and Svelte wrappers are thin layers on top of it.
 
-기능: 채도/명도 영역(드래그·키보드), Hue 슬라이더, Alpha(옵션), HEX/RGB 입력, EyeDropper(Chromium), 최근 색상.
+| Package                                                | Description                                                                                                    |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| [`@blueheart0/color-picker-core`](./packages/core)     | HSV/RGB/HEX conversion, color parser, `ColorController`, EyeDropper and recent-color helpers (no dependencies) |
+| [`@blueheart0/color-picker-react`](./packages/react)   | `<ColorPicker />` (peer: react ≥ 18)                                                                           |
+| [`@blueheart0/color-picker-vue`](./packages/vue)       | `<ColorPicker v-model />` (peer: vue ^3.4)                                                                     |
+| [`@blueheart0/color-picker-svelte`](./packages/svelte) | `<ColorPicker bind:value />` (peer: svelte 4/5)                                                                |
 
-## 사용
+Features: saturation/brightness area (pointer and arrow keys), hue slider, optional alpha, HEX/RGB inputs,
+EyeDropper (Chromium), recent colors.
 
-스타일은 shadcn의 CSS 변수(`bg-popover`, `border-input`, `text-muted-foreground` …)와 Tailwind를 전제로 합니다.
-Tailwind `content`에 패키지 경로를 추가하세요.
+## Usage
+
+Styling assumes Tailwind and shadcn's CSS variables (`bg-popover`, `border-input`, `text-muted-foreground`, …).
+Make Tailwind scan the package, and import the range-slider styles once:
+
+```ts
+import "@blueheart0/color-picker-core/styles.css";
+```
 
 ```tsx
 // React
-import { ColorPicker } from '@color-picker/react';
-<ColorPicker value={color} onChange={setColor} enableAlpha recentColors={recent} onRecentColorsChange={setRecent} />
+import { ColorPicker } from "@blueheart0/color-picker-react";
+<ColorPicker value={color} onChange={setColor} enableAlpha recentColors={recent} onRecentColorsChange={setRecent} />;
 ```
 
 ```vue
@@ -29,27 +37,33 @@ import { ColorPicker } from '@color-picker/react';
 
 ```svelte
 <!-- Svelte -->
-<ColorPicker bind:value={color} enableAlpha bind:recentColors={recent} on:change={(e) => console.log(e.detail)} />
+<ColorPicker bind:value={color} enableAlpha bind:recentColors={recent} />
 ```
 
-코어만 쓰기:
+Core only:
 
 ```ts
-import { ColorController } from '@color-picker/core';
-const c = new ColorController('#336699');
+import { ColorController } from "@blueheart0/color-picker-core";
+
+const c = new ColorController("#336699");
 c.subscribe((s) => console.log(s.hex, s.rgba, s.hsva));
 c.setHue(200);
 ```
 
-## 개발
+## Development
 
 ```sh
 pnpm install
-pnpm test        # core 단위 테스트
-pnpm typecheck
-pnpm build
+pnpm test               # core unit tests
+pnpm lint && pnpm typecheck
+pnpm build              # packages
+pnpm storybook          # React Storybook on :6006 (vue: pnpm --filter storybook-vue storybook)
+pnpm dev                # landing page
+pnpm check:packages     # publint on the packed tarballs
 ```
+
+Releases: see [docs/releasing.md](./docs/releasing.md).
 
 ## License
 
-MIT
+[MIT](./LICENSE)

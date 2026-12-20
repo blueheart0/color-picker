@@ -55,7 +55,7 @@ export function rgbToHsv({ r, g, b, a }: Rgba, hueHint = 0): Hsva {
   return { h, s: max === 0 ? 0 : d / max, v: max, a };
 }
 
-const hex2 = (n: number) => clamp(Math.round(n), 0, 255).toString(16).padStart(2, '0');
+const hex2 = (n: number) => clamp(Math.round(n), 0, 255).toString(16).padStart(2, "0");
 
 export function rgbaToHex({ r, g, b, a }: Rgba, withAlpha = false): string {
   const base = `#${hex2(r)}${hex2(g)}${hex2(b)}`;
@@ -63,8 +63,7 @@ export function rgbaToHex({ r, g, b, a }: Rgba, withAlpha = false): string {
 }
 
 const HEX_RE = /^#?([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
-const RGB_RE =
-  /^rgba?\(\s*(\d{1,3})\s*[, ]\s*(\d{1,3})\s*[, ]\s*(\d{1,3})\s*(?:[,/]\s*(\d*\.?\d+)(%?)\s*)?\)$/i;
+const RGB_RE = /^rgba?\(\s*(\d{1,3})\s*[, ]\s*(\d{1,3})\s*[, ]\s*(\d{1,3})\s*(?:[,/]\s*(\d*\.?\d+)(%?)\s*)?\)$/i;
 
 /** Parses `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb()` and `rgba()`. Returns null if invalid. */
 export function parseColor(input: string): Rgba | null {

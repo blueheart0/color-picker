@@ -1,0 +1,28 @@
+{
+  "name": "storybook-react",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@blueheart0/color-picker-react": "workspace:*",
+    "@blueheart0/color-picker-core": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@storybook/addon-docs": "^11.0.7",
+    "@tailwindcss/vite": "^4.1.0",
+    "storybook": "^11.0.7",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.6.0",
+    "vite": "^8.4.0",
+    "@storybook/react-vite": "^11.0.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1"
+  }
+}
