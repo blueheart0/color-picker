@@ -1,7 +1,20 @@
-import { ColorPicker, type ColorPickerTheme } from "@blueheart0/color-picker-react";
+import {
+  ChromeColorPicker,
+  CircleColorPicker,
+  ColorArea,
+  ColorController,
+  ColorPicker,
+  ColorPickerPopover,
+  type ColorPickerTheme,
+  ColorSwatch,
+  CompactColorPicker,
+  HueSlider,
+  SliderColorPicker,
+  SwatchesColorPicker,
+} from "@blueheart0/color-picker-react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import "@blueheart0/color-picker-core/styles.css";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 const meta = {
   title: "ColorPicker",
@@ -34,7 +47,72 @@ export const WithRecentColors: Story = {
   args: { defaultValue: "#7CC800", recentColors: ["#7CC800", "#FF5733", "#3366FF", "#222222", "#FFFFFF"] },
 };
 
-/** Controlled, with recent colors collected as you pick. */
+export const Chrome: Story = {
+  render: () => {
+    const [color, setColor] = useState("#336699CC");
+    return <ChromeColorPicker value={color} onChange={setColor} enableAlpha />;
+  },
+};
+
+export const Compact: Story = {
+  render: () => {
+    const [color, setColor] = useState("#3B82F6");
+    return <CompactColorPicker value={color} onChange={setColor} />;
+  },
+};
+
+export const Circle: Story = {
+  render: () => {
+    const [color, setColor] = useState("#10B981");
+    return <CircleColorPicker value={color} onChange={setColor} />;
+  },
+};
+
+export const Swatches: Story = {
+  render: () => {
+    const [color, setColor] = useState("#8B5CF6");
+    return <SwatchesColorPicker value={color} onChange={setColor} />;
+  },
+};
+
+export const Slider: Story = {
+  render: () => {
+    const [color, setColor] = useState("#0EA5E9");
+    return <SliderColorPicker value={color} onChange={setColor} />;
+  },
+};
+
+export const Popover: Story = {
+  render: () => {
+    const [color, setColor] = useState("#6366F1");
+    return (
+      <div className="flex flex-wrap gap-3">
+        <ColorPickerPopover value={color} onChange={setColor} variant="chrome" enableAlpha />
+        <ColorPickerPopover value={color} onChange={setColor} variant="circle" />
+        <ColorPickerPopover value={color} onChange={setColor} variant="swatches" />
+      </div>
+    );
+  },
+};
+
+export const CustomComposed: Story = {
+  render: () => {
+    const controller = useMemo(() => new ColorController("#EC4899"), []);
+    const [snap, setSnap] = useState(controller.snapshot);
+    useEffect(() => controller.subscribe(setSnap), [controller]);
+    return (
+      <div className="cp-root">
+        <ColorArea hsva={snap.hsva} hex={snap.hex} onChange={(s, v) => controller.setSV(s, v)} />
+        <div className="cp-row">
+          <ColorSwatch color={snap.hex} circle />
+          <HueSlider hue={snap.hsva.h} onChange={(h) => controller.setHue(h)} />
+        </div>
+        <div className="text-center font-mono text-xs">{snap.hex}</div>
+      </div>
+    );
+  },
+};
+
 export const Controlled: Story = {
   render: (args) => {
     const [color, setColor] = useState("#7C3AED");

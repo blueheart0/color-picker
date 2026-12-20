@@ -15,6 +15,14 @@
 | [`@blueheart0/color-picker-vue`](./packages/vue)       | `<ColorPicker v-model />` (peer: Vue ^3.4)                                                               |
 | [`@blueheart0/color-picker-svelte`](./packages/svelte) | `<ColorPicker bind:value />` (peer: Svelte 4 / 5)                                                        |
 
+## 피커 형태 및 조합형 프리미티브
+
+3개 프레임워크 패키지 모두 6종 완성형 피커, 뷰포트 자동 플립 팝오버 트리거, 6종 조합형 프리미티브를 동일하게 제공합니다:
+
+- **프리셋**: `ColorPicker`, `ChromeColorPicker` (`HEX ↔ RGB ↔ HSL`), `CompactColorPicker`, `CircleColorPicker`, `SwatchesColorPicker`, `SliderColorPicker`
+- **트리거**: `ColorPickerPopover` (`variant` prop 또는 커스텀 슬롯, `Escape` 닫기·포커스 복원)
+- **프리미티브**: `ColorArea`, `HueSlider`, `AlphaSlider`, `ColorSwatch`, `SwatchGrid`, `ColorFormatInput`
+
 ## 빠른 시작
 
 모든 패키지는 자체 완결형 `styles.css`를 포함하며 shadcn/ui CSS 변수(`--popover`, `--background`, `--border`, `--input`, `--ring`, `--radius`)를 자동으로 이어받습니다. Tailwind `@source` 설정 없이도 바로 동작합니다.

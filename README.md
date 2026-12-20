@@ -15,6 +15,14 @@ A [shadcn/ui](https://ui.shadcn.com)-style color picker built on a single framew
 | [`@blueheart0/color-picker-vue`](./packages/vue)       | `<ColorPicker v-model />` (peer: Vue ^3.4)                                                                              |
 | [`@blueheart0/color-picker-svelte`](./packages/svelte) | `<ColorPicker bind:value />` (peer: Svelte 4 / 5)                                                                       |
 
+## Picker layouts & primitives
+
+Each framework package exports 6 ready-made pickers, a viewport-aware popover trigger, and 6 composable primitives:
+
+- **Presets**: `ColorPicker`, `ChromeColorPicker` (`HEX ↔ RGB ↔ HSL`), `CompactColorPicker`, `CircleColorPicker`, `SwatchesColorPicker`, `SliderColorPicker`
+- **Trigger**: `ColorPickerPopover` (`variant` prop or custom children/slot, `Escape` closes & restores focus)
+- **Primitives**: `ColorArea`, `HueSlider`, `AlphaSlider`, `ColorSwatch`, `SwatchGrid`, `ColorFormatInput`
+
 ## Quick start
 
 Every package ships a self-contained `styles.css` that automatically bridges shadcn/ui CSS variables (`--popover`, `--background`, `--border`, `--input`, `--ring`, `--radius`) and works standalone with no Tailwind `@source` setup.

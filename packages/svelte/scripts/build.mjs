@@ -12,9 +12,12 @@ fs.copyFileSync(path.join(pkgDir, "../core/src/styles.css"), path.join(distDir, 
 
 // Provide both `.d.svelte.ts` (for TypeScript node16/nodenext arbitrary-extension resolution)
 // and `.svelte.d.ts` (for Svelte tooling).
-const svelteDtsPath = path.join(distDir, "ColorPicker.svelte.d.ts");
-if (fs.existsSync(svelteDtsPath)) {
-  fs.copyFileSync(svelteDtsPath, path.join(distDir, "ColorPicker.d.svelte.ts"));
+for (const entry of fs.readdirSync(distDir)) {
+  if (entry.endsWith(".svelte.d.ts")) {
+    const src = path.join(distDir, entry);
+    const dest = path.join(distDir, entry.replace(/\.svelte\.d\.ts$/, ".d.svelte.ts"));
+    fs.copyFileSync(src, dest);
+  }
 }
 
 console.log("Built @blueheart0/color-picker-svelte");

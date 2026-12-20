@@ -11,6 +11,8 @@
 
 ### 추가
 
+- React · Vue 3 · Svelte 3종에 신규 피커 5종(`ChromeColorPicker`, `CompactColorPicker`, `CircleColorPicker`, `SwatchesColorPicker`, `SliderColorPicker`), 조합형 프리미티브 6종(`ColorArea`, `HueSlider`, `AlphaSlider`, `ColorSwatch`, `SwatchGrid`, `ColorFormatInput`), 뷰포트 자동 플립 팝오버 트리거(`ColorPickerPopover`) 추가.
+- `@blueheart0/color-picker-core`에 HSL/HSLA 변환·파싱·포맷(`hsvToHsl`, `hslToHsv`, `formatHsl`, `ColorController.setHsl`), WCAG 대비 계산(`getContrastColor`), 색상 동치 비교(`isSameColor`), 공통 팔레트(`COMPACT_PALETTE`, `CIRCLE_PALETTE`, `SWATCH_GROUPS`, `getSliderSwatches`), `computePopoverPosition` 추가.
 - 4개 패키지 모두 자체 완결형 `styles.css`(`./styles.css`) export 추가: `--cp-*` 커스텀 프로퍼티, shadcn/ui 토큰 자동 브리지, 다크 모드 체커보드/표면 폴백, 5종 테마 프리셋(`neutral`, `ocean`, `emerald`, `amber`, `rose`).
 - React · Vue 3 · Svelte 래퍼에 `disabled`, `theme` prop 및 `enableAlpha` 시 `A%` 숫자 입력 채널 추가.
 - `@blueheart0/color-picker-core`에 `stepSVFromKey` 키보드 유틸(`Arrow*`, `Home`, `End`, `PageUp`, `PageDown`) 추가.

@@ -1,18 +1,42 @@
-import { clamp, formatRgb, type Hsva, hsvToRgb, parseColor, type Rgba, rgbaToHex, rgbToHsv } from "./convert";
+import {
+  clamp,
+  formatHsl,
+  formatRgb,
+  type Hsla,
+  type Hsva,
+  hslToHsv,
+  hsvToHsl,
+  hsvToRgb,
+  parseColor,
+  type Rgba,
+  rgbaToHex,
+  rgbToHsv,
+} from "./convert";
 
 export interface ColorSnapshot {
   hsva: Hsva;
   rgba: Rgba;
+  hsla: Hsla;
   hex: string;
   hexa: string;
   rgbString: string;
+  hslString: string;
 }
 
 export type ColorListener = (snapshot: ColorSnapshot) => void;
 
 export function snapshotFrom(hsva: Hsva): ColorSnapshot {
   const rgba = hsvToRgb(hsva);
-  return { hsva, rgba, hex: rgbaToHex(rgba), hexa: rgbaToHex(rgba, true), rgbString: formatRgb(rgba) };
+  const hsla = hsvToHsl(hsva);
+  return {
+    hsva,
+    rgba,
+    hsla,
+    hex: rgbaToHex(rgba),
+    hexa: rgbaToHex(rgba, true),
+    rgbString: formatRgb(rgba),
+    hslString: formatHsl(hsla),
+  };
 }
 
 /** Maps a pointer position inside a rectangle to saturation/value (x → s, y → 1 - v). */
@@ -96,6 +120,14 @@ export class ColorController {
     const nextG = Number.isFinite(g) ? clamp(g, 0, 255) : current.g;
     const nextB = Number.isFinite(b) ? clamp(b, 0, 255) : current.b;
     this.commit(rgbToHsv({ r: nextR, g: nextG, b: nextB, a: this.hsva.a }, this.hsva.h));
+  }
+
+  setHsl(h: number, sPercent: number, lPercent: number) {
+    const current = hsvToHsl(this.hsva);
+    const nextH = Number.isFinite(h) ? clamp(h, 0, 360) : current.h;
+    const nextS = Number.isFinite(sPercent) ? clamp(sPercent, 0, 100) / 100 : current.s;
+    const nextL = Number.isFinite(lPercent) ? clamp(lPercent, 0, 100) / 100 : current.l;
+    this.commit(hslToHsv({ h: nextH, s: nextS, l: nextL, a: this.hsva.a }));
   }
 
   /** Returns false (and leaves the state untouched) when the string cannot be parsed. */

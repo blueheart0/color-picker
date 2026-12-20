@@ -3,7 +3,7 @@
 [![npm](https://img.shields.io/npm/v/@blueheart0/color-picker-core?label=npm)](https://www.npmjs.com/package/@blueheart0/color-picker-core)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
 
-Framework-agnostic color picker logic: HSV/RGB/HEX conversion, color parser, `ColorController`, `stepSVFromKey`, EyeDropper & recent-color helpers, and the shared self-contained `styles.css` (zero dependencies).
+Framework-agnostic color picker logic: HSV/RGB/HSL/HEX conversion, color parser, `ColorController`, `stepSVFromKey`, `getContrastColor`, palettes, `computePopoverPosition`, EyeDropper & recent-color helpers, and the shared self-contained `styles.css` (zero dependencies).
 
 Docs, live playground and Storybook: https://blueheart0.github.io/color-picker/
 

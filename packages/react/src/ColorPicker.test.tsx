@@ -1,7 +1,15 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ColorPicker } from "./ColorPicker";
+import {
+  ChromeColorPicker,
+  CircleColorPicker,
+  ColorPicker,
+  ColorPickerPopover,
+  CompactColorPicker,
+  SliderColorPicker,
+  SwatchesColorPicker,
+} from "./index";
 
 afterEach(cleanup);
 
@@ -74,5 +82,63 @@ describe("ColorPicker (React)", () => {
     expect(root?.getAttribute("data-theme")).toBe("ocean");
     expect(root?.getAttribute("data-disabled")).toBe("true");
     expect((screen.getByLabelText("Hex") as HTMLInputElement).disabled).toBe(true);
+  });
+});
+
+describe("ColorPicker variants & popover (React)", () => {
+  it("ChromeColorPicker toggles HEX -> RGB -> HSL formats cleanly", async () => {
+    const { container } = render(<ChromeColorPicker defaultValue="#FF0000" enableAlpha />);
+    const toggle = screen.getByRole("button", { name: "Switch color format" });
+    expect(screen.getByLabelText("Hex")).toHaveProperty("value", "#FF0000");
+
+    fireEvent.click(toggle);
+    expect(screen.getByLabelText("Red")).toHaveProperty("value", "255");
+
+    fireEvent.click(toggle);
+    expect(screen.getByLabelText("Hue", { selector: "input[type='number']" })).toHaveProperty("value", "0");
+    expect(screen.getByLabelText("Saturation percentage")).toHaveProperty("value", "100");
+    expect(screen.getByLabelText("Lightness percentage")).toHaveProperty("value", "50");
+
+    const results = await axe.run(container);
+    expect(results.violations).toEqual([]);
+  });
+
+  it("Compact, Circle, Swatches and Slider pickers render and pass axe checks", async () => {
+    const { container } = render(
+      <div>
+        <CompactColorPicker defaultValue="#EF4444" />
+        <CircleColorPicker defaultValue="#3B82F6" />
+        <SwatchesColorPicker defaultValue="#10B981" />
+        <SliderColorPicker defaultValue="#8B5CF6" />
+      </div>,
+    );
+    expect(container.querySelector('[data-slot="compact-color-picker"]')).toBeTruthy();
+    expect(container.querySelector('[data-slot="circle-color-picker"]')).toBeTruthy();
+    expect(container.querySelector('[data-slot="swatches-color-picker"]')).toBeTruthy();
+    expect(container.querySelector('[data-slot="slider-color-picker"]')).toBeTruthy();
+
+    const results = await axe.run(container);
+    expect(results.violations).toEqual([]);
+  });
+
+  it("ColorPickerPopover opens, selects color, closes on Escape restoring focus, and passes axe", async () => {
+    const onChange = vi.fn();
+    const { container } = render(<ColorPickerPopover defaultValue="#3B82F6" variant="circle" onChange={onChange} />);
+    const trigger = screen.getByRole("button", { name: /Pick color/i });
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+
+    fireEvent.click(trigger);
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("dialog")).toBeTruthy();
+
+    const results = await axe.run(container);
+    expect(results.violations).toEqual([]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Select color #EF4444" }));
+    expect(onChange).toHaveBeenCalledWith("#EF4444");
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(trigger);
   });
 });

@@ -12,6 +12,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Five new picker layouts (`ChromeColorPicker`, `CompactColorPicker`, `CircleColorPicker`, `SwatchesColorPicker`, `SliderColorPicker`), six composable primitives (`ColorArea`, `HueSlider`, `AlphaSlider`, `ColorSwatch`, `SwatchGrid`, `ColorFormatInput`), and viewport-aware `ColorPickerPopover` trigger across React, Vue 3, and Svelte.
+- HSL/HSLA conversion, parsing, formatting (`hsvToHsl`, `hslToHsv`, `formatHsl`, `ColorController.setHsl`), WCAG contrast helper (`getContrastColor`), color equality (`isSameColor`), built-in palettes (`COMPACT_PALETTE`, `CIRCLE_PALETTE`, `SWATCH_GROUPS`, `getSliderSwatches`), and `computePopoverPosition` in `@blueheart0/color-picker-core`.
 - Self-contained `styles.css` exported from all 4 packages (`./styles.css`) with `--cp-*` custom properties, automatic shadcn/ui variable bridging, dark-mode checkerboard/surface fallbacks, and built-in theme presets (`neutral`, `ocean`, `emerald`, `amber`, `rose`).
 - `disabled` and `theme` props across React, Vue 3, and Svelte wrappers, plus `A%` numeric alpha channel input when `enableAlpha` is enabled.
 - `stepSVFromKey` helper in `@blueheart0/color-picker-core` supporting `Arrow*`, `Home`, `End`, `PageUp`, and `PageDown`.

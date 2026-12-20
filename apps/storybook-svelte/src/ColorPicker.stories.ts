@@ -1,4 +1,12 @@
-import { ColorPicker } from "@blueheart0/color-picker-svelte";
+import {
+  ChromeColorPicker,
+  CircleColorPicker,
+  ColorPicker,
+  ColorPickerPopover,
+  CompactColorPicker,
+  SliderColorPicker,
+  SwatchesColorPicker,
+} from "@blueheart0/color-picker-svelte";
 import type { Meta, StoryObj } from "@storybook/svelte-vite";
 import "@blueheart0/color-picker-core/styles.css";
 
@@ -28,8 +36,26 @@ export const WithAlpha: Story = { args: { value: "#FF000080", enableAlpha: true 
 export const WithRecentColors: Story = {
   args: { value: "#7CC800", recentColors: ["#7CC800", "#FF5733", "#3366FF", "#222222", "#FFFFFF"] },
 };
-export const Controlled: Story = {
-  args: { value: "#7C3AED", recentColors: ["#7C3AED", "#0EA5E9", "#10B981"] },
+export const Chrome: Story = {
+  render: () => ({ Component: ChromeColorPicker as never, props: { value: "#336699CC", enableAlpha: true } }),
+};
+export const Compact: Story = {
+  render: () => ({ Component: CompactColorPicker as never, props: { value: "#3B82F6" } }),
+};
+export const Circle: Story = {
+  render: () => ({ Component: CircleColorPicker as never, props: { value: "#10B981" } }),
+};
+export const Swatches: Story = {
+  render: () => ({ Component: SwatchesColorPicker as never, props: { value: "#8B5CF6" } }),
+};
+export const Slider: Story = {
+  render: () => ({ Component: SliderColorPicker as never, props: { value: "#0EA5E9" } }),
+};
+export const Popover: Story = {
+  render: () => ({
+    Component: ColorPickerPopover as never,
+    props: { value: "#6366F1", variant: "chrome", enableAlpha: true },
+  }),
 };
 export const OceanTheme: Story = { args: { value: "#336699", theme: "ocean" } };
 export const Disabled: Story = { args: { value: "#336699", enableAlpha: true, disabled: true } };

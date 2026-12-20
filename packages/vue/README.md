@@ -20,4 +20,6 @@ import { ColorPicker } from "@blueheart0/color-picker-vue";
 <ColorPicker v-model="color" enable-alpha theme="ocean" v-model:recent-colors="recent" />
 ```
 
+Exports 6 presets (`ColorPicker`, `ChromeColorPicker`, `CompactColorPicker`, `CircleColorPicker`, `SwatchesColorPicker`, `SliderColorPicker`), `ColorPickerPopover`, and 6 composable primitives (`ColorArea`, `HueSlider`, `AlphaSlider`, `ColorSwatch`, `SwatchGrid`, `ColorFormatInput`).
+
 MIT

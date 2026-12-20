@@ -1,7 +1,15 @@
 import { mount } from "@vue/test-utils";
 import axe from "axe-core";
 import { describe, expect, it } from "vitest";
-import ColorPicker from "./ColorPicker.vue";
+import {
+  ChromeColorPicker,
+  CircleColorPicker,
+  ColorPicker,
+  ColorPickerPopover,
+  CompactColorPicker,
+  SliderColorPicker,
+  SwatchesColorPicker,
+} from "./index";
 
 const last = <T>(arr: T[] | undefined): T | undefined => (arr && arr.length > 0 ? arr[arr.length - 1] : undefined);
 
@@ -49,5 +57,60 @@ describe("ColorPicker (Vue)", () => {
     await wrapper.find('[data-slot="recent-swatch"]').trigger("click");
     expect(last(wrapper.emitted("change"))).toEqual(["#7CC800"]);
     expect(last(wrapper.emitted("update:recentColors"))).toEqual([["#7CC800"]]);
+  });
+});
+
+describe("ColorPicker variants & popover (Vue)", () => {
+  it("ChromeColorPicker toggles HEX -> RGB -> HSL and passes axe", async () => {
+    const wrapper = mount(ChromeColorPicker, {
+      attachTo: document.body,
+      props: { modelValue: "#FF0000", enableAlpha: true },
+    });
+    const toggle = wrapper.find('[data-slot="format-toggle"]');
+    expect(wrapper.find('[data-slot="hex-input"]').exists()).toBe(true);
+    await toggle.trigger("click");
+    expect(wrapper.find('[data-slot="channel-r"]').exists()).toBe(true);
+    await toggle.trigger("click");
+    expect(wrapper.find('[data-slot="channel-h"]').exists()).toBe(true);
+
+    const results = await axe.run(wrapper.element);
+    expect(results.violations).toEqual([]);
+    wrapper.unmount();
+  });
+
+  it("Compact, Circle, Swatches and Slider pickers render and pass axe", async () => {
+    for (const [Comp, slot] of [
+      [CompactColorPicker, "compact-color-picker"],
+      [CircleColorPicker, "circle-color-picker"],
+      [SwatchesColorPicker, "swatches-color-picker"],
+      [SliderColorPicker, "slider-color-picker"],
+    ] as const) {
+      const wrapper = mount(Comp, { attachTo: document.body, props: { modelValue: "#3B82F6" } });
+      expect(wrapper.find(`[data-slot="${slot}"]`).exists()).toBe(true);
+      const results = await axe.run(wrapper.element);
+      expect(results.violations).toEqual([]);
+      wrapper.unmount();
+    }
+  });
+
+  it("ColorPickerPopover opens, selects color, closes on Escape and passes axe", async () => {
+    const wrapper = mount(ColorPickerPopover, {
+      attachTo: document.body,
+      props: { modelValue: "#3B82F6", variant: "circle" },
+    });
+    const trigger = wrapper.find('[data-slot="popover-trigger"]');
+    await trigger.trigger("click");
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(true);
+
+    const results = await axe.run(wrapper.element);
+    expect(results.violations).toEqual([]);
+
+    await wrapper.find('[aria-label="Select color #EF4444"]').trigger("click");
+    expect(last(wrapper.emitted("update:modelValue"))).toEqual(["#EF4444"]);
+
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
+    wrapper.unmount();
   });
 });

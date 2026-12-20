@@ -20,4 +20,6 @@ pnpm add @blueheart0/color-picker-svelte
 <ColorPicker bind:value={color} enableAlpha theme="ocean" bind:recentColors={recent} />
 ```
 
+Exports 6 presets (`ColorPicker`, `ChromeColorPicker`, `CompactColorPicker`, `CircleColorPicker`, `SwatchesColorPicker`, `SliderColorPicker`), `ColorPickerPopover`, and 6 composable primitives (`ColorArea`, `HueSlider`, `AlphaSlider`, `ColorSwatch`, `SwatchGrid`, `ColorFormatInput`).
+
 MIT

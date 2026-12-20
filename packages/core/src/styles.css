@@ -104,6 +104,7 @@
   width: 100%;
   height: 9rem;
   border-radius: calc(var(--cp-radius) - 2px);
+  background-repeat: no-repeat;
   cursor: crosshair;
   touch-action: none;
   user-select: none;
@@ -332,4 +333,333 @@
 .cp-root :is(.cp-area, .cp-range, .cp-icon-btn, .cp-hex-input, .cp-number-input, .cp-recent-btn):focus-visible {
   outline: 2px solid var(--cp-ring);
   outline-offset: 2px;
+}
+
+/* ChromeColorPicker */
+.cp-root.cp-chrome {
+  padding: 0;
+  overflow: hidden;
+  gap: 0;
+}
+
+.cp-chrome > .cp-area {
+  height: 8.5rem;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.cp-chrome-body {
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.cp-chrome-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.cp-swatch-circle {
+  border-radius: 9999px;
+  width: 1.875rem;
+  height: 1.875rem;
+}
+
+.cp-slider-stack {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* ColorFormatInput */
+.cp-format-bar {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.375rem;
+}
+
+.cp-format-fields {
+  flex: 1;
+  min-width: 0;
+}
+
+.cp-format-hex-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  text-transform: uppercase;
+  color: var(--cp-muted-fg);
+}
+
+.cp-format-toggle {
+  width: 1.75rem;
+  height: 2rem;
+  flex-shrink: 0;
+  padding: 0;
+  border-radius: calc(var(--cp-radius) - 2px);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--cp-muted-fg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.cp-format-toggle:hover {
+  background: var(--cp-accent);
+  color: var(--cp-fg);
+}
+
+.cp-format-toggle:disabled {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* CompactColorPicker & SwatchGrid */
+.cp-root.cp-compact {
+  --cp-width: 15.5rem;
+  padding: 0.75rem;
+  gap: 0.625rem;
+}
+
+.cp-swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cp-cols, 12), minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+.cp-grid-swatch {
+  aspect-ratio: 1;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0.25rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 0 1px var(--cp-inset-border);
+  transition:
+    transform 100ms ease,
+    box-shadow 100ms ease;
+}
+
+.cp-grid-swatch:hover {
+  transform: scale(1.08);
+}
+
+.cp-grid-swatch[data-active="true"] {
+  box-shadow:
+    0 0 0 1.5px var(--cp-bg),
+    0 0 0 3px var(--cp-fg);
+}
+
+.cp-compact-footer {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cp-compact-footer .cp-swatch {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.cp-compact-footer .cp-hex-input {
+  height: 1.75rem;
+  font-size: 0.8125rem;
+}
+
+/* CircleColorPicker */
+.cp-root.cp-circle {
+  --cp-width: 15.5rem;
+  padding: 0.875rem;
+}
+
+.cp-swatch-grid[data-variant="circle"] {
+  grid-template-columns: repeat(var(--cp-cols, 7), minmax(0, 1fr));
+  gap: 0.5rem;
+  justify-items: center;
+}
+
+.cp-circle-swatch {
+  width: 1.625rem;
+  height: 1.625rem;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 0 1px var(--cp-inset-border);
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.cp-circle-swatch:hover {
+  transform: scale(1.1);
+}
+
+.cp-circle-swatch[data-active="true"] {
+  box-shadow:
+    0 0 0 2px var(--cp-bg),
+    0 0 0 3.5px var(--cp-fg);
+}
+
+/* SwatchesColorPicker */
+.cp-root.cp-swatches {
+  --cp-width: 17rem;
+  padding: 0.75rem;
+}
+
+.cp-swatches-matrix {
+  display: grid;
+  grid-template-columns: repeat(var(--cp-group-cols, 8), minmax(0, 1fr));
+  gap: 0.375rem;
+}
+
+.cp-swatch-col {
+  display: flex;
+  flex-direction: column;
+  border-radius: 0.375rem;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--cp-inset-border);
+}
+
+.cp-shade-btn {
+  width: 100%;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: filter 100ms ease;
+}
+
+.cp-shade-btn:hover {
+  filter: brightness(0.95);
+}
+
+/* SliderColorPicker */
+.cp-root.cp-slider-picker {
+  --cp-width: 16rem;
+  padding: 0.75rem;
+  gap: 0.625rem;
+}
+
+.cp-slider-strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+
+.cp-strip-swatch {
+  height: 1.375rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.25rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 0 1px var(--cp-inset-border);
+  transition: transform 100ms ease;
+}
+
+.cp-strip-swatch:hover {
+  transform: scale(1.04);
+}
+
+.cp-strip-swatch[data-active="true"] {
+  box-shadow:
+    0 0 0 1.5px var(--cp-bg),
+    0 0 0 3px var(--cp-fg);
+}
+
+/* ColorPickerPopover */
+.cp-popover-root {
+  position: relative;
+  display: inline-block;
+}
+
+.cp-popover-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.25rem;
+  padding: 0 0.75rem;
+  border-radius: var(--cp-radius);
+  border: 1px solid var(--cp-input-border);
+  background: var(--cp-input-bg);
+  color: var(--cp-input-fg);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.875rem;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+  transition: background-color 120ms ease;
+}
+
+.cp-popover-trigger:hover {
+  background: var(--cp-accent);
+}
+
+.cp-popover-trigger:disabled {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.cp-popover-trigger:focus-visible {
+  outline: 2px solid var(--cp-ring);
+  outline-offset: 2px;
+}
+
+.cp-popover-trigger-swatch {
+  position: relative;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 0.25rem;
+  overflow: hidden;
+  flex-shrink: 0;
+  background-image: repeating-conic-gradient(var(--cp-checker-a) 0% 25%, var(--cp-checker-b) 0% 50%);
+  background-size: 6px 6px;
+  background-position: 50% 50%;
+}
+
+.cp-popover-chevron {
+  margin-left: 0.125rem;
+  color: var(--cp-muted-fg);
+  flex-shrink: 0;
+}
+
+.cp-popover-content {
+  position: fixed;
+  z-index: 50;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.cp-root :is(.cp-format-toggle, .cp-grid-swatch, .cp-circle-swatch, .cp-shade-btn, .cp-strip-swatch):focus-visible {
+  outline: 2px solid var(--cp-ring);
+  outline-offset: 2px;
+  position: relative;
+  z-index: 1;
 }

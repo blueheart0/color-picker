@@ -2,27 +2,28 @@
 
 [English](./api.md)
 
-## 컴포넌트 Props
+## 피커 프리셋
 
-| Prop (React / Svelte / Vue)      | 타입                                                     | 기본값      | 설명                                                                                       |
-| -------------------------------- | -------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------ |
-| `value` / `value` / `modelValue` | `string`                                                 | `"#FF0000"` | 제어 색상 문자열 (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb()`, `rgba()`).             |
-| `defaultValue`                   | `string`                                                 | `"#FF0000"` | 비제어 초기 색상 (React / Vue).                                                            |
-| `enableAlpha`                    | `boolean`                                                | `false`     | 알파 슬라이더와 `A%` 숫자 입력(`0`–`100`)을 표시하고 `a < 1`이면 `#RRGGBBAA`를 반환합니다. |
-| `disabled`                       | `boolean`                                                | `false`     | 모든 컨트롤과 포인터 드래그를 비활성화합니다.                                              |
-| `theme`                          | `"neutral" \| "ocean" \| "emerald" \| "amber" \| "rose"` | `"neutral"` | 내장 테두리/포커스 링 프리셋.                                                              |
-| `recentColors`                   | `string[]`                                               | `[]`        | 채널 입력 아래에 표시되는 최근 색상 스와치 목록.                                           |
-| `className` / `class`            | `string`                                                 | —           | `.cp-root`에 병합되는 추가 클래스.                                                         |
+6종 완성형 피커 + `ColorPickerPopover` + 6종 조합형 프리미티브가 `@blueheart0/color-picker-react`, `-vue`, `-svelte` 3개 패키지에서 동일한 이름으로 export됩니다.
 
-### 이벤트 / 콜백
+| 컴포넌트              | 설명                                                                                                                      |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `ColorPicker`         | Sketch형 올라운더: 2D SV 영역, Hue/Alpha 슬라이더, 스포이드, HEX + RGB/A%, 최근 색상.                                     |
+| `ChromeColorPicker`   | 압축형 인스펙터: 풀블리드 SV 영역, 원형 스와치 + 2단 Hue/Alpha 슬라이더, `HEX ↔ RGB ↔ HSL` 전환.                          |
+| `CompactColorPicker`  | 24색 사각 팔레트 그리드 + 하단 `#HEX` 입력.                                                                               |
+| `CircleColorPicker`   | 14색 원형 스와치 그리드 + 자동 WCAG 대비 체크 표시.                                                                       |
+| `SwatchesColorPicker` | 8개 색상군 × 5단계 명도 매트릭스 (`groups` 커스텀 가능).                                                                  |
+| `SliderColorPicker`   | 초슬림 Hue 슬라이더 + 현재 Hue 기반 6단계 명도/채도 칩.                                                                   |
+| `ColorPickerPopover`  | `[■ #HEX]` 트리거 버튼 + 뷰포트 자동 플립 팝오버 (`variant` 또는 커스텀 슬롯, `Escape` 닫기·포커스 복원, 외부 클릭 닫기). |
 
-- **React**: `onChange(hex: string)`, `onRecentColorsChange(colors: string[])`
-- **Vue**: `@update:modelValue`, `@update:recentColors`, `@change`
-- **Svelte**: `bind:value`, `bind:recentColors`, `on:change` (`CustomEvent<string>`)
+## 조합형 프리미티브
 
-## 키보드 지원 (SV 영역)
+`ColorArea`, `HueSlider`, `AlphaSlider`, `ColorSwatch`, `SwatchGrid`, `ColorFormatInput`.
 
-- `ArrowLeft` / `ArrowRight`: 채도 ±1% (`Shift` 조합 시 ±10%)
-- `ArrowUp` / `ArrowDown`: 명도 ±1% (`Shift` 조합 시 ±10%)
-- `Home` / `End`: 채도 `0%` / `100%`
-- `PageUp` / `PageDown`: 명도 ±10%
+## 코어 유틸리티 (`@blueheart0/color-picker-core`)
+
+- `ColorController`: `setSV`, `setHue`, `setAlpha`, `setRgb`, `setHsl`, `setColor`, `subscribe`, `snapshot`
+- 변환·파싱: `parseColor` (HEX/RGB/HSL), `hsvToRgb`, `rgbToHsv`, `hsvToHsl`, `hslToHsv`, `rgbaToHex`, `formatRgb`, `formatHsl`, `clamp`
+- 대비·비교: `getRelativeLuminance`, `getContrastColor`, `isSameColor`
+- 팔레트·팝오버 배치: `COMPACT_PALETTE`, `CIRCLE_PALETTE`, `SWATCH_GROUPS`, `getSliderSwatches`, `computePopoverPosition`
+- 키보드·브라우저 헬퍼: `pointToSV`, `stepSVFromKey`, `isEyeDropperSupported`, `pickWithEyeDropper`, `pushRecentColor`

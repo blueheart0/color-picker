@@ -1,11 +1,19 @@
-import { ColorPicker } from "@blueheart0/color-picker-vue";
+import {
+  ChromeColorPicker,
+  CircleColorPicker,
+  ColorPicker,
+  ColorPickerPopover,
+  CompactColorPicker,
+  SliderColorPicker,
+  SwatchesColorPicker,
+} from "@blueheart0/color-picker-vue";
 import type { Meta, StoryObj } from "@storybook/vue3-vite";
 import "@blueheart0/color-picker-core/styles.css";
 import { ref } from "vue";
 
-const meta = {
+const meta: Meta = {
   title: "ColorPicker",
-  component: ColorPicker,
+  component: ColorPicker as never,
   tags: ["autodocs"],
   argTypes: {
     modelValue: { control: "color", description: "`v-model` color (`#RRGGBB` / `#RRGGBBAA`)." },
@@ -18,10 +26,10 @@ const meta = {
     },
     recentColors: { control: "object", description: "Swatches shown under the inputs (`v-model:recent-colors`)." },
   },
-} satisfies Meta<typeof ColorPicker>;
+};
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj;
 
 const stateful = (initial: string) => (args: Record<string, unknown>) => ({
   components: { ColorPicker },
@@ -41,6 +49,52 @@ export const WithAlpha: Story = { args: { enableAlpha: true }, render: stateful(
 export const WithRecentColors: Story = {
   args: { recentColors: ["#7CC800", "#FF5733", "#3366FF", "#222222", "#FFFFFF"] },
   render: stateful("#7CC800"),
+};
+export const Chrome: Story = {
+  render: () => ({
+    components: { ChromeColorPicker },
+    setup: () => ({ color: ref("#336699CC") }),
+    template: `<ChromeColorPicker v-model="color" enable-alpha />`,
+  }),
+};
+export const Compact: Story = {
+  render: () => ({
+    components: { CompactColorPicker },
+    setup: () => ({ color: ref("#3B82F6") }),
+    template: `<CompactColorPicker v-model="color" />`,
+  }),
+};
+export const Circle: Story = {
+  render: () => ({
+    components: { CircleColorPicker },
+    setup: () => ({ color: ref("#10B981") }),
+    template: `<CircleColorPicker v-model="color" />`,
+  }),
+};
+export const Swatches: Story = {
+  render: () => ({
+    components: { SwatchesColorPicker },
+    setup: () => ({ color: ref("#8B5CF6") }),
+    template: `<SwatchesColorPicker v-model="color" />`,
+  }),
+};
+export const Slider: Story = {
+  render: () => ({
+    components: { SliderColorPicker },
+    setup: () => ({ color: ref("#0EA5E9") }),
+    template: `<SliderColorPicker v-model="color" />`,
+  }),
+};
+export const Popover: Story = {
+  render: () => ({
+    components: { ColorPickerPopover },
+    setup: () => ({ color: ref("#6366F1") }),
+    template: `<div class="flex flex-wrap gap-3">
+      <ColorPickerPopover v-model="color" variant="chrome" enable-alpha />
+      <ColorPickerPopover v-model="color" variant="circle" />
+      <ColorPickerPopover v-model="color" variant="swatches" />
+    </div>`,
+  }),
 };
 export const Controlled: Story = {
   args: { recentColors: ["#7C3AED", "#0EA5E9", "#10B981"] },

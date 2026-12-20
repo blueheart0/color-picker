@@ -2,34 +2,33 @@
 
 [한국어](./api.ko.md)
 
-## Component Props
+## Picker Presets
 
-| Prop (React / Svelte / Vue)      | Type                                                     | Default     | Description                                                                                   |
-| -------------------------------- | -------------------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------- |
-| `value` / `value` / `modelValue` | `string`                                                 | `"#FF0000"` | Controlled color string (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb()`, `rgba()`).         |
-| `defaultValue`                   | `string`                                                 | `"#FF0000"` | Initial color when uncontrolled (React / Vue).                                                |
-| `enableAlpha`                    | `boolean`                                                | `false`     | Shows the alpha slider and `A%` numeric input (`0`–`100`), emitting `#RRGGBBAA` when `a < 1`. |
-| `disabled`                       | `boolean`                                                | `false`     | Disables all controls and pointer drag.                                                       |
-| `theme`                          | `"neutral" \| "ocean" \| "emerald" \| "amber" \| "rose"` | `"neutral"` | Built-in border and focus-ring preset.                                                        |
-| `recentColors`                   | `string[]`                                               | `[]`        | Recent swatches rendered below the channel inputs.                                            |
-| `className` / `class`            | `string`                                                 | —           | Additional class name merged onto `.cp-root`.                                                 |
+All 6 presets + `ColorPickerPopover` + 6 composable primitives are exported symmetrically from `@blueheart0/color-picker-react`, `@blueheart0/color-picker-vue`, and `@blueheart0/color-picker-svelte`.
 
-### Events / Callbacks
+| Component             | Description                                                                                                                                                              |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ColorPicker`         | Sketch-style editor: 2D SV area, Hue/Alpha sliders, EyeDropper, HEX + RGB/A% inputs, recent colors.                                                                      |
+| `ChromeColorPicker`   | Compact inspector: full-bleed SV area, circle swatch + stacked Hue/Alpha sliders, `HEX ↔ RGB ↔ HSL` format toggle.                                                       |
+| `CompactColorPicker`  | 24-color square palette grid + inline `#HEX` footer.                                                                                                                     |
+| `CircleColorPicker`   | 14-color circular swatch grid with automatic WCAG contrast check marks.                                                                                                  |
+| `SwatchesColorPicker` | 8 color families × 5 shade levels matrix (`groups` customizable).                                                                                                        |
+| `SliderColorPicker`   | Ultra-slim Hue slider + 6 hue-derived tint/shade chips.                                                                                                                  |
+| `ColorPickerPopover`  | Trigger button (`[■ #HEX]`) opening any preset (`variant`) or custom children/slot in a viewport-aware popover (`Escape` closes & restores focus, outside click closes). |
 
-- **React**: `onChange(hex: string)`, `onRecentColorsChange(colors: string[])`
-- **Vue**: `@update:modelValue`, `@update:recentColors`, `@change`
-- **Svelte**: `bind:value`, `bind:recentColors`, `on:change` (`CustomEvent<string>`)
+## Composable Primitives
 
-## Keyboard Support (SV Area)
-
-- `ArrowLeft` / `ArrowRight`: saturation ±1% (`±10%` with `Shift`)
-- `ArrowUp` / `ArrowDown`: value/brightness ±1% (`±10%` with `Shift`)
-- `Home` / `End`: saturation `0%` / `100%`
-- `PageUp` / `PageDown`: value/brightness ±10%
+- `ColorArea`: 2D saturation/value board with pointer capture & keyboard navigation (`Arrow*`, `Home`, `End`, `PageUp`, `PageDown`).
+- `HueSlider`: single-element rainbow `<input type="range">` with solid thumb color preview.
+- `AlphaSlider`: single-element checkerboard + gradient `<input type="range">`.
+- `ColorSwatch`: checkerboard-backed preview swatch (square or `circle`).
+- `SwatchGrid`: square/circle swatch grid with automatic contrast check marks.
+- `ColorFormatInput`: `HEX` / `RGB(A)` / `HSL(A)` input bar with optional format switcher.
 
 ## Core Exports (`@blueheart0/color-picker-core`)
 
-- `ColorController`: stateful observable controller (`setSV`, `setHue`, `setAlpha`, `setRgb`, `setColor`, `subscribe`, `snapshot`).
-- `hsvToRgb`, `rgbToHsv`, `rgbaToHex`, `parseColor`, `formatRgb`, `clamp`
-- `pointToSV`, `stepSVFromKey`
-- `isEyeDropperSupported`, `pickWithEyeDropper`, `pushRecentColor`
+- `ColorController`: `setSV`, `setHue`, `setAlpha`, `setRgb`, `setHsl`, `setColor`, `subscribe`, `snapshot` (`hex`, `hexa`, `rgbString`, `hslString`, `hsva`, `rgba`, `hsla`).
+- Conversion & parsing: `parseColor` (HEX/RGB/HSL), `hsvToRgb`, `rgbToHsv`, `hsvToHsl`, `hslToHsv`, `rgbaToHex`, `formatRgb`, `formatHsl`, `clamp`.
+- Contrast & comparison: `getRelativeLuminance`, `getContrastColor`, `isSameColor`.
+- Palettes & popover layout: `COMPACT_PALETTE`, `CIRCLE_PALETTE`, `SWATCH_GROUPS`, `getSliderSwatches`, `computePopoverPosition`.
+- Interaction & browser helpers: `pointToSV`, `stepSVFromKey`, `isEyeDropperSupported`, `pickWithEyeDropper`, `pushRecentColor`.

@@ -1,16 +1,26 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  CIRCLE_PALETTE,
+  COMPACT_PALETTE,
   ColorController,
   clamp,
+  computePopoverPosition,
+  formatHsl,
   formatRgb,
+  getContrastColor,
+  getSliderSwatches,
+  hslToHsv,
+  hsvToHsl,
   hsvToRgb,
   isEyeDropperSupported,
+  isSameColor,
   parseColor,
   pickWithEyeDropper,
   pointToSV,
   pushRecentColor,
   rgbaToHex,
   rgbToHsv,
+  SWATCH_GROUPS,
   stepSVFromKey,
 } from "./index";
 
@@ -25,6 +35,30 @@ describe("convert", () => {
     expect(parseColor("rgb(1, 2, 3)")).toEqual({ r: 1, g: 2, b: 3, a: 1 });
     expect(parseColor("rgba(1,2,3,0.5)")?.a).toBe(0.5);
     expect(parseColor("rgb(255 0 128 / 50%)")).toEqual({ r: 255, g: 0, b: 128, a: 0.5 });
+  });
+  it("parses hsl()/hsla() including space/slash syntax", () => {
+    expect(parseColor("hsl(0, 100%, 50%)")).toEqual({ r: 255, g: 0, b: 0, a: 1 });
+    expect(parseColor("hsla(120, 100%, 50%, 0.5)")).toEqual({ r: 0, g: 255, b: 0, a: 0.5 });
+    expect(parseColor("hsl(240 100% 50% / 50%)")).toEqual({ r: 0, g: 0, b: 255, a: 0.5 });
+  });
+  it("round-trips hsv <-> hsl and formats hsl", () => {
+    const start = { h: 210, s: 0.67, v: 0.6, a: 1 };
+    const hsl = hsvToHsl(start);
+    const back = hslToHsv(hsl);
+    expect(back.h).toBeCloseTo(start.h, 3);
+    expect(back.s).toBeCloseTo(start.s, 3);
+    expect(back.v).toBeCloseTo(start.v, 3);
+    expect(formatHsl({ h: 210, s: 0.5, l: 0.4, a: 1 })).toBe("hsl(210, 50%, 40%)");
+    expect(formatHsl({ h: 210, s: 0.5, l: 0.4, a: 0.5 })).toBe("hsla(210, 50%, 40%, 0.5)");
+  });
+  it("computes WCAG contrast color and color equality", () => {
+    expect(getContrastColor("#FFFFFF")).toBe("#000000");
+    expect(getContrastColor("#000000")).toBe("#FFFFFF");
+    expect(getContrastColor("#FEF3C7")).toBe("#000000");
+    expect(getContrastColor("#1E3A8A")).toBe("#FFFFFF");
+    expect(isSameColor("#f00", "#FF0000")).toBe(true);
+    expect(isSameColor("#ff000080", "#FF0000", true)).toBe(false);
+    expect(isSameColor("#ff000080", "#FF0000", false)).toBe(true);
   });
   it("rejects invalid input", () => {
     expect(parseColor("#12")).toBeNull();
@@ -76,6 +110,14 @@ describe("controller", () => {
     c.setRgb(Number.NaN, 128, Number.POSITIVE_INFINITY);
     expect(c.snapshot.rgba).toEqual({ r: 51, g: 128, b: 153, a: 1 });
   });
+  it("supports setHsl and guards NaN channels", () => {
+    const c = new ColorController("#FF0000");
+    c.setHsl(120, 100, 50);
+    expect(c.snapshot.hex).toBe("#00FF00");
+    expect(c.snapshot.hslString).toBe("hsl(120, 100%, 50%)");
+    c.setHsl(Number.NaN, Number.NaN, 25);
+    expect(c.snapshot.hex).toBe("#008000");
+  });
   it("setColor returns false on invalid input and does not notify", () => {
     const c = new ColorController();
     let calls = 0;
@@ -92,6 +134,32 @@ describe("controller", () => {
     off();
     c.setColor("#0000FF");
     expect(seen).toEqual(["#FF0000", "#00FF00"]);
+  });
+});
+
+describe("palettes & popover positioning", () => {
+  it("exports non-empty palettes and 6 slider swatches", () => {
+    expect(COMPACT_PALETTE.length).toBe(24);
+    expect(CIRCLE_PALETTE.length).toBe(14);
+    expect(SWATCH_GROUPS.length).toBe(8);
+    expect(getSliderSwatches(210).length).toBe(6);
+  });
+  it("positions below by default, flips to top when tight, and clamps horizontally", () => {
+    const base = computePopoverPosition(
+      { top: 100, left: 40, right: 160, bottom: 136, width: 120, height: 36 },
+      { width: 256, height: 280 },
+      { width: 1024, height: 768 },
+    );
+    expect(base).toEqual({ top: 142, left: 40, side: "bottom" });
+
+    const flipped = computePopoverPosition(
+      { top: 680, left: 900, right: 1000, bottom: 716, width: 100, height: 36 },
+      { width: 256, height: 280 },
+      { width: 1024, height: 768 },
+    );
+    expect(flipped.side).toBe("top");
+    expect(flipped.top).toBe(394);
+    expect(flipped.left).toBe(760);
   });
 });
 

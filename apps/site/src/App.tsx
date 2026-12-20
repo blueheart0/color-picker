@@ -1,10 +1,22 @@
 import {
+  ChromeColorPicker,
+  CircleColorPicker,
+  ColorArea,
+  ColorController,
   ColorPicker,
+  ColorPickerPopover,
   type ColorPickerTheme,
+  type ColorPickerVariant,
+  ColorSwatch,
+  CompactColorPicker,
+  formatHsl,
   formatRgb,
+  HueSlider,
   parseColor,
   rgbaToHex,
   rgbToHsv,
+  SliderColorPicker,
+  SwatchesColorPicker,
 } from "@blueheart0/color-picker-react";
 import { useEffect, useMemo, useState } from "react";
 
@@ -12,18 +24,30 @@ type Lang = "en" | "ko";
 type Scheme = "light" | "system" | "dark";
 type DemoTab = "react" | "vue" | "svelte";
 type SnippetTab = "react" | "vue" | "svelte" | "core";
+type ShowcaseVariant = ColorPickerVariant | "popover" | "custom";
 
 const THEMES: readonly ColorPickerTheme[] = ["neutral", "ocean", "emerald", "amber", "rose"];
+const VARIANTS: readonly { id: ShowcaseVariant; label: string; story: string }[] = [
+  { id: "default", label: "Default", story: "colorpicker--default" },
+  { id: "chrome", label: "Chrome", story: "colorpicker--chrome" },
+  { id: "compact", label: "Compact", story: "colorpicker--compact" },
+  { id: "circle", label: "Circle", story: "colorpicker--circle" },
+  { id: "swatches", label: "Swatches", story: "colorpicker--swatches" },
+  { id: "slider", label: "Slider", story: "colorpicker--slider" },
+  { id: "popover", label: "Popover", story: "colorpicker--popover" },
+  { id: "custom", label: "Custom", story: "colorpicker--default" },
+];
 const SWATCHES = ["#336699", "#7C3AED", "#10B981", "#F59E0B", "#EF4444", "#111827"];
 
 const COPY = {
   en: {
-    lead: "A shadcn-style color picker built on one framework-agnostic core, with thin wrappers for React, Vue 3 and Svelte.",
-    nav: { playground: "Playground", api: "API", theming: "Theming" },
+    lead: "A shadcn-style color picker toolkit: 6 ready-made layouts, 6 composable primitives, and a viewport-aware Popover trigger across React, Vue 3 and Svelte.",
+    nav: { playground: "Playground", variants: "Variants", api: "API", theming: "Theming" },
     scheme: { light: "Light", system: "System", dark: "Dark" },
     toggleLang: "한국어",
     playground: {
       title: "Interactive Playground",
+      variant: "Picker layout",
       alpha: "Enable alpha",
       disabled: "Disabled",
       theme: "Theme preset",
@@ -39,6 +63,10 @@ const COPY = {
       title: "Quick start",
       desc: "Each package ships self-contained styles that bridge shadcn/ui CSS variables automatically — no Tailwind @source configuration required.",
     },
+    variants: {
+      title: "Pickers & Composable Primitives",
+      desc: "Import only the preset you need, or compose your own picker from the exported building blocks (tree-shakeable).",
+    },
     api: {
       title: "API & Core utilities",
       propCol: "Prop",
@@ -53,12 +81,13 @@ const COPY = {
     footer: "MIT License © blueheart0",
   },
   ko: {
-    lead: "프레임워크 무관한 단일 코어 위에 React, Vue 3, Svelte 얇은 래퍼를 올린 shadcn 스타일 컬러 피커입니다.",
-    nav: { playground: "플레이그라운드", api: "API", theming: "테마" },
+    lead: "단일 코어 위에 6종 완성형 피커, 6종 조합형 프리미티브, 팝오버 트리거를 담은 React · Vue 3 · Svelte shadcn 스타일 컬러 피커 툴킷입니다.",
+    nav: { playground: "플레이그라운드", variants: "변형 목록", api: "API", theming: "테마" },
     scheme: { light: "라이트", system: "시스템", dark: "다크" },
     toggleLang: "English",
     playground: {
       title: "인터랙티브 플레이그라운드",
+      variant: "피커 형태",
       alpha: "알파(투명도) 사용",
       disabled: "비활성화",
       theme: "테마 프리셋",
@@ -73,6 +102,10 @@ const COPY = {
     install: {
       title: "빠른 시작",
       desc: "모든 패키지는 자체 완결형 styles.css를 포함하며 shadcn/ui CSS 변수를 자동으로 이어받습니다. Tailwind @source 설정 없이도 바로 동작합니다.",
+    },
+    variants: {
+      title: "피커 변형 및 조합형 프리미티브",
+      desc: "원하는 프리셋 컴포넌트만 골라 쓰거나, 프리미티브를 조합해 커스텀 피커를 직접 구성할 수 있습니다.",
     },
     api: {
       title: "API 및 코어 유틸리티",
@@ -102,6 +135,54 @@ function useSystemDark() {
   return dark;
 }
 
+function CustomComposedDemo({
+  value,
+  onChange,
+  theme,
+  disabled,
+}: {
+  value: string;
+  onChange: (hex: string) => void;
+  theme: ColorPickerTheme;
+  disabled: boolean;
+}) {
+  // biome-ignore lint/correctness/useExhaustiveDependencies: initial value read once
+  const controller = useMemo(() => new ColorController(value), []);
+  const [snap, setSnap] = useState(controller.snapshot);
+  useEffect(() => controller.subscribe(setSnap), [controller]);
+  useEffect(() => {
+    if (value.toUpperCase() !== controller.snapshot.hex.toUpperCase()) controller.setColor(value);
+  }, [value, controller]);
+
+  return (
+    <div className="cp-root" data-theme={theme} data-disabled={disabled ? "true" : undefined}>
+      <ColorArea
+        hsva={snap.hsva}
+        hex={snap.hex}
+        disabled={disabled}
+        onChange={(s, v) => {
+          controller.setSV(s, v);
+          onChange(controller.snapshot.hex);
+        }}
+      />
+      <div className="cp-row">
+        <ColorSwatch color={snap.hex} circle />
+        <HueSlider
+          hue={snap.hsva.h}
+          disabled={disabled}
+          onChange={(h) => {
+            controller.setHue(h);
+            onChange(controller.snapshot.hex);
+          }}
+        />
+      </div>
+      <div className="value-code" style={{ textAlign: "center" }}>
+        {snap.hex}
+      </div>
+    </div>
+  );
+}
+
 export function App() {
   const [lang, setLang] = useState<Lang>(() => {
     if (typeof window === "undefined") return "en";
@@ -121,6 +202,7 @@ export function App() {
   const isDark = scheme === "dark" || (scheme === "system" && systemDark);
 
   const [demoTab, setDemoTab] = useState<DemoTab>("react");
+  const [variant, setVariant] = useState<ShowcaseVariant>("chrome");
   const [snippetTab, setSnippetTab] = useState<SnippetTab>("react");
   const [color, setColor] = useState("#336699");
   const [recent, setRecent] = useState<string[]>(["#336699", "#7C3AED", "#10B981", "#F59E0B"]);
@@ -156,12 +238,14 @@ export function App() {
   const parsed = useMemo(() => {
     const rgba = parseColor(color) ?? { r: 51, g: 102, b: 153, a: 1 };
     const hsva = rgbToHsv(rgba);
+    const l = hsva.v * (1 - hsva.s / 2);
+    const sl = l === 0 || l === 1 ? 0 : (hsva.v - l) / Math.min(l, 1 - l);
     return {
       rgba,
       hsva,
       hex: rgbaToHex(rgba, enableAlpha),
       rgb: formatRgb(rgba),
-      hsv: `hsv(${Math.round(hsva.h)}, ${Math.round(hsva.s * 100)}%, ${Math.round(hsva.v * 100)}%)`,
+      hsl: formatHsl({ h: hsva.h, s: sl, l, a: rgba.a }),
     };
   }, [color, enableAlpha]);
 
@@ -175,71 +259,176 @@ export function App() {
     }
   };
 
+  const componentName = useMemo(() => {
+    switch (variant) {
+      case "chrome":
+        return "ChromeColorPicker";
+      case "compact":
+        return "CompactColorPicker";
+      case "circle":
+        return "CircleColorPicker";
+      case "swatches":
+        return "SwatchesColorPicker";
+      case "slider":
+        return "SliderColorPicker";
+      case "popover":
+        return "ColorPickerPopover";
+      default:
+        return "ColorPicker";
+    }
+  }, [variant]);
+
   const snippets = useMemo<Record<SnippetTab, string>>(() => {
     const themeAttr = theme === "neutral" ? "" : ` theme="${theme}"`;
-    const alphaAttr = enableAlpha ? " enableAlpha" : "";
-    const alphaVue = enableAlpha ? " enable-alpha" : "";
+    const alphaProp = enableAlpha && (variant === "default" || variant === "chrome" || variant === "popover");
+    const alphaAttr = alphaProp ? " enableAlpha" : "";
+    const alphaVue = alphaProp ? " enable-alpha" : "";
     const disAttr = disabled ? " disabled" : "";
+    const popAttr = variant === "popover" ? ' variant="chrome"' : "";
+    if (variant === "custom") {
+      return {
+        react: `import { ColorArea, ColorController, ColorSwatch, HueSlider } from "@blueheart0/color-picker-react";
+import "@blueheart0/color-picker-react/styles.css";
+
+// Compose your own layout from tree-shakeable primitives:
+<div className="cp-root">
+  <ColorArea hsva={snap.hsva} hex={snap.hex} onChange={(s, v) => controller.setSV(s, v)} />
+  <div className="cp-row">
+    <ColorSwatch color={snap.hex} circle />
+    <HueSlider hue={snap.hsva.h} onChange={(h) => controller.setHue(h)} />
+  </div>
+</div>`,
+        vue: `<script setup lang="ts">
+import { ColorArea, ColorSwatch, HueSlider } from "@blueheart0/color-picker-vue";
+import "@blueheart0/color-picker-vue/styles.css";
+</script>
+
+<template>
+  <div class="cp-root">
+    <ColorArea :hsva="snap.hsva" :hex="snap.hex" @change="(s, v) => controller.setSV(s, v)" />
+    <div class="cp-row">
+      <ColorSwatch :color="snap.hex" circle />
+      <HueSlider :hue="snap.hsva.h" @change="(h) => controller.setHue(h)" />
+    </div>
+  </div>
+</template>`,
+        svelte: `<script lang="ts">
+  import { ColorArea, ColorSwatch, HueSlider } from "@blueheart0/color-picker-svelte";
+  import "@blueheart0/color-picker-svelte/styles.css";
+</script>
+
+<div class="cp-root">
+  <ColorArea hsva={snap.hsva} hex={snap.hex} on:change={(e) => controller.setSV(e.detail.s, e.detail.v)} />
+  <div class="cp-row">
+    <ColorSwatch color={snap.hex} circle />
+    <HueSlider hue={snap.hsva.h} on:change={(e) => controller.setHue(e.detail)} />
+  </div>
+</div>`,
+        core: `import { ColorController, getContrastColor, parseColor } from "@blueheart0/color-picker-core";
+
+const controller = new ColorController("${parsed.hex}");
+controller.setHsl(210, 50, 40);
+console.log(controller.snapshot.hslString, getContrastColor(controller.snapshot.hex));`,
+      };
+    }
     return {
       react: `import { useState } from "react";
-import { ColorPicker } from "@blueheart0/color-picker-react";
+import { ${componentName} } from "@blueheart0/color-picker-react";
 import "@blueheart0/color-picker-react/styles.css";
 
 export function Example() {
   const [color, setColor] = useState("${parsed.hex}");
-  const [recent, setRecent] = useState<string[]>([]);
 
   return (
-    <ColorPicker
+    <${componentName}
       value={color}
-      onChange={setColor}${alphaAttr}${disAttr}${themeAttr}
-      recentColors={recent}
-      onRecentColorsChange={setRecent}
+      onChange={setColor}${popAttr}${alphaAttr}${disAttr}${themeAttr}
     />
   );
 }`,
       vue: `<script setup lang="ts">
 import { ref } from "vue";
-import { ColorPicker } from "@blueheart0/color-picker-vue";
+import { ${componentName} } from "@blueheart0/color-picker-vue";
 import "@blueheart0/color-picker-vue/styles.css";
 
 const color = ref("${parsed.hex}");
-const recent = ref<string[]>([]);
 </script>
 
 <template>
-  <ColorPicker
-    v-model="color"
-    v-model:recent-colors="recent"${alphaVue}${disAttr}${themeAttr}
+  <${componentName}
+    v-model="color"${popAttr}${alphaVue}${disAttr}${themeAttr}
   />
 </template>`,
       svelte: `<script lang="ts">
-  import { ColorPicker } from "@blueheart0/color-picker-svelte";
+  import { ${componentName} } from "@blueheart0/color-picker-svelte";
   import "@blueheart0/color-picker-svelte/styles.css";
 
   let color = "${parsed.hex}";
-  let recent: string[] = [];
 </script>
 
-<ColorPicker
-  bind:value={color}
-  bind:recentColors={recent}${alphaAttr}${disAttr}${themeAttr}
+<${componentName}
+  bind:value={color}${popAttr}${alphaAttr}${disAttr}${themeAttr}
 />`,
-      core: `import { ColorController, stepSVFromKey } from "@blueheart0/color-picker-core";
+      core: `import { ColorController, computePopoverPosition, getContrastColor } from "@blueheart0/color-picker-core";
 
 const controller = new ColorController("${parsed.hex}");
 controller.subscribe((snap) => {
-  console.log(snap.hex, snap.hexa, snap.rgbString, snap.hsva);
-});
-
-controller.setHue(${Math.round(parsed.hsva.h)});
-controller.setRgb(${parsed.rgba.r}, ${parsed.rgba.g}, ${parsed.rgba.b});
-const next = stepSVFromKey("ArrowRight", controller.snapshot.hsva, false);`,
+  console.log(snap.hex, snap.rgbString, snap.hslString);
+});`,
     };
-  }, [parsed, enableAlpha, disabled, theme]);
+  }, [parsed, variant, componentName, enableAlpha, disabled, theme]);
 
-  const iframeStory = enableAlpha ? "colorpicker--with-alpha" : "colorpicker--default";
+  const activeVariantMeta = VARIANTS.find((v) => v.id === variant) ?? VARIANTS[0];
+  const iframeStory = variant === "default" && enableAlpha ? "colorpicker--with-alpha" : activeVariantMeta.story;
   const iframeSrc = `${base}storybook/${demoTab}/iframe.html?id=${iframeStory}&viewMode=story&globals=theme:${isDark ? "dark" : "light"}`;
+
+  const renderReactPicker = () => {
+    switch (variant) {
+      case "chrome":
+        return (
+          <ChromeColorPicker
+            value={color}
+            onChange={setColor}
+            enableAlpha={enableAlpha}
+            disabled={disabled}
+            theme={theme}
+          />
+        );
+      case "compact":
+        return <CompactColorPicker value={color} onChange={setColor} disabled={disabled} theme={theme} />;
+      case "circle":
+        return <CircleColorPicker value={color} onChange={setColor} disabled={disabled} theme={theme} />;
+      case "swatches":
+        return <SwatchesColorPicker value={color} onChange={setColor} disabled={disabled} theme={theme} />;
+      case "slider":
+        return <SliderColorPicker value={color} onChange={setColor} disabled={disabled} theme={theme} />;
+      case "popover":
+        return (
+          <ColorPickerPopover
+            value={color}
+            onChange={setColor}
+            variant="chrome"
+            enableAlpha={enableAlpha}
+            disabled={disabled}
+            theme={theme}
+          />
+        );
+      case "custom":
+        return <CustomComposedDemo value={color} onChange={setColor} theme={theme} disabled={disabled} />;
+      default:
+        return (
+          <ColorPicker
+            value={color}
+            onChange={setColor}
+            enableAlpha={enableAlpha}
+            disabled={disabled}
+            theme={theme}
+            recentColors={recent}
+            onRecentColorsChange={setRecent}
+          />
+        );
+    }
+  };
 
   return (
     <div className="site-shell">
@@ -255,6 +444,7 @@ const next = stepSVFromKey("ArrowRight", controller.snapshot.hsva, false);`,
 
           <nav className="site-nav" aria-label="Primary">
             <a href="#playground">{t.nav.playground}</a>
+            <a href="#variants">{t.nav.variants}</a>
             <a href="#api">{t.nav.api}</a>
             <a href="#theming">{t.nav.theming}</a>
             <a href={`${base}storybook/react/`}>Storybook</a>
@@ -329,26 +519,29 @@ const next = stepSVFromKey("ArrowRight", controller.snapshot.hsva, false);`,
             </div>
           </div>
 
+          <div className="chip-row" style={{ marginBottom: "14px" }}>
+            {VARIANTS.map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                className={`chip ${variant === v.id ? "is-active" : ""}`}
+                onClick={() => setVariant(v.id)}
+              >
+                {v.label}
+              </button>
+            ))}
+          </div>
+
           <div className="playground-grid">
             <div className="card preview-card">
               {demoTab === "react" ? (
-                <div className="picker-stage">
-                  <ColorPicker
-                    value={color}
-                    onChange={setColor}
-                    enableAlpha={enableAlpha}
-                    disabled={disabled}
-                    theme={theme}
-                    recentColors={recent}
-                    onRecentColorsChange={setRecent}
-                  />
-                </div>
+                <div className="picker-stage">{renderReactPicker()}</div>
               ) : (
                 <div className="iframe-stage">
                   <iframe
-                    key={`${demoTab}-${isDark}-${enableAlpha}`}
+                    key={`${demoTab}-${variant}-${isDark}-${enableAlpha}`}
                     src={iframeSrc}
-                    title={`${demoTab} color picker`}
+                    title={`${demoTab} ${variant} color picker`}
                   />
                   <p className="muted-note">{demoTab === "vue" ? t.playground.vueNote : t.playground.svelteNote}</p>
                 </div>
@@ -410,7 +603,7 @@ const next = stepSVFromKey("ArrowRight", controller.snapshot.hsva, false);`,
                   {[
                     ["HEX", parsed.hex],
                     ["RGB", parsed.rgb],
-                    ["HSV", parsed.hsv],
+                    ["HSL", parsed.hsl],
                   ].map(([label, val]) => (
                     <div key={label} className="value-row">
                       <span className="value-label">{label}</span>
@@ -451,6 +644,93 @@ const next = stepSVFromKey("ArrowRight", controller.snapshot.hsva, false);`,
           </div>
         </section>
 
+        <section id="variants" className="section">
+          <h2>{t.variants.title}</h2>
+          <p className="muted-note" style={{ marginBottom: "12px" }}>
+            {t.variants.desc}
+          </p>
+          <div className="table-wrap">
+            <table className="api-table">
+              <thead>
+                <tr>
+                  <th>Component</th>
+                  <th>{lang === "ko" ? "유형" : "Kind"}</th>
+                  <th>{lang === "ko" ? "설명" : "Use case"}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <code>ColorPicker</code>
+                  </td>
+                  <td>Preset</td>
+                  <td>
+                    {lang === "ko"
+                      ? "2D 보드 + Hue/Alpha + HEX & RGB/A% + 최근 색상"
+                      : "Full-featured Sketch-style editor"}
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>ChromeColorPicker</code>
+                  </td>
+                  <td>Preset</td>
+                  <td>
+                    {lang === "ko" ? "압축형 2단 슬라이더 + HEX↔RGB↔HSL 전환" : "Compact inspector with format toggle"}
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>CompactColorPicker</code>
+                  </td>
+                  <td>Preset</td>
+                  <td>{lang === "ko" ? "팔레트 그리드 + 하단 HEX 입력" : "Tag/label picker with inline hex input"}</td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>CircleColorPicker</code>
+                  </td>
+                  <td>Preset</td>
+                  <td>{lang === "ko" ? "원형 스와치 + 자동 대비 체크 표시" : "Accent, avatar & folder selector"}</td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>SwatchesColorPicker</code>
+                  </td>
+                  <td>Preset</td>
+                  <td>{lang === "ko" ? "8색상군 × 5단계 명도 매트릭스" : "Shade matrix for surfaces & docs"}</td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>SliderColorPicker</code>
+                  </td>
+                  <td>Preset</td>
+                  <td>{lang === "ko" ? "Hue 슬라이더 + 6단계 쉐이드 바" : "Ultra-slim toolbar/form picker"}</td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>ColorPickerPopover</code>
+                  </td>
+                  <td>Trigger</td>
+                  <td>
+                    {lang === "ko"
+                      ? "트리거 버튼 + 뷰포트 자동 플립 + 커스텀 슬롯"
+                      : "Viewport-aware popover with custom slot"}
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>ColorArea</code>, <code>HueSlider</code>, <code>AlphaSlider</code>, <code>ColorSwatch</code>,{" "}
+                    <code>SwatchGrid</code>, <code>ColorFormatInput</code>
+                  </td>
+                  <td>Primitives</td>
+                  <td>{lang === "ko" ? "커스텀 피커를 직접 조립하는 빌딩 블록" : "Tree-shakeable building blocks"}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
         <section className="section">
           <h2>{t.install.title}</h2>
           <p className="muted-note">{t.install.desc}</p>
@@ -486,7 +766,19 @@ import "@blueheart0/color-picker-react/styles.css";`}</code>
                   <td>
                     <code>"#FF0000"</code>
                   </td>
-                  <td>{lang === "ko" ? "제어 색상 값 (`#RRGGBB` / `#RRGGBBAA`)" : "Controlled color value."}</td>
+                  <td>{lang === "ko" ? "제어 색상 값 (HEX / RGB / HSL)" : "Controlled color value."}</td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>variant</code> (Popover)
+                  </td>
+                  <td>
+                    <code>"default" | "chrome" | "compact" | "circle" | "swatches" | "slider"</code>
+                  </td>
+                  <td>
+                    <code>"default"</code>
+                  </td>
+                  <td>{lang === "ko" ? "팝오버 내부 피커 프리셋" : "Preset rendered inside the popover."}</td>
                 </tr>
                 <tr>
                   <td>
@@ -504,18 +796,6 @@ import "@blueheart0/color-picker-react/styles.css";`}</code>
                 </tr>
                 <tr>
                   <td>
-                    <code>disabled</code>
-                  </td>
-                  <td>
-                    <code>boolean</code>
-                  </td>
-                  <td>
-                    <code>false</code>
-                  </td>
-                  <td>{lang === "ko" ? "모든 인터랙션 비활성화" : "Disable all controls and pointer drag."}</td>
-                </tr>
-                <tr>
-                  <td>
                     <code>theme</code>
                   </td>
                   <td>
@@ -528,15 +808,15 @@ import "@blueheart0/color-picker-react/styles.css";`}</code>
                 </tr>
                 <tr>
                   <td>
-                    <code>recentColors</code>
+                    <code>disabled</code>
                   </td>
                   <td>
-                    <code>string[]</code>
+                    <code>boolean</code>
                   </td>
                   <td>
-                    <code>[]</code>
+                    <code>false</code>
                   </td>
-                  <td>{lang === "ko" ? "최근 사용 색상 스와치 목록" : "Recent color swatches under inputs."}</td>
+                  <td>{lang === "ko" ? "모든 인터랙션 비활성화" : "Disable all controls and pointer drag."}</td>
                 </tr>
               </tbody>
             </table>
@@ -555,14 +835,15 @@ import "@blueheart0/color-picker-react/styles.css";`}</code>
   --cp-border: var(--border, oklch(0.922 0 0));
   --cp-input-border: var(--input, oklch(0.922 0 0));
   --cp-ring: var(--ring, oklch(0.708 0 0));
-  --cp-checker-a: oklch(0.86 0 0);
-  --cp-checker-b: transparent;
+  --cp-inset-border: rgb(0 0 0 / 0.12);
 }
 
 /* Public [data-slot] selectors:
-   color-picker, area, sv-thumb, hue-slider, alpha-slider,
-   hex-row, eyedropper, swatch, hex-input, channels, channel-{r,g,b,a},
-   recent, recent-swatch */`}</code>
+   color-picker, chrome-color-picker, compact-color-picker,
+   circle-color-picker, swatches-color-picker, slider-color-picker,
+   popover-trigger, popover-content, area, sv-thumb, hue-slider,
+   alpha-slider, format-bar, format-toggle, swatch-grid, swatch-item,
+   shade-swatch, strip-swatch, hex-input, channels, channel-{r,g,b,h,s,l,a} */`}</code>
           </pre>
         </section>
       </main>

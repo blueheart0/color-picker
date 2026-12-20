@@ -1,2 +1,14 @@
 export * from "@blueheart0/color-picker-core";
+export { default as AlphaSlider } from "./AlphaSlider.svelte";
+export { default as ChromeColorPicker } from "./ChromeColorPicker.svelte";
+export { default as CircleColorPicker } from "./CircleColorPicker.svelte";
+export { default as ColorArea } from "./ColorArea.svelte";
+export { default as ColorFormatInput } from "./ColorFormatInput.svelte";
 export { default as ColorPicker } from "./ColorPicker.svelte";
+export { default as ColorPickerPopover } from "./ColorPickerPopover.svelte";
+export { default as ColorSwatch } from "./ColorSwatch.svelte";
+export { default as CompactColorPicker } from "./CompactColorPicker.svelte";
+export { default as HueSlider } from "./HueSlider.svelte";
+export { default as SliderColorPicker } from "./SliderColorPicker.svelte";
+export { default as SwatchesColorPicker } from "./SwatchesColorPicker.svelte";
+export { default as SwatchGrid } from "./SwatchGrid.svelte";
