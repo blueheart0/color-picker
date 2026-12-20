@@ -1,18 +1,23 @@
 # @blueheart0/color-picker-svelte
 
-shadcn-styled Svelte color picker (peer: svelte 4/5, Tailwind + shadcn CSS variables).
+[![npm](https://img.shields.io/npm/v/@blueheart0/color-picker-svelte?label=npm)](https://www.npmjs.com/package/@blueheart0/color-picker-svelte)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
 
-Docs, live Storybook and source: https://blueheart0.github.io/color-picker/
+shadcn/ui-style Svelte color picker (peer: Svelte 4 / 5). Ships a self-contained `styles.css` that automatically bridges shadcn/ui CSS variables (`--popover`, `--background`, `--border`, `--input`, `--ring`, `--radius`) — no Tailwind `@source` setup required.
+
+Docs, live playground and Storybook: https://blueheart0.github.io/color-picker/
 
 ```sh
 pnpm add @blueheart0/color-picker-svelte
 ```
 
 ```svelte
-<script>
+<script lang="ts">
+  import "@blueheart0/color-picker-svelte/styles.css";
   import { ColorPicker } from "@blueheart0/color-picker-svelte";
 </script>
-<ColorPicker bind:value={color} enableAlpha bind:recentColors={recent} />
+
+<ColorPicker bind:value={color} enableAlpha theme="ocean" bind:recentColors={recent} />
 ```
 
 MIT

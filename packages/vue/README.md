@@ -1,18 +1,23 @@
 # @blueheart0/color-picker-vue
 
-shadcn-styled Vue 3 color picker (peer: vue ^3.4, Tailwind + shadcn CSS variables).
+[![npm](https://img.shields.io/npm/v/@blueheart0/color-picker-vue?label=npm)](https://www.npmjs.com/package/@blueheart0/color-picker-vue)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
 
-Docs, live Storybook and source: https://blueheart0.github.io/color-picker/
+shadcn/ui-style Vue 3 color picker (peer: Vue ^3.4). Ships a self-contained `styles.css` that automatically bridges shadcn/ui CSS variables (`--popover`, `--background`, `--border`, `--input`, `--ring`, `--radius`) — no Tailwind `@source` setup required.
+
+Docs, live playground and Storybook: https://blueheart0.github.io/color-picker/
 
 ```sh
 pnpm add @blueheart0/color-picker-vue
 ```
 
 ```vue
-<script setup>
+<script setup lang="ts">
+import "@blueheart0/color-picker-vue/styles.css";
 import { ColorPicker } from "@blueheart0/color-picker-vue";
 </script>
-<ColorPicker v-model="color" enable-alpha v-model:recent-colors="recent" />
+
+<ColorPicker v-model="color" enable-alpha theme="ocean" v-model:recent-colors="recent" />
 ```
 
 MIT

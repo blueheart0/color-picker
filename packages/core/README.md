@@ -1,19 +1,24 @@
 # @blueheart0/color-picker-core
 
-Framework-agnostic color picker logic: HSV/RGB/HEX conversion, color parser, `ColorController`, EyeDropper and recent-color helpers. No dependencies.
+[![npm](https://img.shields.io/npm/v/@blueheart0/color-picker-core?label=npm)](https://www.npmjs.com/package/@blueheart0/color-picker-core)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
 
-Docs, live Storybook and source: https://blueheart0.github.io/color-picker/
+Framework-agnostic color picker logic: HSV/RGB/HEX conversion, color parser, `ColorController`, `stepSVFromKey`, EyeDropper & recent-color helpers, and the shared self-contained `styles.css` (zero dependencies).
+
+Docs, live playground and Storybook: https://blueheart0.github.io/color-picker/
 
 ```sh
 pnpm add @blueheart0/color-picker-core
 ```
 
 ```ts
-import { ColorController } from "@blueheart0/color-picker-core";
+import "@blueheart0/color-picker-core/styles.css";
+import { ColorController, stepSVFromKey } from "@blueheart0/color-picker-core";
 
 const c = new ColorController("#336699");
-c.subscribe((s) => console.log(s.hex, s.rgba, s.hsva));
+c.subscribe((s) => console.log(s.hex, s.hexa, s.rgbString, s.hsva));
 c.setHue(200);
+const next = stepSVFromKey("ArrowRight", c.snapshot.hsva, false);
 ```
 
 MIT
