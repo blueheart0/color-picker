@@ -14,10 +14,11 @@
   --cp-border: var(--border, oklch(0.922 0 0));
   --cp-input-border: var(--input, oklch(0.922 0 0));
   --cp-ring: var(--ring, oklch(0.708 0 0));
-  --cp-checker-a: oklch(0.86 0 0);
-  --cp-checker-b: transparent;
+  --cp-checker-a: oklch(0.84 0 0);
+  --cp-checker-b: oklch(0.97 0 0);
+  --cp-inset-border: rgb(0 0 0 / 0.12);
   --cp-track-size: 0.75rem;
-  --cp-thumb-size: 1rem;
+  --cp-thumb-size: 1.125rem;
   --cp-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
 }
 
@@ -32,8 +33,9 @@
   --cp-border: var(--border, oklch(1 0 0 / 12%));
   --cp-input-border: var(--input, oklch(1 0 0 / 18%));
   --cp-ring: var(--ring, oklch(0.556 0 0));
-  --cp-checker-a: oklch(0.32 0 0);
-  --cp-checker-b: oklch(0.22 0 0);
+  --cp-checker-a: oklch(0.35 0 0);
+  --cp-checker-b: oklch(0.24 0 0);
+  --cp-inset-border: rgb(255 255 255 / 0.16);
   --cp-shadow: 0 6px 12px -2px rgb(0 0 0 / 0.45), 0 2px 4px -2px rgb(0 0 0 / 0.35);
 }
 
@@ -41,7 +43,7 @@
   box-sizing: border-box;
   width: var(--cp-width);
   max-width: 100%;
-  padding: 0.75rem;
+  padding: 0.875rem;
   border-radius: var(--cp-radius);
   border: 1px solid var(--cp-border);
   background: var(--cp-bg);
@@ -105,7 +107,7 @@
   cursor: crosshair;
   touch-action: none;
   user-select: none;
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
+  box-shadow: inset 0 0 0 1px var(--cp-inset-border);
 }
 
 .cp-sv-thumb {
@@ -115,20 +117,10 @@
   height: var(--cp-thumb-size);
   transform: translate(-50%, -50%);
   border-radius: 9999px;
-  border: 2px solid #fff;
+  border: 2.5px solid #fff;
   box-shadow:
-    0 0 0 1px rgb(0 0 0 / 0.35),
-    0 1px 3px rgb(0 0 0 / 0.35);
-}
-
-.cp-alpha-wrap {
-  position: relative;
-  width: 100%;
-  height: var(--cp-track-size);
-  border-radius: 9999px;
-  background-image: repeating-conic-gradient(var(--cp-checker-a) 0% 25%, var(--cp-checker-b) 0% 50%);
-  background-size: 8px 8px;
-  background-position: 50% 50%;
+    0 0 0 1px rgb(0 0 0 / 0.25),
+    0 1px 3px rgb(0 0 0 / 0.3);
 }
 
 .cp-range {
@@ -143,7 +135,33 @@
   -webkit-appearance: none;
   background-color: transparent;
   cursor: pointer;
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+  box-shadow: inset 0 0 0 1px var(--cp-inset-border);
+}
+
+.cp-range-hue {
+  background-image: linear-gradient(
+    to right,
+    #ff0000 0%,
+    #ffff00 16.67%,
+    #00ff00 33.33%,
+    #00ffff 50%,
+    #0000ff 66.67%,
+    #ff00ff 83.33%,
+    #ff0000 100%
+  );
+}
+
+.cp-range-alpha {
+  background-image:
+    var(--cp-alpha-gradient, linear-gradient(to right, transparent, #000)),
+    repeating-conic-gradient(var(--cp-checker-a) 0% 25%, var(--cp-checker-b) 0% 50%);
+  background-size:
+    100% 100%,
+    8px 8px;
+  background-repeat: no-repeat, repeat;
+  background-position:
+    0 0,
+    50% 50%;
 }
 
 /* Keep WebKit and Firefox pseudo-element rules separate so browsers do not drop the whole block. */
@@ -161,11 +179,11 @@
   height: var(--cp-thumb-size);
   margin-top: calc((var(--cp-track-size) - var(--cp-thumb-size)) / 2);
   border-radius: 9999px;
-  border: 2px solid #fff;
-  background: transparent;
+  border: 2.5px solid #fff;
+  background: linear-gradient(var(--cp-thumb-color, #fff), var(--cp-thumb-color, #fff)), var(--cp-bg);
   box-shadow:
-    0 0 0 1px rgb(0 0 0 / 0.35),
-    0 1px 3px rgb(0 0 0 / 0.35);
+    0 0 0 1px rgb(0 0 0 / 0.25),
+    0 1px 3px rgb(0 0 0 / 0.3);
   box-sizing: border-box;
   cursor: pointer;
 }
@@ -181,11 +199,11 @@
   width: var(--cp-thumb-size);
   height: var(--cp-thumb-size);
   border-radius: 9999px;
-  border: 2px solid #fff;
-  background: transparent;
+  border: 2.5px solid #fff;
+  background: linear-gradient(var(--cp-thumb-color, #fff), var(--cp-thumb-color, #fff)), var(--cp-bg);
   box-shadow:
-    0 0 0 1px rgb(0 0 0 / 0.35),
-    0 1px 3px rgb(0 0 0 / 0.35);
+    0 0 0 1px rgb(0 0 0 / 0.25),
+    0 1px 3px rgb(0 0 0 / 0.3);
   box-sizing: border-box;
   cursor: pointer;
 }
@@ -233,6 +251,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--cp-inset-border);
 }
 
 .cp-hex-input {

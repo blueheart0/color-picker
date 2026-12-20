@@ -560,7 +560,7 @@ import "@blueheart0/color-picker-react/styles.css";`}</code>
 }
 
 /* Public [data-slot] selectors:
-   color-picker, area, sv-thumb, hue-slider, alpha-wrap, alpha-slider,
+   color-picker, area, sv-thumb, hue-slider, alpha-slider,
    hex-row, eyedropper, swatch, hex-input, channels, channel-{r,g,b,a},
    recent, recent-swatch */`}</code>
           </pre>

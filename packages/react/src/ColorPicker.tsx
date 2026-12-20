@@ -9,6 +9,7 @@ import {
   pushRecentColor,
   stepSVFromKey,
 } from "@blueheart0/color-picker-core";
+import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "./cn";
 
@@ -167,8 +168,8 @@ export function ColorPicker({
         max={360}
         disabled={disabled}
         value={Math.round(hsva.h)}
-        className="cp-range"
-        style={{ backgroundImage: "linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)" }}
+        className="cp-range cp-range-hue"
+        style={{ "--cp-thumb-color": pure } as React.CSSProperties}
         onChange={(e) => {
           controller.setHue(Number(e.target.value));
           emit();
@@ -180,27 +181,30 @@ export function ColorPicker({
       />
 
       {enableAlpha && (
-        <div data-slot="alpha-wrap" className="cp-alpha-wrap">
-          <input
-            type="range"
-            data-slot="alpha-slider"
-            aria-label="Alpha"
-            min={0}
-            max={100}
-            disabled={disabled}
-            value={Math.round(hsva.a * 100)}
-            className="cp-range"
-            style={{ backgroundImage: `linear-gradient(to right,transparent,rgb(${rgba.r} ${rgba.g} ${rgba.b}))` }}
-            onChange={(e) => {
-              controller.setAlpha(Number(e.target.value) / 100);
-              emit();
-            }}
-            onPointerUp={commit}
-            onKeyUp={(e) => {
-              if (COMMIT_KEYS.has(e.key)) commit();
-            }}
-          />
-        </div>
+        <input
+          type="range"
+          data-slot="alpha-slider"
+          aria-label="Alpha"
+          min={0}
+          max={100}
+          disabled={disabled}
+          value={Math.round(hsva.a * 100)}
+          className="cp-range cp-range-alpha"
+          style={
+            {
+              "--cp-alpha-gradient": `linear-gradient(to right,transparent,rgb(${rgba.r} ${rgba.g} ${rgba.b}))`,
+              "--cp-thumb-color": snap.rgbString,
+            } as React.CSSProperties
+          }
+          onChange={(e) => {
+            controller.setAlpha(Number(e.target.value) / 100);
+            emit();
+          }}
+          onPointerUp={commit}
+          onKeyUp={(e) => {
+            if (COMMIT_KEYS.has(e.key)) commit();
+          }}
+        />
       )}
 
       <div data-slot="hex-row" className="cp-row">

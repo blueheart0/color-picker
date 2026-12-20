@@ -28,4 +28,4 @@ import "@blueheart0/color-picker-react/styles.css"; // or -core / -vue / -svelte
 
 ## Public `[data-slot]` Selectors
 
-`color-picker`, `area`, `sv-thumb`, `hue-slider`, `alpha-wrap`, `alpha-slider`, `hex-row`, `eyedropper`, `swatch`, `hex-input`, `channels`, `channel-r`, `channel-g`, `channel-b`, `channel-a`, `recent`, `recent-swatch`.
+`color-picker`, `area`, `sv-thumb`, `hue-slider`, `alpha-slider`, `hex-row`, `eyedropper`, `swatch`, `hex-input`, `channels`, `channel-r`, `channel-g`, `channel-b`, `channel-a`, `recent`, `recent-swatch`.

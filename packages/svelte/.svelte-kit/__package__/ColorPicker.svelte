@@ -204,30 +204,28 @@ function useRecent(c: string) {
     max="360"
     {disabled}
     value={Math.round(hsva.h)}
-    class="cp-range"
-    style="background-image: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)"
+    class="cp-range cp-range-hue"
+    style="--cp-thumb-color: hsl({hsva.h} 100% 50%)"
     on:input={onHue}
     on:pointerup={commit}
     on:keyup={onRangeKeyUp}
   />
 
   {#if enableAlpha}
-    <div data-slot="alpha-wrap" class="cp-alpha-wrap">
-      <input
-        type="range"
-        data-slot="alpha-slider"
-        aria-label="Alpha"
-        min="0"
-        max="100"
-        {disabled}
-        value={Math.round(hsva.a * 100)}
-        class="cp-range"
-        style:background-image={alphaBg}
-        on:input={onAlpha}
-        on:pointerup={commit}
-        on:keyup={onRangeKeyUp}
-      />
-    </div>
+    <input
+      type="range"
+      data-slot="alpha-slider"
+      aria-label="Alpha"
+      min="0"
+      max="100"
+      {disabled}
+      value={Math.round(hsva.a * 100)}
+      class="cp-range cp-range-alpha"
+      style="--cp-alpha-gradient: {alphaBg}; --cp-thumb-color: {snap.rgbString}"
+      on:input={onAlpha}
+      on:pointerup={commit}
+      on:keyup={onRangeKeyUp}
+    />
   {/if}
 
   <div data-slot="hex-row" class="cp-row">

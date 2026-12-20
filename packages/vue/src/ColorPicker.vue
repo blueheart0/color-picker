@@ -229,29 +229,28 @@ function useRecent(c: string) {
       max="360"
       :disabled="disabled"
       :value="Math.round(hsva.h)"
-      class="cp-range"
-      style="background-image: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)"
+      class="cp-range cp-range-hue"
+      :style="{ '--cp-thumb-color': `hsl(${hsva.h} 100% 50%)` }"
       @input="onHue"
       @pointerup="commit"
       @keyup="onRangeKeyUp"
     />
 
-    <div v-if="enableAlpha" data-slot="alpha-wrap" class="cp-alpha-wrap">
-      <input
-        type="range"
-        data-slot="alpha-slider"
-        aria-label="Alpha"
-        min="0"
-        max="100"
-        :disabled="disabled"
-        :value="Math.round(hsva.a * 100)"
-        class="cp-range"
-        :style="{ backgroundImage: alphaBg }"
-        @input="onAlpha"
-        @pointerup="commit"
-        @keyup="onRangeKeyUp"
-      />
-    </div>
+    <input
+      v-if="enableAlpha"
+      type="range"
+      data-slot="alpha-slider"
+      aria-label="Alpha"
+      min="0"
+      max="100"
+      :disabled="disabled"
+      :value="Math.round(hsva.a * 100)"
+      class="cp-range cp-range-alpha"
+      :style="{ '--cp-alpha-gradient': alphaBg, '--cp-thumb-color': snap.rgbString }"
+      @input="onAlpha"
+      @pointerup="commit"
+      @keyup="onRangeKeyUp"
+    />
 
     <div data-slot="hex-row" class="cp-row">
       <button
