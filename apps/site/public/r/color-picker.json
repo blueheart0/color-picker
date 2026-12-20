@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "color-picker",
+  "type": "registry:ui",
+  "title": "Color Picker (React)",
+  "description": "Accessible shadcn-ready color picker suite with OKLCH, Wheel, ColorInput, Popover, ContrastBadge, and EN/KO i18n (v0.3.0).",
+  "dependencies": ["@blueheart0/color-picker-react@^0.3.0"],
+  "files": [
+    {
+      "path": "components/ui/color-picker.tsx",
+      "type": "registry:ui",
+      "content": "import \"@blueheart0/color-picker-react/styles.css\";\n\nexport {\n  AlphaSlider,\n  ChromeColorPicker,\n  CircleColorPicker,\n  ColorArea,\n  ColorFormatInput,\n  ColorInput,\n  ColorPicker,\n  ColorPickerPopover,\n  ColorSwatch,\n  ColorWheel,\n  CompactColorPicker,\n  ContrastBadge,\n  HueSlider,\n  SliderColorPicker,\n  SwatchesColorPicker,\n  SwatchGrid,\n  WheelColorPicker,\n} from \"@blueheart0/color-picker-react\";\nexport type {\n  ChromeColorPickerProps,\n  CircleColorPickerProps,\n  ColorFormat,\n  ColorInputProps,\n  ColorPickerLabels,\n  ColorPickerLocale,\n  ColorPickerPopoverProps,\n  ColorPickerProps,\n  ColorPickerTheme,\n  ColorPickerVariant,\n  ColorSnapshot,\n  CompactColorPickerProps,\n  ContrastBadgeProps,\n  ContrastLevel,\n  ContrastReport,\n  Oklcha,\n  SliderColorPickerProps,\n  SwatchesColorPickerProps,\n  WheelColorPickerProps,\n} from \"@blueheart0/color-picker-react\";\n"
+    }
+  ]
+}

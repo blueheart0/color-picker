@@ -4,9 +4,13 @@ let popoverUid = 0;
 
 <script lang="ts">
 import {
+  type ColorFormat,
+  type ColorPickerLabels,
+  type ColorPickerLocale,
   type ColorPickerTheme,
   type ColorPickerVariant,
   computePopoverPosition,
+  getLabels,
   type PopoverAlign,
   type PopoverSide,
   type SwatchGroup,
@@ -18,10 +22,12 @@ import ColorPicker from "./ColorPicker.svelte";
 import CompactColorPicker from "./CompactColorPicker.svelte";
 import SliderColorPicker from "./SliderColorPicker.svelte";
 import SwatchesColorPicker from "./SwatchesColorPicker.svelte";
+import WheelColorPicker from "./WheelColorPicker.svelte";
 
 export let value = "#336699";
 export let open = false;
 export let variant: ColorPickerVariant = "default";
+export let outputFormat: ColorFormat = "hex";
 export let side: PopoverSide = "bottom";
 export let align: PopoverAlign = "start";
 export let enableAlpha = false;
@@ -30,13 +36,18 @@ export let theme: ColorPickerTheme = "neutral";
 export let colors: readonly string[] | undefined = undefined;
 export let groups: readonly SwatchGroup[] | undefined = undefined;
 export let recentColors: string[] = [];
-export let triggerLabel = "Pick color";
+export let locale: ColorPickerLocale = "en";
+export let labels: Partial<ColorPickerLabels> | undefined = undefined;
+export let contrastAgainst: string | undefined = undefined;
+export let triggerLabel: string | undefined = undefined;
+export let onChangeEnd: ((value: string) => void) | undefined = undefined;
 let className = "";
 
 export { className as class };
 
 const dispatch = createEventDispatcher<{
   change: string;
+  changeEnd: string;
   openChange: boolean;
 }>();
 
@@ -46,9 +57,12 @@ let panelEl: HTMLDivElement | undefined;
 let coords = { top: 0, left: 0, side };
 let listenersAttached = false;
 
+$: text = getLabels(locale, labels);
+$: resolvedTriggerLabel = triggerLabel ?? text.openPicker;
+
 function popoverManual(node: HTMLElement) {
-  node.setAttribute("popover", "manual");
   if (typeof node.showPopover === "function") {
+    node.setAttribute("popover", "manual");
     try {
       node.showPopover();
     } catch {
@@ -81,6 +95,11 @@ function setOpen(next: boolean, restoreFocus = false) {
 function handleChange(e: CustomEvent<string>) {
   value = e.detail;
   dispatch("change", e.detail);
+}
+
+function handleChangeEnd(e: CustomEvent<string>) {
+  onChangeEnd?.(e.detail);
+  dispatch("changeEnd", e.detail);
 }
 
 function updatePosition() {
@@ -148,7 +167,7 @@ onDestroy(detachListeners);
     aria-haspopup="dialog"
     aria-expanded={open}
     aria-controls={open ? dialogId : undefined}
-    aria-label="{triggerLabel}: {value}"
+    aria-label="{resolvedTriggerLabel}: {value}"
     {disabled}
     class="cp-popover-trigger"
     on:click={() => setOpen(!open)}
@@ -178,7 +197,7 @@ onDestroy(detachListeners);
       bind:this={panelEl}
       id={dialogId}
       role="dialog"
-      aria-label={triggerLabel}
+      aria-label={resolvedTriggerLabel}
       data-slot="popover-content"
       data-side={coords.side}
       use:popoverManual
@@ -189,23 +208,91 @@ onDestroy(detachListeners);
       {#if $$slots.default}
         <slot />
       {:else if variant === "chrome"}
-        <ChromeColorPicker bind:value {enableAlpha} {theme} {disabled} on:change={handleChange} />
+        <ChromeColorPicker
+          bind:value
+          {enableAlpha}
+          {outputFormat}
+          {theme}
+          {disabled}
+          {locale}
+          {labels}
+          {contrastAgainst}
+          on:change={handleChange}
+          on:changeEnd={handleChangeEnd}
+        />
       {:else if variant === "compact"}
-        <CompactColorPicker bind:value {colors} {theme} {disabled} on:change={handleChange} />
+        <CompactColorPicker
+          bind:value
+          {colors}
+          {outputFormat}
+          {theme}
+          {disabled}
+          {locale}
+          {labels}
+          on:change={handleChange}
+          on:changeEnd={handleChangeEnd}
+        />
       {:else if variant === "circle"}
-        <CircleColorPicker bind:value {colors} {theme} {disabled} on:change={handleChange} />
+        <CircleColorPicker
+          bind:value
+          {colors}
+          {outputFormat}
+          {theme}
+          {disabled}
+          {locale}
+          {labels}
+          on:change={handleChange}
+          on:changeEnd={handleChangeEnd}
+        />
       {:else if variant === "swatches"}
-        <SwatchesColorPicker bind:value {groups} {theme} {disabled} on:change={handleChange} />
+        <SwatchesColorPicker
+          bind:value
+          {groups}
+          {outputFormat}
+          {theme}
+          {disabled}
+          {locale}
+          {labels}
+          on:change={handleChange}
+          on:changeEnd={handleChangeEnd}
+        />
       {:else if variant === "slider"}
-        <SliderColorPicker bind:value {theme} {disabled} on:change={handleChange} />
+        <SliderColorPicker
+          bind:value
+          {outputFormat}
+          {theme}
+          {disabled}
+          {locale}
+          {labels}
+          on:change={handleChange}
+          on:changeEnd={handleChangeEnd}
+        />
+      {:else if variant === "wheel"}
+        <WheelColorPicker
+          bind:value
+          {enableAlpha}
+          {outputFormat}
+          {theme}
+          {disabled}
+          {locale}
+          {labels}
+          {contrastAgainst}
+          on:change={handleChange}
+          on:changeEnd={handleChangeEnd}
+        />
       {:else}
         <ColorPicker
           bind:value
           bind:recentColors
           {enableAlpha}
+          {outputFormat}
           {theme}
           {disabled}
+          {locale}
+          {labels}
+          {contrastAgainst}
           on:change={handleChange}
+          on:changeEnd={handleChangeEnd}
         />
       {/if}
     </div>

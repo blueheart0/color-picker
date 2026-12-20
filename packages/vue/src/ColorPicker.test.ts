@@ -105,7 +105,7 @@ describe("ColorPicker variants & popover (Vue)", () => {
     const results = await axe.run(wrapper.element);
     expect(results.violations).toEqual([]);
 
-    await wrapper.find('[aria-label="Select color #EF4444"]').trigger("click");
+    await wrapper.find('[aria-label="Select #EF4444"]').trigger("click");
     expect(last(wrapper.emitted("update:modelValue"))).toEqual(["#EF4444"]);
 
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));

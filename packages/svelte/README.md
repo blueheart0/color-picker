@@ -3,7 +3,7 @@
 [![npm](https://img.shields.io/npm/v/@blueheart0/color-picker-svelte?label=npm)](https://www.npmjs.com/package/@blueheart0/color-picker-svelte)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
 
-shadcn/ui-style Svelte color picker (peer: Svelte 4 / 5). Ships a self-contained `styles.css` that automatically bridges shadcn/ui CSS variables (`--popover`, `--background`, `--border`, `--input`, `--ring`, `--radius`) — no Tailwind `@source` setup required.
+shadcn/ui-style Svelte color picker (peer: Svelte 4 / 5). Supports OKLCH and `outputFormat` (`"hex" | "rgb" | "hsl" | "oklch"`), WCAG contrast (`getContrastRatio`/`getContrastReport`, `contrastAgainst`, `ContrastBadge`), EN/KO `locale` and `labels` overrides, and `onChangeEnd`/`changeEnd` commit callbacks. Ships a self-contained `styles.css` that automatically bridges shadcn/ui CSS variables (`--popover`, `--background`, `--border`, `--input`, `--ring`, `--radius`) — no Tailwind `@source` setup required.
 
 Docs, live playground and Storybook: https://blueheart0.github.io/color-picker/
 
@@ -20,6 +20,12 @@ pnpm add @blueheart0/color-picker-svelte
 <ColorPicker bind:value={color} enableAlpha theme="ocean" bind:recentColors={recent} />
 ```
 
-Exports 6 presets (`ColorPicker`, `ChromeColorPicker`, `CompactColorPicker`, `CircleColorPicker`, `SwatchesColorPicker`, `SliderColorPicker`), `ColorPickerPopover`, and 6 composable primitives (`ColorArea`, `HueSlider`, `AlphaSlider`, `ColorSwatch`, `SwatchGrid`, `ColorFormatInput`).
+Exports **17 components**:
+
+- **Presets (7)**: `ColorPicker`, `ChromeColorPicker` (`HEX ↔ RGB ↔ HSL ↔ OKLCH`), `WheelColorPicker`, `CompactColorPicker`, `CircleColorPicker`, `SwatchesColorPicker`, `SliderColorPicker`
+- **Form & trigger (2)**: `ColorInput`, `ColorPickerPopover`
+- **Primitives (8)**: `ColorArea`, `HueSlider`, `AlphaSlider`, `ColorWheel`, `ColorSwatch`, `SwatchGrid`, `ColorFormatInput`, `ContrastBadge`
+
+Also re-exports core helpers including `getContrastRatio`, `getContrastReport`, `describeColor`, and `getLabels`.
 
 MIT

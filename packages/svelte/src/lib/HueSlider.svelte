@@ -1,8 +1,11 @@
 <script lang="ts">
+import { type ColorPickerLabels, type ColorPickerLocale, getLabels } from "@blueheart0/color-picker-core";
 import { createEventDispatcher } from "svelte";
 
 export let hue: number;
 export let disabled = false;
+export let locale: ColorPickerLocale = "en";
+export let labels: Partial<ColorPickerLabels> | undefined = undefined;
 let className = "";
 
 export { className as class };
@@ -14,6 +17,7 @@ const dispatch = createEventDispatcher<{
 
 const commitKeys = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"]);
 
+$: text = getLabels(locale, labels);
 $: pure = `hsl(${hue} 100% 50%)`;
 
 function onInput(e: Event) {
@@ -32,7 +36,7 @@ function onKeyUp(e: KeyboardEvent) {
 <input
   type="range"
   data-slot="hue-slider"
-  aria-label="Hue"
+  aria-label={text.hueSlider}
   min="0"
   max="360"
   {disabled}

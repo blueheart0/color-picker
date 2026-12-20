@@ -3,14 +3,17 @@ import {
   CircleColorPicker,
   ColorArea,
   ColorController,
+  ColorInput,
   ColorPicker,
   ColorPickerPopover,
   type ColorPickerTheme,
   ColorSwatch,
   CompactColorPicker,
+  ContrastBadge,
   HueSlider,
   SliderColorPicker,
   SwatchesColorPicker,
+  WheelColorPicker,
 } from "@blueheart0/color-picker-react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import "@blueheart0/color-picker-core/styles.css";
@@ -146,3 +149,41 @@ export const Themes: Story = {
 };
 
 export const Disabled: Story = { args: { defaultValue: "#336699", enableAlpha: true, disabled: true } };
+
+export const Wheel: Story = {
+  render: () => {
+    const [color, setColor] = useState("#3B82F6");
+    return <WheelColorPicker value={color} onChange={setColor} enableAlpha contrastAgainst="#FFFFFF" />;
+  },
+};
+
+export const ColorInputField: Story = {
+  render: () => {
+    const [color, setColor] = useState("#10B981");
+    return (
+      <div className="space-y-3">
+        <ColorInput value={color} onChange={setColor} name="accent" clearable copyable contrastAgainst="#FFFFFF" />
+        <p className="font-mono text-xs text-muted-foreground">Form value: {color || "(empty)"}</p>
+      </div>
+    );
+  },
+};
+
+export const ContrastChecker: Story = {
+  render: () => {
+    const [color, setColor] = useState("#1D4ED8");
+    return (
+      <div className="space-y-2">
+        <ColorPicker value={color} onChange={setColor} contrastAgainst="#FFFFFF" />
+        <ContrastBadge foreground={color} background="#09090B" />
+      </div>
+    );
+  },
+};
+
+export const KoreanLocale: Story = {
+  render: () => {
+    const [color, setColor] = useState("#6366F1");
+    return <WheelColorPicker value={color} onChange={setColor} locale="ko" enableAlpha contrastAgainst="#FFFFFF" />;
+  },
+};

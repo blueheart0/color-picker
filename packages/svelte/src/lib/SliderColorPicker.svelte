@@ -1,9 +1,14 @@
 <script lang="ts">
 import {
   ColorController,
+  type ColorFormat,
+  type ColorPickerLabels,
+  type ColorPickerLocale,
   type ColorPickerTheme,
   type ColorSnapshot,
+  formatSnapshot,
   getContrastColor,
+  getLabels,
   getSliderSwatches,
   isSameColor,
 } from "@blueheart0/color-picker-core";
@@ -11,17 +16,25 @@ import { createEventDispatcher, onDestroy } from "svelte";
 import HueSlider from "./HueSlider.svelte";
 
 export let value = "#3B82F6";
+export let outputFormat: ColorFormat = "hex";
 export let disabled = false;
 export let theme: ColorPickerTheme = "neutral";
+export let locale: ColorPickerLocale = "en";
+export let labels: Partial<ColorPickerLabels> | undefined = undefined;
+export let onChangeEnd: ((value: string) => void) | undefined = undefined;
 let className = "";
 
 export { className as class };
 
-const dispatch = createEventDispatcher<{ change: string }>();
+const dispatch = createEventDispatcher<{
+  change: string;
+  changeEnd: string;
+}>();
 
 const controller = new ColorController(value);
 let snap: ColorSnapshot = controller.snapshot;
-let emitted = snap.hex;
+const out = (s: ColorSnapshot) => formatSnapshot(s, outputFormat, false);
+let emitted = out(snap);
 
 const off = controller.subscribe((s) => {
   snap = s;
@@ -29,13 +42,20 @@ const off = controller.subscribe((s) => {
 
 onDestroy(off);
 
+$: text = getLabels(locale, labels);
 $: if (value.toUpperCase() !== emitted.toUpperCase()) controller.setColor(value);
 $: swatches = getSliderSwatches(snap.hsva.h);
 
 function emit() {
-  emitted = controller.snapshot.hex;
+  emitted = out(controller.snapshot);
   value = emitted;
   dispatch("change", emitted);
+}
+
+function commit() {
+  emit();
+  onChangeEnd?.(emitted);
+  dispatch("changeEnd", emitted);
 }
 </script>
 
@@ -49,11 +69,13 @@ function emit() {
   <HueSlider
     hue={snap.hsva.h}
     {disabled}
+    {locale}
+    {labels}
     on:change={(e) => {
       controller.setHue(e.detail);
       emit();
     }}
-    on:commit={emit}
+    on:commit={commit}
   />
   <div class="cp-slider-strip">
     {#each swatches as chip (chip.hex)}
@@ -62,7 +84,7 @@ function emit() {
         type="button"
         data-slot="strip-swatch"
         data-active={active ? "true" : undefined}
-        aria-label="Select shade {chip.hex}"
+        aria-label={text.selectColor(chip.hex)}
         aria-pressed={active}
         title={chip.hex}
         {disabled}
@@ -70,7 +92,7 @@ function emit() {
         style:background={chip.hex}
         on:click={() => {
           controller.setSV(chip.s, chip.v);
-          emit();
+          commit();
         }}
       >
         {#if active}

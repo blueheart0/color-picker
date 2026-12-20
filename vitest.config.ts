@@ -16,6 +16,12 @@ export default defineConfig({
       provider: "v8",
       include: ["packages/core/src/**"],
       exclude: ["**/*.test.ts", "**/*.css"],
+      thresholds: {
+        statements: 92,
+        branches: 84,
+        functions: 95,
+        lines: 95,
+      },
     },
   },
 });

@@ -1,26 +1,33 @@
 import {
+  type ColorFormat,
   clamp,
   formatHsl,
+  formatOklch,
   formatRgb,
   type Hsla,
   type Hsva,
   hslToHsv,
   hsvToHsl,
   hsvToRgb,
+  type Oklcha,
+  oklchToRgb,
   parseColor,
   type Rgba,
   rgbaToHex,
   rgbToHsv,
+  rgbToOklch,
 } from "./convert";
 
 export interface ColorSnapshot {
   hsva: Hsva;
   rgba: Rgba;
   hsla: Hsla;
+  oklcha: Oklcha;
   hex: string;
   hexa: string;
   rgbString: string;
   hslString: string;
+  oklchString: string;
 }
 
 export type ColorListener = (snapshot: ColorSnapshot) => void;
@@ -28,15 +35,96 @@ export type ColorListener = (snapshot: ColorSnapshot) => void;
 export function snapshotFrom(hsva: Hsva): ColorSnapshot {
   const rgba = hsvToRgb(hsva);
   const hsla = hsvToHsl(hsva);
+  const oklcha = rgbToOklch(rgba, hsva.h);
   return {
     hsva,
     rgba,
     hsla,
+    oklcha,
     hex: rgbaToHex(rgba),
     hexa: rgbaToHex(rgba, true),
     rgbString: formatRgb(rgba),
     hslString: formatHsl(hsla),
+    oklchString: formatOklch(oklcha),
   };
+}
+
+/** Formats a snapshot according to `outputFormat` and `enableAlpha`. */
+export function formatSnapshot(snapshot: ColorSnapshot, format: ColorFormat = "hex", enableAlpha = false): string {
+  switch (format) {
+    case "rgb":
+      return snapshot.rgbString;
+    case "hsl":
+      return snapshot.hslString;
+    case "oklch":
+      return snapshot.oklchString;
+    default:
+      return enableAlpha ? snapshot.hexa : snapshot.hex;
+  }
+}
+
+/** Maps a pointer position relative to a circular wheel to hue in degrees (0..360, 0° at top/12 o'clock). */
+export function pointToWheelHue(
+  clientX: number,
+  clientY: number,
+  rect: { left: number; top: number; width: number; height: number },
+): number {
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const dx = clientX - cx;
+  const dy = clientY - cy;
+  if (dx === 0 && dy === 0) return 0;
+  const deg = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
+  return ((deg % 360) + 360) % 360;
+}
+
+/** Returns percentage coordinates for the hue thumb on a wheel ring (`ringRatio` is 0..1 of radius). */
+export function wheelHueThumbPosition(hue: number, ringRatio = 0.89): { left: number; top: number } {
+  const rad = ((((hue % 360) + 360) % 360) - 90) * (Math.PI / 180);
+  const r = clamp(ringRatio, 0, 1) * 50;
+  return {
+    left: 50 + Math.cos(rad) * r,
+    top: 50 + Math.sin(rad) * r,
+  };
+}
+
+/** Computes the next hue angle for keyboard navigation on the wheel ring. */
+export function stepHueFromKey(key: string, hue: number, shiftKey = false): number | null {
+  const step = shiftKey ? 15 : 1;
+  const wrap = (h: number) => ((h % 360) + 360) % 360;
+  switch (key) {
+    case "ArrowRight":
+    case "ArrowUp":
+      return wrap(hue + step);
+    case "ArrowLeft":
+    case "ArrowDown":
+      return wrap(hue - step);
+    case "PageUp":
+      return wrap(hue + 30);
+    case "PageDown":
+      return wrap(hue - 30);
+    case "Home":
+      return 0;
+    case "End":
+      return 359;
+    default:
+      return null;
+  }
+}
+
+/** Steps a numeric color channel with ArrowUp / ArrowDown (10x when Shift is held). */
+export function stepChannelFromKey(
+  key: string,
+  current: number,
+  min: number,
+  max: number,
+  shiftKey = false,
+  baseStep = 1,
+): number | null {
+  const step = shiftKey ? baseStep * 10 : baseStep;
+  if (key === "ArrowUp") return clamp(current + step, min, max);
+  if (key === "ArrowDown") return clamp(current - step, min, max);
+  return null;
 }
 
 /** Maps a pointer position inside a rectangle to saturation/value (x → s, y → 1 - v). */
@@ -128,6 +216,15 @@ export class ColorController {
     const nextS = Number.isFinite(sPercent) ? clamp(sPercent, 0, 100) / 100 : current.s;
     const nextL = Number.isFinite(lPercent) ? clamp(lPercent, 0, 100) / 100 : current.l;
     this.commit(hslToHsv({ h: nextH, s: nextS, l: nextL, a: this.hsva.a }));
+  }
+
+  setOklch(lPercent: number, c: number, h: number) {
+    const current = rgbToOklch(this.snapshot.rgba, this.hsva.h);
+    const nextL = Number.isFinite(lPercent) ? clamp(lPercent, 0, 100) / 100 : current.l;
+    const nextC = Number.isFinite(c) ? clamp(c, 0, 0.4) : current.c;
+    const nextH = Number.isFinite(h) ? ((h % 360) + 360) % 360 : current.h;
+    const rgba = oklchToRgb({ l: nextL, c: nextC, h: nextH, a: this.hsva.a });
+    this.commit(rgbToHsv(rgba, nextH));
   }
 
   /** Returns false (and leaves the state untouched) when the string cannot be parsed. */

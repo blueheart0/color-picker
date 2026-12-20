@@ -2,8 +2,12 @@
 import {
   ColorController,
   type ColorFormat,
+  type ColorPickerLabels,
+  type ColorPickerLocale,
   type ColorPickerTheme,
   type ColorSnapshot,
+  formatSnapshot,
+  getLabels,
   isEyeDropperSupported,
   pickWithEyeDropper,
 } from "@blueheart0/color-picker-core";
@@ -12,24 +16,34 @@ import AlphaSlider from "./AlphaSlider.svelte";
 import ColorArea from "./ColorArea.svelte";
 import ColorFormatInput from "./ColorFormatInput.svelte";
 import ColorSwatch from "./ColorSwatch.svelte";
+import ContrastBadge from "./ContrastBadge.svelte";
 import HueSlider from "./HueSlider.svelte";
 
 export let value = "#336699";
 export let enableAlpha = true;
 export let defaultFormat: ColorFormat = "hex";
+export let outputFormat: ColorFormat = "hex";
 export let disabled = false;
 export let theme: ColorPickerTheme = "neutral";
+export let locale: ColorPickerLocale = "en";
+export let labels: Partial<ColorPickerLabels> | undefined = undefined;
+export let contrastAgainst: string | undefined = undefined;
+export let onChangeEnd: ((value: string) => void) | undefined = undefined;
 let className = "";
 
 export { className as class };
 
-const dispatch = createEventDispatcher<{ change: string }>();
+const dispatch = createEventDispatcher<{
+  change: string;
+  changeEnd: string;
+}>();
 
 const controller = new ColorController(value);
 let snap: ColorSnapshot = controller.snapshot;
 let eyeDropper = false;
 
-const out = (s: ColorSnapshot) => (enableAlpha ? s.hexa : s.hex);
+$: text = getLabels(locale, labels);
+const out = (s: ColorSnapshot) => formatSnapshot(s, outputFormat, enableAlpha);
 let emitted = out(snap);
 
 const off = controller.subscribe((s) => {
@@ -50,9 +64,15 @@ function emit() {
   dispatch("change", emitted);
 }
 
+function commit() {
+  emit();
+  onChangeEnd?.(emitted);
+  dispatch("changeEnd", emitted);
+}
+
 async function pick() {
   const picked = await pickWithEyeDropper();
-  if (picked && controller.setColor(picked)) emit();
+  if (picked && controller.setColor(picked)) commit();
 }
 </script>
 
@@ -67,11 +87,13 @@ async function pick() {
     hsva={snap.hsva}
     hex={snap.hex}
     {disabled}
+    {locale}
+    {labels}
     on:change={(e) => {
       controller.setSV(e.detail.s, e.detail.v);
       emit();
     }}
-    on:commit={emit}
+    on:commit={commit}
   />
 
   <div class="cp-chrome-body">
@@ -80,7 +102,7 @@ async function pick() {
         <button
           type="button"
           data-slot="eyedropper"
-          aria-label="Pick color from screen"
+          aria-label={text.eyedropper}
           {disabled}
           class="cp-icon-btn"
           on:click={pick}
@@ -107,11 +129,13 @@ async function pick() {
         <HueSlider
           hue={snap.hsva.h}
           {disabled}
+          {locale}
+          {labels}
           on:change={(e) => {
             controller.setHue(e.detail);
             emit();
           }}
-          on:commit={emit}
+          on:commit={commit}
         />
         {#if enableAlpha}
           <AlphaSlider
@@ -119,11 +143,13 @@ async function pick() {
             rgba={snap.rgba}
             rgbString={snap.rgbString}
             {disabled}
+            {locale}
+            {labels}
             on:change={(e) => {
               controller.setAlpha(e.detail);
               emit();
             }}
-            on:commit={emit}
+            on:commit={commit}
           />
         {/if}
       </div>
@@ -135,6 +161,8 @@ async function pick() {
       allowFormatToggle
       {enableAlpha}
       {disabled}
+      {locale}
+      {labels}
       on:colorString={(e) => {
         if (controller.setColor(e.detail)) emit();
       }}
@@ -146,11 +174,19 @@ async function pick() {
         controller.setHsl(e.detail.h, e.detail.s, e.detail.l);
         emit();
       }}
+      on:oklchChange={(e) => {
+        controller.setOklch(e.detail.l, e.detail.c, e.detail.h);
+        emit();
+      }}
       on:alphaChange={(e) => {
         controller.setAlpha(e.detail);
         emit();
       }}
-      on:commit={emit}
+      on:commit={commit}
     />
+
+    {#if contrastAgainst}
+      <ContrastBadge foreground={snap.hex} background={contrastAgainst} {locale} {labels} />
+    {/if}
   </div>
 </div>

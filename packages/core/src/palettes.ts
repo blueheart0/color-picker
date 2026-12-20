@@ -1,6 +1,6 @@
 import { clamp, hsvToRgb, rgbaToHex } from "./convert";
 
-export type ColorPickerVariant = "default" | "chrome" | "compact" | "circle" | "swatches" | "slider";
+export type ColorPickerVariant = "default" | "chrome" | "compact" | "circle" | "swatches" | "slider" | "wheel";
 export type PopoverSide = "bottom" | "top";
 export type PopoverAlign = "start" | "center" | "end";
 

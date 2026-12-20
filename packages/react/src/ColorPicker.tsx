@@ -1,7 +1,17 @@
-import { type ColorPickerTheme, clamp, pickWithEyeDropper } from "@blueheart0/color-picker-core";
+import {
+  type ColorFormat,
+  type ColorPickerLabels,
+  type ColorPickerLocale,
+  type ColorPickerTheme,
+  type ColorSnapshot,
+  clamp,
+  getLabels,
+  pickWithEyeDropper,
+  stepChannelFromKey,
+} from "@blueheart0/color-picker-core";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "./cn";
-import { AlphaSlider, ColorArea, ColorSwatch, HueSlider, PipetteIcon } from "./primitives";
+import { AlphaSlider, ColorArea, ColorSwatch, ContrastBadge, HueSlider, PipetteIcon } from "./primitives";
 import { useColorController } from "./useColorController";
 
 export type { ColorPickerTheme };
@@ -9,11 +19,18 @@ export type { ColorPickerTheme };
 export interface ColorPickerProps {
   value?: string;
   defaultValue?: string;
-  /** Called with `#RRGGBB` (or `#RRGGBBAA` when alpha < 1 and enableAlpha). */
-  onChange?: (hex: string) => void;
+  /** Called on every change with the formatted string and full snapshot. */
+  onChange?: (value: string, snapshot: ColorSnapshot) => void;
+  /** Called when an interaction commits (pointer up, key commit, enter, blur, preset click). */
+  onChangeEnd?: (value: string, snapshot: ColorSnapshot) => void;
+  outputFormat?: ColorFormat;
   enableAlpha?: boolean;
   disabled?: boolean;
   theme?: ColorPickerTheme;
+  locale?: ColorPickerLocale;
+  labels?: Partial<ColorPickerLabels>;
+  contrastAgainst?: string;
+  name?: string;
   recentColors?: string[];
   onRecentColorsChange?: (colors: string[]) => void;
   className?: string;
@@ -26,9 +43,15 @@ export function ColorPicker({
   value,
   defaultValue = "#FF0000",
   onChange,
+  onChangeEnd,
+  outputFormat = "hex",
   enableAlpha = false,
   disabled = false,
   theme = "neutral",
+  locale = "en",
+  labels,
+  contrastAgainst,
+  name,
   recentColors = [],
   onRecentColorsChange,
   className,
@@ -37,17 +60,21 @@ export function ColorPicker({
     value,
     defaultValue,
     enableAlpha,
+    outputFormat,
     recentColors,
     onChange,
+    onChangeEnd,
     onRecentColorsChange,
   });
-  const formattedHex = out(snap);
-  const [hexInput, setHexInput] = useState(formattedHex);
+  const t = getLabels(locale, labels);
+  const formattedValue = out(snap);
+  const [hexInput, setHexInput] = useState(enableAlpha ? snap.hexa : snap.hex);
   const hexFocused = useRef(false);
 
+  const displayedHex = enableAlpha ? snap.hexa : snap.hex;
   useEffect(() => {
-    if (!hexFocused.current) setHexInput(formattedHex);
-  }, [formattedHex]);
+    if (!hexFocused.current) setHexInput(displayedHex);
+  }, [displayedHex]);
 
   const { hsva, rgba } = snap;
 
@@ -59,10 +86,14 @@ export function ColorPicker({
       aria-disabled={disabled || undefined}
       className={cn("cp-root", className)}
     >
+      {name && <input type="hidden" name={name} value={formattedValue} />}
+
       <ColorArea
         hsva={hsva}
         hex={snap.hex}
         disabled={disabled}
+        locale={locale}
+        labels={labels}
         onChange={(s, v) => {
           controller.setSV(s, v);
           emit();
@@ -73,6 +104,8 @@ export function ColorPicker({
       <HueSlider
         hue={hsva.h}
         disabled={disabled}
+        locale={locale}
+        labels={labels}
         onChange={(h) => {
           controller.setHue(h);
           emit();
@@ -86,6 +119,8 @@ export function ColorPicker({
           rgba={rgba}
           rgbString={snap.rgbString}
           disabled={disabled}
+          locale={locale}
+          labels={labels}
           onChange={(a) => {
             controller.setAlpha(a);
             emit();
@@ -99,7 +134,7 @@ export function ColorPicker({
           <button
             type="button"
             data-slot="eyedropper"
-            aria-label="Pick color from screen"
+            aria-label={t.eyedropper}
             disabled={disabled}
             className="cp-icon-btn"
             onClick={async () => {
@@ -113,7 +148,7 @@ export function ColorPicker({
         <ColorSwatch color={snap.rgbString} />
         <input
           data-slot="hex-input"
-          aria-label="Hex"
+          aria-label={t.hexValue}
           value={hexInput}
           disabled={disabled}
           spellCheck={false}
@@ -127,12 +162,12 @@ export function ColorPicker({
           }}
           onBlur={() => {
             hexFocused.current = false;
-            setHexInput(out(controller.snapshot));
+            setHexInput(enableAlpha ? controller.snapshot.hexa : controller.snapshot.hex);
           }}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
               hexFocused.current = false;
-              setHexInput(out(controller.snapshot));
+              setHexInput(enableAlpha ? controller.snapshot.hexa : controller.snapshot.hex);
               commit();
             }
           }}
@@ -160,6 +195,14 @@ export function ColorPicker({
                 controller.setRgb(n.r, n.g, n.b);
                 emit();
               }}
+              onKeyDown={(e) => {
+                const next = stepChannelFromKey(e.key, rgba[ch], 0, 255, e.shiftKey);
+                if (next === null) return;
+                e.preventDefault();
+                const n = { r: rgba.r, g: rgba.g, b: rgba.b, [ch]: next };
+                controller.setRgb(n.r, n.g, n.b);
+                emit();
+              }}
               onBlur={commit}
             />
             {ch}
@@ -184,12 +227,23 @@ export function ColorPicker({
                 controller.setAlpha(clamp(parsed, 0, 100) / 100);
                 emit();
               }}
+              onKeyDown={(e) => {
+                const next = stepChannelFromKey(e.key, Math.round(hsva.a * 100), 0, 100, e.shiftKey);
+                if (next === null) return;
+                e.preventDefault();
+                controller.setAlpha(next / 100);
+                emit();
+              }}
               onBlur={commit}
             />
             a%
           </label>
         )}
       </div>
+
+      {contrastAgainst && (
+        <ContrastBadge foreground={snap.hex} background={contrastAgainst} locale={locale} labels={labels} />
+      )}
 
       {recentColors.length > 0 && (
         <div data-slot="recent" className="cp-recent">
@@ -200,7 +254,7 @@ export function ColorPicker({
               data-slot="recent-swatch"
               title={c}
               disabled={disabled}
-              aria-label={`Use recent color ${c}`}
+              aria-label={t.selectColor(c)}
               className="cp-recent-btn"
               style={{ background: c }}
               onClick={() => {

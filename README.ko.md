@@ -8,24 +8,32 @@
 
 프레임워크 무관한 단일 코어 위에 **React**, **Vue 3**, **Svelte** 얇은 래퍼를 올린 [shadcn/ui](https://ui.shadcn.com) 스타일 컬러 피커입니다.
 
-| 패키지                                                 | 설명                                                                                                     |
-| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| [`@blueheart0/color-picker-core`](./packages/core)     | HSV/RGB/HEX 변환, 색상 파서, `ColorController`, `stepSVFromKey`, EyeDropper·최근 색상 헬퍼 (의존성 없음) |
-| [`@blueheart0/color-picker-react`](./packages/react)   | `<ColorPicker />` (peer: React 18 / 19)                                                                  |
-| [`@blueheart0/color-picker-vue`](./packages/vue)       | `<ColorPicker v-model />` (peer: Vue ^3.4)                                                               |
-| [`@blueheart0/color-picker-svelte`](./packages/svelte) | `<ColorPicker bind:value />` (peer: Svelte 4 / 5)                                                        |
+| 패키지                                                 | 설명                                                                                                                               |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| [`@blueheart0/color-picker-core`](./packages/core)     | HSV/RGB/HSL/HEX/OKLCH 변환, 색상 파서, `ColorController`, 키보드 헬퍼, WCAG 대비, EN/KO 라벨, 팔레트·EyeDropper 헬퍼 (의존성 없음) |
+| [`@blueheart0/color-picker-react`](./packages/react)   | React용 shadcn/ui 스타일 17종 컴포넌트 (peer: React 18 / 19)                                                                       |
+| [`@blueheart0/color-picker-vue`](./packages/vue)       | Vue 3용 shadcn/ui 스타일 17종 컴포넌트 (peer: Vue ^3.4)                                                                            |
+| [`@blueheart0/color-picker-svelte`](./packages/svelte) | Svelte용 shadcn/ui 스타일 17종 컴포넌트 (peer: Svelte 4 / 5)                                                                       |
 
-## 피커 형태 및 조합형 프리미티브
+## 컴포넌트
 
-3개 프레임워크 패키지 모두 6종 완성형 피커, 뷰포트 자동 플립 팝오버 트리거, 6종 조합형 프리미티브를 동일하게 제공합니다:
+3개 프레임워크 패키지 모두 **17종 컴포넌트**를 동일하게 제공합니다:
 
-- **프리셋**: `ColorPicker`, `ChromeColorPicker` (`HEX ↔ RGB ↔ HSL`), `CompactColorPicker`, `CircleColorPicker`, `SwatchesColorPicker`, `SliderColorPicker`
-- **트리거**: `ColorPickerPopover` (`variant` prop 또는 커스텀 슬롯, `Escape` 닫기·포커스 복원)
-- **프리미티브**: `ColorArea`, `HueSlider`, `AlphaSlider`, `ColorSwatch`, `SwatchGrid`, `ColorFormatInput`
+- **프리셋 (7종)**: `ColorPicker`, `ChromeColorPicker` (`HEX ↔ RGB ↔ HSL ↔ OKLCH`), `WheelColorPicker` (Hue 휠 + 2D SV 영역), `CompactColorPicker`, `CircleColorPicker`, `SwatchesColorPicker`, `SliderColorPicker`
+- **폼·트리거 (2종)**: `ColorInput` (폼 제출용 `name`, `copyable`, `clearable`, `allowEmpty` 지원), `ColorPickerPopover` (`variant` prop 또는 커스텀 슬롯, `Escape` 닫기·포커스 복원)
+- **프리미티브 (8종)**: `ColorArea`, `HueSlider`, `AlphaSlider`, `ColorWheel`, `ColorSwatch`, `SwatchGrid`, `ColorFormatInput`, `ContrastBadge`
+
+네이티브 **OKLCH** 지원(`outputFormat="oklch"`), 전체 `ColorSnapshot`을 전달하는 `onChangeEnd` 콜백, 실시간 **WCAG 대비** (`contrastAgainst`, `ContrastBadge`, `getContrastRatio`/`getContrastReport`), 내장 **EN/KO `locale`** 및 `labels` 오버라이드를 제공합니다.
 
 ## 빠른 시작
 
-모든 패키지는 자체 완결형 `styles.css`를 포함하며 shadcn/ui CSS 변수(`--popover`, `--background`, `--border`, `--input`, `--ring`, `--radius`)를 자동으로 이어받습니다. Tailwind `@source` 설정 없이도 바로 동작합니다.
+[shadcn CLI](https://ui.shadcn.com/docs/cli)로 React 컴포넌트를 설치할 수 있습니다:
+
+```sh
+npx shadcn@latest add https://blueheart0.github.io/color-picker/r/color-picker.json
+```
+
+또는 패키지를 직접 설치하세요. 모든 패키지는 자체 완결형 `styles.css`를 포함하며 shadcn/ui CSS 변수(`--popover`, `--background`, `--border`, `--input`, `--ring`, `--radius`)를 자동으로 이어받습니다. Tailwind `@source` 설정 없이도 바로 동작합니다.
 
 ```sh
 pnpm add @blueheart0/color-picker-react   # 또는 -vue / -svelte
@@ -62,6 +70,8 @@ pnpm lint               # Biome (에러 0, 경고 0)
 pnpm build              # 패키지 4종 + styles.css 빌드
 pnpm typecheck          # 전체 타입체크
 pnpm test:coverage      # Core + React + Vue + Svelte + axe-core
+pnpm test:browser       # Playwright 실제 브라우저 검사
+pnpm build:registry     # shadcn CLI 레지스트리 생성 (apps/site/public/r/*.json)
 pnpm check:packages     # publint --strict + attw --profile esm-only
 pnpm storybook          # React Storybook (:6006)
 pnpm dev                # 인터랙티브 문서 & 플레이그라운드

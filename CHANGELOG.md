@@ -8,6 +8,20 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-20
+
+### Added
+
+- Native `OKLCH`/`OKLCHA` support (`rgbToOklch`, `oklchToRgb`, `formatOklch`, `parseColor` for `oklch(...)` and `"transparent"`, `ColorController.setOklch`, `ColorSnapshot.oklcha`/`oklchString`, and `formatSnapshot`).
+- `onChangeEnd` / `changeEnd` commit callback with full `ColorSnapshot` payload and `outputFormat` (`"hex" | "rgb" | "hsl" | "oklch"`) across React, Vue 3, and Svelte.
+- `<ColorInput />` form-ready component (`name` hidden input, `copyable`, `clearable`, `allowEmpty`, popover trigger) across React, Vue 3, and Svelte.
+- `ColorWheel` primitive and `WheelColorPicker` layout across React, Vue 3, and Svelte (`pointToWheelHue`, `wheelHueThumbPosition`, `stepHueFromKey`).
+- Real-time WCAG `ContrastBadge` component (`getContrastRatio`, `getContrastReport`, `contrastAgainst` prop) across React, Vue 3, and Svelte.
+- Built-in `locale` (`"en" | "ko"`), `labels` overrides, and `describeColor` screen-reader descriptions (`packages/core/src/i18n.ts`).
+- `Shift + ArrowUp/Down` 10× numeric channel stepping via `stepChannelFromKey`.
+- Enforced Vitest coverage thresholds (`statements: 92`, `branches: 84`, `functions: 95`, `lines: 95`), Playwright real-browser check script (`pnpm test:browser`), and static shadcn CLI registry generator (`pnpm build:registry`, `apps/site/public/r/*.json`).
+- New Storybook stories (`Wheel`, `ColorInputField`, `ContrastChecker`, `KoreanLocale`) across React, Vue 3, and Svelte, plus playground `OKLCH` inspector, contrast toggle, and shadcn install snippet.
+
 ## [0.2.0] - 2026-12-20
 
 ### Added

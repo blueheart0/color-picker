@@ -1,11 +1,14 @@
 import {
   ChromeColorPicker,
   CircleColorPicker,
+  ColorInput,
   ColorPicker,
   ColorPickerPopover,
   CompactColorPicker,
+  ContrastBadge,
   SliderColorPicker,
   SwatchesColorPicker,
+  WheelColorPicker,
 } from "@blueheart0/color-picker-vue";
 import type { Meta, StoryObj } from "@storybook/vue3-vite";
 import "@blueheart0/color-picker-core/styles.css";
@@ -115,3 +118,38 @@ export const Themes: Story = {
   }),
 };
 export const Disabled: Story = { args: { modelValue: "#336699", enableAlpha: true, disabled: true } };
+
+export const Wheel: Story = {
+  render: () => ({
+    components: { WheelColorPicker },
+    setup: () => ({ color: ref("#3B82F6") }),
+    template: `<WheelColorPicker v-model="color" enable-alpha contrast-against="#FFFFFF" />`,
+  }),
+};
+
+export const ColorInputField: Story = {
+  render: () => ({
+    components: { ColorInput },
+    setup: () => ({ color: ref("#10B981") }),
+    template: `<ColorInput v-model="color" name="accent" clearable copyable contrast-against="#FFFFFF" />`,
+  }),
+};
+
+export const ContrastChecker: Story = {
+  render: () => ({
+    components: { ColorPicker, ContrastBadge },
+    setup: () => ({ color: ref("#1D4ED8") }),
+    template: `<div class="space-y-2">
+      <ColorPicker v-model="color" contrast-against="#FFFFFF" />
+      <ContrastBadge :foreground="color" background="#09090B" />
+    </div>`,
+  }),
+};
+
+export const KoreanLocale: Story = {
+  render: () => ({
+    components: { WheelColorPicker },
+    setup: () => ({ color: ref("#6366F1") }),
+    template: `<WheelColorPicker v-model="color" locale="ko" enable-alpha contrast-against="#FFFFFF" />`,
+  }),
+};

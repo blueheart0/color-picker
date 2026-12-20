@@ -1,11 +1,13 @@
 <script lang="ts">
-import type { Rgba } from "@blueheart0/color-picker-core";
+import { type ColorPickerLabels, type ColorPickerLocale, getLabels, type Rgba } from "@blueheart0/color-picker-core";
 import { createEventDispatcher } from "svelte";
 
 export let alpha: number;
 export let rgba: Rgba;
 export let rgbString: string;
 export let disabled = false;
+export let locale: ColorPickerLocale = "en";
+export let labels: Partial<ColorPickerLabels> | undefined = undefined;
 let className = "";
 
 export { className as class };
@@ -17,6 +19,7 @@ const dispatch = createEventDispatcher<{
 
 const commitKeys = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"]);
 
+$: text = getLabels(locale, labels);
 $: alphaBg = `linear-gradient(to right,transparent,rgb(${rgba.r} ${rgba.g} ${rgba.b}))`;
 
 function onInput(e: Event) {
@@ -35,7 +38,7 @@ function onKeyUp(e: KeyboardEvent) {
 <input
   type="range"
   data-slot="alpha-slider"
-  aria-label="Alpha"
+  aria-label={text.alphaSlider}
   min="0"
   max="100"
   {disabled}

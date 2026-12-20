@@ -1,0 +1,488 @@
+<script lang="ts" context="module">
+let colorInputUid = 0;
+</script>
+
+<script lang="ts">
+import {
+  type ColorFormat,
+  type ColorPickerLabels,
+  type ColorPickerLocale,
+  type ColorPickerTheme,
+  type ColorPickerVariant,
+  computePopoverPosition,
+  formatSnapshot,
+  getLabels,
+  type PopoverAlign,
+  type PopoverSide,
+  parseColor,
+  rgbToHsv,
+  snapshotFrom,
+  type SwatchGroup,
+} from "@blueheart0/color-picker-core";
+import { createEventDispatcher, onDestroy, tick } from "svelte";
+import ChromeColorPicker from "./ChromeColorPicker.svelte";
+import CircleColorPicker from "./CircleColorPicker.svelte";
+import ColorPicker from "./ColorPicker.svelte";
+import CompactColorPicker from "./CompactColorPicker.svelte";
+import SliderColorPicker from "./SliderColorPicker.svelte";
+import SwatchesColorPicker from "./SwatchesColorPicker.svelte";
+import WheelColorPicker from "./WheelColorPicker.svelte";
+
+export let value = "";
+export let name: string | undefined = undefined;
+export let allowEmpty = false;
+export let clearable = false;
+export let copyable = false;
+export let placeholder = "#RRGGBB";
+export let variant: ColorPickerVariant = "default";
+export let outputFormat: ColorFormat = "hex";
+export let enableAlpha = false;
+export let locale: ColorPickerLocale = "en";
+export let labels: Partial<ColorPickerLabels> | undefined = undefined;
+export let contrastAgainst: string | undefined = undefined;
+export let theme: ColorPickerTheme = "neutral";
+export let disabled = false;
+export let colors: readonly string[] | undefined = undefined;
+export let groups: readonly SwatchGroup[] | undefined = undefined;
+export let recentColors: string[] = [];
+export let side: PopoverSide = "bottom";
+export let align: PopoverAlign = "start";
+export let open = false;
+export let onChangeEnd: ((value: string) => void) | undefined = undefined;
+let className = "";
+
+export { className as class };
+
+const dispatch = createEventDispatcher<{
+  change: string;
+  changeEnd: string;
+  openChange: boolean;
+}>();
+
+const dialogId = `cp-input-popover-${++colorInputUid}`;
+let swatchBtnEl: HTMLButtonElement;
+let panelEl: HTMLDivElement | undefined;
+let coords = { top: 0, left: 0, side };
+let listenersAttached = false;
+let focused = false;
+let draft = value;
+let copied = false;
+let copyTimer: ReturnType<typeof setTimeout> | undefined;
+
+$: text = getLabels(locale, labels);
+$: parsed = value.trim() ? parseColor(value) : null;
+$: isEmpty = !parsed;
+$: pickerValue = parsed ? value : "#336699";
+$: if (!focused) draft = value;
+
+function popoverManual(node: HTMLElement) {
+  if (typeof node.showPopover === "function") {
+    node.setAttribute("popover", "manual");
+    try {
+      node.showPopover();
+    } catch {
+      // Already open or unsupported in jsdom.
+    }
+  }
+  return {
+    destroy() {
+      if (typeof node.hidePopover === "function") {
+        try {
+          node.hidePopover();
+        } catch {
+          // Already hidden.
+        }
+      }
+    },
+  };
+}
+
+function setOpen(next: boolean, restoreFocus = false) {
+  if (disabled && next) return;
+  if (open !== next) {
+    open = next;
+    dispatch("openChange", next);
+  }
+  if (!next && restoreFocus) {
+    swatchBtnEl?.focus();
+  }
+}
+
+function emitValue(next: string) {
+  value = next;
+  draft = next;
+  dispatch("change", next);
+}
+
+function commitValue(next: string) {
+  emitValue(next);
+  onChangeEnd?.(next);
+  dispatch("changeEnd", next);
+}
+
+function handlePickerChange(e: CustomEvent<string>) {
+  emitValue(e.detail);
+}
+
+function handlePickerChangeEnd(e: CustomEvent<string>) {
+  onChangeEnd?.(e.detail);
+  dispatch("changeEnd", e.detail);
+}
+
+function onTextFocus() {
+  focused = true;
+}
+
+function onTextInput(e: Event) {
+  const raw = (e.target as HTMLInputElement).value;
+  draft = raw;
+  if (raw.trim() === "") {
+    if (allowEmpty) emitValue("");
+    return;
+  }
+  const rgba = parseColor(raw);
+  if (rgba) {
+    const formatted = formatSnapshot(snapshotFrom(rgbToHsv(rgba)), outputFormat, enableAlpha);
+    value = formatted;
+    dispatch("change", formatted);
+  }
+}
+
+function onTextBlur() {
+  focused = false;
+  if (draft.trim() === "" && allowEmpty) {
+    if (value !== "") commitValue("");
+    else draft = "";
+    return;
+  }
+  const rgba = parseColor(draft);
+  if (rgba) {
+    const formatted = formatSnapshot(snapshotFrom(rgbToHsv(rgba)), outputFormat, enableAlpha);
+    commitValue(formatted);
+  } else {
+    draft = value;
+  }
+}
+
+function onTextKeyDown(e: KeyboardEvent) {
+  if (e.key === "Enter") {
+    if (draft.trim() === "" && allowEmpty) {
+      commitValue("");
+      return;
+    }
+    const rgba = parseColor(draft);
+    if (rgba) {
+      const formatted = formatSnapshot(snapshotFrom(rgbToHsv(rgba)), outputFormat, enableAlpha);
+      commitValue(formatted);
+    } else {
+      draft = value;
+    }
+  } else if (e.key === "Escape" && open) {
+    e.preventDefault();
+    setOpen(false, true);
+  }
+}
+
+function clear() {
+  if (disabled) return;
+  commitValue("");
+}
+
+async function copy() {
+  if (disabled || !value) return;
+  try {
+    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(value);
+    }
+    copied = true;
+    if (copyTimer) clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => {
+      copied = false;
+    }, 1500);
+  } catch {
+    // Clipboard unavailable or denied.
+  }
+}
+
+function updatePosition() {
+  if (!swatchBtnEl || !panelEl) return;
+  const anchor = swatchBtnEl.closest(".cp-input-group") ?? swatchBtnEl;
+  coords = computePopoverPosition(
+    anchor.getBoundingClientRect(),
+    { width: panelEl.offsetWidth || 256, height: panelEl.offsetHeight || 280 },
+    { width: window.innerWidth, height: window.innerHeight },
+    { side, align },
+  );
+}
+
+function onPointerDown(e: PointerEvent) {
+  const target = e.target as Node | null;
+  if (!target) return;
+  if (panelEl?.contains(target) || swatchBtnEl?.contains(target)) return;
+  setOpen(false);
+}
+
+function onKeyDown(e: KeyboardEvent) {
+  if (e.key === "Escape") {
+    e.preventDefault();
+    setOpen(false, true);
+  }
+}
+
+function attachListeners() {
+  if (listenersAttached || typeof window === "undefined") return;
+  window.addEventListener("pointerdown", onPointerDown, true);
+  window.addEventListener("keydown", onKeyDown);
+  window.addEventListener("resize", updatePosition);
+  window.addEventListener("scroll", updatePosition, true);
+  listenersAttached = true;
+}
+
+function detachListeners() {
+  if (!listenersAttached || typeof window === "undefined") return;
+  window.removeEventListener("pointerdown", onPointerDown, true);
+  window.removeEventListener("keydown", onKeyDown);
+  window.removeEventListener("resize", updatePosition);
+  window.removeEventListener("scroll", updatePosition, true);
+  listenersAttached = false;
+}
+
+async function syncOpenState(isOpen: boolean, _side: PopoverSide, _align: PopoverAlign) {
+  if (isOpen) {
+    attachListeners();
+    await tick();
+    updatePosition();
+  } else {
+    detachListeners();
+  }
+}
+
+$: void syncOpenState(open, side, align);
+
+onDestroy(() => {
+  detachListeners();
+  if (copyTimer) clearTimeout(copyTimer);
+});
+</script>
+
+<div
+  data-slot="color-input"
+  data-theme={theme}
+  data-disabled={disabled ? "true" : undefined}
+  class="cp-color-input-root {className}"
+>
+  {#if name}
+    <input type="hidden" {name} {value} />
+  {/if}
+
+  <div class="cp-input-group" data-disabled={disabled ? "true" : undefined}>
+    <button
+      bind:this={swatchBtnEl}
+      type="button"
+      data-slot="color-input-trigger"
+      aria-haspopup="dialog"
+      aria-expanded={open}
+      aria-controls={open ? dialogId : undefined}
+      aria-label={isEmpty ? text.emptyColor : `${text.openPicker}: ${value}`}
+      {disabled}
+      class="cp-input-swatch-btn"
+      on:click={() => setOpen(!open)}
+    >
+      {#if isEmpty}
+        <span class="cp-input-empty-slash" aria-hidden="true" />
+      {:else}
+        <span class="cp-swatch-fill" style:background={value} />
+      {/if}
+    </button>
+
+    <input
+      type="text"
+      data-slot="color-input-field"
+      aria-label={text.colorPicker}
+      value={draft}
+      {placeholder}
+      {disabled}
+      spellcheck="false"
+      class="cp-input-field"
+      on:focus={onTextFocus}
+      on:input={onTextInput}
+      on:blur={onTextBlur}
+      on:keydown={onTextKeyDown}
+    />
+
+    {#if copyable}
+      <button
+        type="button"
+        data-slot="color-input-copy"
+        data-copied={copied ? "true" : undefined}
+        aria-label={copied ? text.copied : text.copyColor}
+        title={copied ? text.copied : text.copyColor}
+        disabled={disabled || !value}
+        class="cp-input-icon-btn"
+        on:click={copy}
+      >
+        {#if copied}
+          <svg
+            aria-hidden="true"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+        {:else}
+          <svg
+            aria-hidden="true"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+          </svg>
+        {/if}
+      </button>
+    {/if}
+
+    {#if clearable && value}
+      <button
+        type="button"
+        data-slot="color-input-clear"
+        aria-label={text.clearColor}
+        title={text.clearColor}
+        {disabled}
+        class="cp-input-icon-btn"
+        on:click={clear}
+      >
+        <svg
+          aria-hidden="true"
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
+    {/if}
+  </div>
+
+  {#if open}
+    <div
+      bind:this={panelEl}
+      id={dialogId}
+      role="dialog"
+      aria-label={text.colorPicker}
+      data-slot="popover-content"
+      data-side={coords.side}
+      use:popoverManual
+      class="cp-popover-content"
+      style:top="{coords.top}px"
+      style:left="{coords.left}px"
+    >
+      {#if variant === "chrome"}
+        <ChromeColorPicker
+          value={pickerValue}
+          {enableAlpha}
+          {outputFormat}
+          {theme}
+          {disabled}
+          {locale}
+          {labels}
+          {contrastAgainst}
+          on:change={handlePickerChange}
+          on:changeEnd={handlePickerChangeEnd}
+        />
+      {:else if variant === "compact"}
+        <CompactColorPicker
+          value={pickerValue}
+          {colors}
+          {outputFormat}
+          {theme}
+          {disabled}
+          {locale}
+          {labels}
+          on:change={handlePickerChange}
+          on:changeEnd={handlePickerChangeEnd}
+        />
+      {:else if variant === "circle"}
+        <CircleColorPicker
+          value={pickerValue}
+          {colors}
+          {outputFormat}
+          {theme}
+          {disabled}
+          {locale}
+          {labels}
+          on:change={handlePickerChange}
+          on:changeEnd={handlePickerChangeEnd}
+        />
+      {:else if variant === "swatches"}
+        <SwatchesColorPicker
+          value={pickerValue}
+          {groups}
+          {outputFormat}
+          {theme}
+          {disabled}
+          {locale}
+          {labels}
+          on:change={handlePickerChange}
+          on:changeEnd={handlePickerChangeEnd}
+        />
+      {:else if variant === "slider"}
+        <SliderColorPicker
+          value={pickerValue}
+          {outputFormat}
+          {theme}
+          {disabled}
+          {locale}
+          {labels}
+          on:change={handlePickerChange}
+          on:changeEnd={handlePickerChangeEnd}
+        />
+      {:else if variant === "wheel"}
+        <WheelColorPicker
+          value={pickerValue}
+          {enableAlpha}
+          {outputFormat}
+          {theme}
+          {disabled}
+          {locale}
+          {labels}
+          {contrastAgainst}
+          on:change={handlePickerChange}
+          on:changeEnd={handlePickerChangeEnd}
+        />
+      {:else}
+        <ColorPicker
+          value={pickerValue}
+          bind:recentColors
+          {enableAlpha}
+          {outputFormat}
+          {theme}
+          {disabled}
+          {locale}
+          {labels}
+          {contrastAgainst}
+          on:change={handlePickerChange}
+          on:changeEnd={handlePickerChangeEnd}
+        />
+      {/if}
+    </div>
+  {/if}
+</div>

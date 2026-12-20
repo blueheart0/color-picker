@@ -2,8 +2,12 @@
 import {
   CIRCLE_PALETTE,
   ColorController,
+  type ColorFormat,
+  type ColorPickerLabels,
+  type ColorPickerLocale,
   type ColorPickerTheme,
   type ColorSnapshot,
+  formatSnapshot,
 } from "@blueheart0/color-picker-core";
 import { createEventDispatcher, onDestroy } from "svelte";
 import SwatchGrid from "./SwatchGrid.svelte";
@@ -11,17 +15,25 @@ import SwatchGrid from "./SwatchGrid.svelte";
 export let value = "#3B82F6";
 export let colors: readonly string[] = CIRCLE_PALETTE;
 export let columns = 7;
+export let outputFormat: ColorFormat = "hex";
 export let disabled = false;
 export let theme: ColorPickerTheme = "neutral";
+export let locale: ColorPickerLocale = "en";
+export let labels: Partial<ColorPickerLabels> | undefined = undefined;
+export let onChangeEnd: ((value: string) => void) | undefined = undefined;
 let className = "";
 
 export { className as class };
 
-const dispatch = createEventDispatcher<{ change: string }>();
+const dispatch = createEventDispatcher<{
+  change: string;
+  changeEnd: string;
+}>();
 
 const controller = new ColorController(value);
 let snap: ColorSnapshot = controller.snapshot;
-let emitted = snap.hex;
+const out = (s: ColorSnapshot) => formatSnapshot(s, outputFormat, false);
+let emitted = out(snap);
 
 const off = controller.subscribe((s) => {
   snap = s;
@@ -31,10 +43,12 @@ onDestroy(off);
 
 $: if (value.toUpperCase() !== emitted.toUpperCase()) controller.setColor(value);
 
-function emit() {
-  emitted = controller.snapshot.hex;
+function commit() {
+  emitted = out(controller.snapshot);
   value = emitted;
   dispatch("change", emitted);
+  onChangeEnd?.(emitted);
+  dispatch("changeEnd", emitted);
 }
 </script>
 
@@ -51,9 +65,11 @@ function emit() {
     {columns}
     variant="circle"
     {disabled}
+    {locale}
+    {labels}
     on:select={(e) => {
       controller.setColor(e.detail);
-      emit();
+      commit();
     }}
   />
 </div>

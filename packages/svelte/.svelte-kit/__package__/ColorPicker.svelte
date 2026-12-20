@@ -1,27 +1,44 @@
 <script lang="ts">
 import {
   ColorController,
+  type ColorFormat,
+  type ColorPickerLabels,
+  type ColorPickerLocale,
   type ColorPickerTheme,
   type ColorSnapshot,
   clamp,
+  describeColor,
+  formatSnapshot,
+  getLabels,
   isEyeDropperSupported,
   pickWithEyeDropper,
   pointToSV,
   pushRecentColor,
+  stepChannelFromKey,
   stepSVFromKey,
 } from "@blueheart0/color-picker-core";
 import { createEventDispatcher, onDestroy, onMount } from "svelte";
+import ContrastBadge from "./ContrastBadge.svelte";
 
 export let value = "#FF0000";
 export let enableAlpha = false;
+export let outputFormat: ColorFormat = "hex";
 export let disabled = false;
 export let theme: ColorPickerTheme = "neutral";
 export let recentColors: string[] = [];
+export let locale: ColorPickerLocale = "en";
+export let labels: Partial<ColorPickerLabels> | undefined = undefined;
+export let contrastAgainst: string | undefined = undefined;
+export let name: string | undefined = undefined;
+export let onChangeEnd: ((value: string) => void) | undefined = undefined;
 let className = "";
 
 export { className as class };
 
-const dispatch = createEventDispatcher<{ change: string }>();
+const dispatch = createEventDispatcher<{
+  change: string;
+  changeEnd: string;
+}>();
 
 const controller = new ColorController(value);
 let snap: ColorSnapshot = controller.snapshot;
@@ -31,11 +48,14 @@ let eyeDropper = false;
 let dragging = false;
 let hexFocused = false;
 
-const out = (s: ColorSnapshot) => (enableAlpha ? s.hexa : s.hex);
+$: text = getLabels(locale, labels);
+$: valueText = describeColor(snap.hsva, locale);
+
+const out = (s: ColorSnapshot) => formatSnapshot(s, outputFormat, enableAlpha);
 let emitted = out(snap);
 const off = controller.subscribe((s) => {
   snap = s;
-  if (!hexFocused) hexInput = out(s);
+  if (!hexFocused) hexInput = enableAlpha ? s.hexa : s.hex;
 });
 onMount(() => {
   eyeDropper = isEyeDropperSupported();
@@ -62,6 +82,8 @@ function push() {
 }
 function commit() {
   push();
+  onChangeEnd?.(emitted);
+  dispatch("changeEnd", emitted);
   recentColors = pushRecentColor(recentColors, controller.snapshot.hex);
 }
 function moveTo(e: PointerEvent) {
@@ -123,12 +145,12 @@ function onHex(e: Event) {
 }
 function onHexBlur() {
   hexFocused = false;
-  hexInput = out(controller.snapshot);
+  hexInput = enableAlpha ? controller.snapshot.hexa : controller.snapshot.hex;
 }
 function onHexKeyDown(e: KeyboardEvent) {
   if (e.key === "Enter") {
     hexFocused = false;
-    hexInput = out(controller.snapshot);
+    hexInput = enableAlpha ? controller.snapshot.hexa : controller.snapshot.hex;
     commit();
   }
 }
@@ -141,6 +163,14 @@ function onRgb(ch: "r" | "g" | "b", e: Event) {
   controller.setRgb(n.r, n.g, n.b);
   push();
 }
+function onRgbKeyDown(ch: "r" | "g" | "b", e: KeyboardEvent) {
+  const stepped = stepChannelFromKey(e.key, rgba[ch], 0, 255, e.shiftKey, 1);
+  if (stepped === null) return;
+  e.preventDefault();
+  const n = { r: rgba.r, g: rgba.g, b: rgba.b, [ch]: stepped };
+  controller.setRgb(n.r, n.g, n.b);
+  commit();
+}
 function onAlphaInput(e: Event) {
   const raw = (e.target as HTMLInputElement).value;
   if (raw.trim() === "") return;
@@ -148,6 +178,13 @@ function onAlphaInput(e: Event) {
   if (!Number.isFinite(parsed)) return;
   controller.setAlpha(clamp(parsed, 0, 100) / 100);
   push();
+}
+function onAlphaKeyDown(e: KeyboardEvent) {
+  const stepped = stepChannelFromKey(e.key, Math.round(hsva.a * 100), 0, 100, e.shiftKey, 1);
+  if (stepped === null) return;
+  e.preventDefault();
+  controller.setAlpha(stepped / 100);
+  commit();
 }
 async function pick() {
   const picked = await pickWithEyeDropper();
@@ -166,16 +203,20 @@ function useRecent(c: string) {
   aria-disabled={disabled || undefined}
   class="cp-root {className}"
 >
+  {#if name}
+    <input type="hidden" {name} value={emitted} />
+  {/if}
+
   <!-- svelte-ignore a11y-no-noninteractive-tabindex -->
   <div
     bind:this={area}
     data-slot="area"
     role="slider"
-    aria-label="Saturation and brightness"
+    aria-label={text.colorArea}
     aria-valuemin="0"
     aria-valuemax="100"
     aria-valuenow={Math.round(hsva.v * 100)}
-    aria-valuetext={`saturation ${Math.round(hsva.s * 100)}%, brightness ${Math.round(hsva.v * 100)}%`}
+    aria-valuetext={valueText}
     aria-disabled={disabled || undefined}
     tabindex={disabled ? -1 : 0}
     class="cp-area"
@@ -199,7 +240,7 @@ function useRecent(c: string) {
   <input
     type="range"
     data-slot="hue-slider"
-    aria-label="Hue"
+    aria-label={text.hueSlider}
     min="0"
     max="360"
     {disabled}
@@ -215,7 +256,7 @@ function useRecent(c: string) {
     <input
       type="range"
       data-slot="alpha-slider"
-      aria-label="Alpha"
+      aria-label={text.alphaSlider}
       min="0"
       max="100"
       {disabled}
@@ -233,7 +274,7 @@ function useRecent(c: string) {
       <button
         type="button"
         data-slot="eyedropper"
-        aria-label="Pick color from screen"
+        aria-label={text.eyedropper}
         {disabled}
         class="cp-icon-btn"
         on:click={pick}
@@ -260,7 +301,7 @@ function useRecent(c: string) {
     </span>
     <input
       data-slot="hex-input"
-      aria-label="Hex"
+      aria-label={text.hexValue}
       value={hexInput}
       {disabled}
       spellcheck="false"
@@ -285,6 +326,7 @@ function useRecent(c: string) {
           value={rgba[ch]}
           class="cp-number-input"
           on:input={(e) => onRgb(ch, e)}
+          on:keydown={(e) => onRgbKeyDown(ch, e)}
           on:blur={commit}
         />
         {ch}
@@ -302,12 +344,17 @@ function useRecent(c: string) {
           value={Math.round(hsva.a * 100)}
           class="cp-number-input"
           on:input={onAlphaInput}
+          on:keydown={onAlphaKeyDown}
           on:blur={commit}
         />
         a%
       </label>
     {/if}
   </div>
+
+  {#if contrastAgainst}
+    <ContrastBadge foreground={snap.hex} background={contrastAgainst} {locale} {labels} />
+  {/if}
 
   {#if recentColors.length}
     <div data-slot="recent" class="cp-recent">
@@ -317,7 +364,7 @@ function useRecent(c: string) {
           data-slot="recent-swatch"
           title={c}
           {disabled}
-          aria-label="Use recent color {c}"
+          aria-label={text.selectColor(c)}
           class="cp-recent-btn"
           style:background={c}
           on:click={() => useRecent(c)}

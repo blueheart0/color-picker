@@ -1,5 +1,11 @@
 <script lang="ts">
-import { getContrastColor, isSameColor } from "@blueheart0/color-picker-core";
+import {
+  type ColorPickerLabels,
+  type ColorPickerLocale,
+  getContrastColor,
+  getLabels,
+  isSameColor,
+} from "@blueheart0/color-picker-core";
 import { createEventDispatcher } from "svelte";
 
 export let colors: readonly string[];
@@ -7,6 +13,8 @@ export let value = "";
 export let columns: number | undefined = undefined;
 export let variant: "square" | "circle" = "square";
 export let disabled = false;
+export let locale: ColorPickerLocale = "en";
+export let labels: Partial<ColorPickerLabels> | undefined = undefined;
 let className = "";
 
 export { className as class };
@@ -15,6 +23,7 @@ const dispatch = createEventDispatcher<{
   select: string;
 }>();
 
+$: text = getLabels(locale, labels);
 $: cols = columns ?? (variant === "circle" ? 7 : 12);
 </script>
 
@@ -30,7 +39,7 @@ $: cols = columns ?? (variant === "circle" ? 7 : 12);
       type="button"
       data-slot="swatch-item"
       data-active={active ? "true" : undefined}
-      aria-label="Select color {c}"
+      aria-label={text.selectColor(c)}
       aria-pressed={active}
       title={c}
       {disabled}

@@ -1,7 +1,12 @@
 import {
+  type ColorFormat,
+  type ColorPickerLabels,
+  type ColorPickerLocale,
   type ColorPickerTheme,
   type ColorPickerVariant,
+  type ColorSnapshot,
   computePopoverPosition,
+  getLabels,
   type PopoverAlign,
   type PopoverSide,
   type SwatchGroup,
@@ -16,19 +21,25 @@ import {
   CompactColorPicker,
   SliderColorPicker,
   SwatchesColorPicker,
+  WheelColorPicker,
 } from "./pickers";
 
 export interface ColorPickerPopoverProps {
   value?: string;
   defaultValue?: string;
-  onChange?: (hex: string) => void;
+  onChange?: (value: string, snapshot: ColorSnapshot) => void;
+  onChangeEnd?: (value: string, snapshot: ColorSnapshot) => void;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   variant?: ColorPickerVariant;
+  outputFormat?: ColorFormat;
   enableAlpha?: boolean;
   disabled?: boolean;
   theme?: ColorPickerTheme;
+  locale?: ColorPickerLocale;
+  labels?: Partial<ColorPickerLabels>;
+  contrastAgainst?: string;
   recentColors?: string[];
   onRecentColorsChange?: (colors: string[]) => void;
   colors?: readonly string[];
@@ -44,20 +55,25 @@ export function ColorPickerPopover({
   value: controlledValue,
   defaultValue = "#336699",
   onChange,
+  onChangeEnd,
   open: controlledOpen,
   defaultOpen = false,
   onOpenChange,
   variant = "default",
+  outputFormat = "hex",
   enableAlpha = false,
   disabled = false,
   theme = "neutral",
+  locale = "en",
+  labels,
+  contrastAgainst,
   recentColors = [],
   onRecentColorsChange,
   colors,
   groups,
   side = "bottom",
   align = "start",
-  triggerLabel = "Pick color",
+  triggerLabel,
   className,
   children,
 }: ColorPickerPopoverProps) {
@@ -67,6 +83,8 @@ export function ColorPickerPopover({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const dialogId = useId();
+  const t = getLabels(locale, labels);
+  const label = triggerLabel ?? t.openPicker;
 
   const currentValue = controlledValue ?? innerValue;
   const isOpen = controlledOpen ?? innerOpen;
@@ -80,9 +98,9 @@ export function ColorPickerPopover({
     [controlledOpen, onOpenChange],
   );
 
-  const handleChange = (hex: string) => {
-    if (controlledValue === undefined) setInnerValue(hex);
-    onChange?.(hex);
+  const handleChange = (val: string, snap: ColorSnapshot) => {
+    if (controlledValue === undefined) setInnerValue(val);
+    onChange?.(val, snap);
   };
 
   const updatePosition = useCallback(() => {
@@ -149,57 +167,35 @@ export function ColorPickerPopover({
 
   const renderContent = () => {
     if (children) return children;
+    const common = {
+      value: currentValue,
+      onChange: handleChange,
+      onChangeEnd,
+      outputFormat,
+      theme,
+      disabled,
+      locale,
+      labels,
+    };
     switch (variant) {
+      case "wheel":
+        return <WheelColorPicker {...common} enableAlpha={enableAlpha} contrastAgainst={contrastAgainst} />;
       case "chrome":
-        return (
-          <ChromeColorPicker
-            value={currentValue}
-            onChange={handleChange}
-            enableAlpha={enableAlpha}
-            theme={theme}
-            disabled={disabled}
-          />
-        );
+        return <ChromeColorPicker {...common} enableAlpha={enableAlpha} contrastAgainst={contrastAgainst} />;
       case "compact":
-        return (
-          <CompactColorPicker
-            value={currentValue}
-            onChange={handleChange}
-            colors={colors}
-            theme={theme}
-            disabled={disabled}
-          />
-        );
+        return <CompactColorPicker {...common} colors={colors} />;
       case "circle":
-        return (
-          <CircleColorPicker
-            value={currentValue}
-            onChange={handleChange}
-            colors={colors}
-            theme={theme}
-            disabled={disabled}
-          />
-        );
+        return <CircleColorPicker {...common} colors={colors} />;
       case "swatches":
-        return (
-          <SwatchesColorPicker
-            value={currentValue}
-            onChange={handleChange}
-            groups={groups}
-            theme={theme}
-            disabled={disabled}
-          />
-        );
+        return <SwatchesColorPicker {...common} groups={groups} />;
       case "slider":
-        return <SliderColorPicker value={currentValue} onChange={handleChange} theme={theme} disabled={disabled} />;
+        return <SliderColorPicker {...common} />;
       default:
         return (
           <ColorPicker
-            value={currentValue}
-            onChange={handleChange}
+            {...common}
             enableAlpha={enableAlpha}
-            theme={theme}
-            disabled={disabled}
+            contrastAgainst={contrastAgainst}
             recentColors={recentColors}
             onRecentColorsChange={onRecentColorsChange}
           />
@@ -216,7 +212,7 @@ export function ColorPickerPopover({
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         aria-controls={isOpen ? dialogId : undefined}
-        aria-label={`${triggerLabel}: ${currentValue}`}
+        aria-label={`${label}: ${currentValue}`}
         disabled={disabled}
         className="cp-popover-trigger"
         onClick={() => setOpen(!isOpen)}
@@ -246,7 +242,7 @@ export function ColorPickerPopover({
           ref={panelRef}
           id={dialogId}
           role="dialog"
-          aria-label={triggerLabel}
+          aria-label={label}
           data-slot="popover-content"
           data-side={coords.side}
           className="cp-popover-content"

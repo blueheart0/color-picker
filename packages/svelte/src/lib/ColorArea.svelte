@@ -1,10 +1,20 @@
 <script lang="ts">
-import { type Hsva, pointToSV, stepSVFromKey } from "@blueheart0/color-picker-core";
+import {
+  type ColorPickerLabels,
+  type ColorPickerLocale,
+  describeColor,
+  getLabels,
+  type Hsva,
+  pointToSV,
+  stepSVFromKey,
+} from "@blueheart0/color-picker-core";
 import { createEventDispatcher } from "svelte";
 
 export let hsva: Hsva;
 export let hex: string;
 export let disabled = false;
+export let locale: ColorPickerLocale = "en";
+export let labels: Partial<ColorPickerLabels> | undefined = undefined;
 let className = "";
 
 export { className as class };
@@ -17,6 +27,8 @@ const dispatch = createEventDispatcher<{
 let area: HTMLDivElement;
 let dragging = false;
 
+$: text = getLabels(locale, labels);
+$: valueText = describeColor(hsva, locale);
 $: pure = `hsl(${hsva.h} 100% 50%)`;
 $: areaBg = `linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,${pure})`;
 
@@ -69,11 +81,11 @@ function onKey(e: KeyboardEvent) {
   bind:this={area}
   data-slot="area"
   role="slider"
-  aria-label="Saturation and brightness"
+  aria-label={text.colorArea}
   aria-valuemin="0"
   aria-valuemax="100"
   aria-valuenow={Math.round(hsva.v * 100)}
-  aria-valuetext={`saturation ${Math.round(hsva.s * 100)}%, brightness ${Math.round(hsva.v * 100)}%`}
+  aria-valuetext={valueText}
   aria-disabled={disabled || undefined}
   tabindex={disabled ? -1 : 0}
   class="cp-area {className}"

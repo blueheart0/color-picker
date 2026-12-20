@@ -1,4 +1,5 @@
 export * from "@blueheart0/color-picker-core";
+export { ColorInput, type ColorInputProps } from "./ColorInput";
 export { ColorPicker, type ColorPickerProps, type ColorPickerTheme } from "./ColorPicker";
 export { ColorPickerPopover, type ColorPickerPopoverProps } from "./ColorPickerPopover";
 export {
@@ -12,6 +13,8 @@ export {
   type SliderColorPickerProps,
   SwatchesColorPicker,
   type SwatchesColorPickerProps,
+  WheelColorPicker,
+  type WheelColorPickerProps,
 } from "./pickers";
 export {
   AlphaSlider,
@@ -22,6 +25,10 @@ export {
   type ColorFormatInputProps,
   ColorSwatch,
   type ColorSwatchProps,
+  ColorWheel,
+  type ColorWheelProps,
+  ContrastBadge,
+  type ContrastBadgeProps,
   HueSlider,
   type HueSliderProps,
   SwatchGrid,

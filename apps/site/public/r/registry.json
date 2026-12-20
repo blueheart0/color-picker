@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "blueheart0-color-picker",
+  "homepage": "https://blueheart0.github.io/color-picker/",
+  "items": [
+    {
+      "name": "color-picker",
+      "type": "registry:ui",
+      "title": "Color Picker (React)",
+      "description": "Accessible shadcn-ready color picker suite with OKLCH, Wheel, ColorInput, Popover, ContrastBadge, and EN/KO i18n (v0.3.0).",
+      "dependencies": ["@blueheart0/color-picker-react@^0.3.0"],
+      "files": [
+        {
+          "path": "components/ui/color-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "color-picker-vue",
+      "type": "registry:ui",
+      "title": "Color Picker (Vue 3)",
+      "description": "Accessible Vue 3 color picker suite with OKLCH, Wheel, ColorInput, Popover, ContrastBadge, and EN/KO i18n (v0.3.0).",
+      "dependencies": ["@blueheart0/color-picker-vue@^0.3.0"],
+      "files": [
+        {
+          "path": "components/ui/color-picker-vue.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "color-picker-svelte",
+      "type": "registry:ui",
+      "title": "Color Picker (Svelte)",
+      "description": "Accessible Svelte color picker suite with OKLCH, Wheel, ColorInput, Popover, ContrastBadge, and EN/KO i18n (v0.3.0).",
+      "dependencies": ["@blueheart0/color-picker-svelte@^0.3.0"],
+      "files": [
+        {
+          "path": "components/ui/color-picker-svelte.ts",
+          "type": "registry:ui"
+        }
+      ]
+    }
+  ]
+}

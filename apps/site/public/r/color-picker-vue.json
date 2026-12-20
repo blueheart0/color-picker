@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "color-picker-vue",
+  "type": "registry:ui",
+  "title": "Color Picker (Vue 3)",
+  "description": "Accessible Vue 3 color picker suite with OKLCH, Wheel, ColorInput, Popover, ContrastBadge, and EN/KO i18n (v0.3.0).",
+  "dependencies": ["@blueheart0/color-picker-vue@^0.3.0"],
+  "files": [
+    {
+      "path": "components/ui/color-picker-vue.ts",
+      "type": "registry:ui",
+      "content": "import \"@blueheart0/color-picker-vue/styles.css\";\n\nexport {\n  AlphaSlider,\n  ChromeColorPicker,\n  CircleColorPicker,\n  ColorArea,\n  ColorFormatInput,\n  ColorInput,\n  ColorPicker,\n  ColorPickerPopover,\n  ColorSwatch,\n  ColorWheel,\n  CompactColorPicker,\n  ContrastBadge,\n  HueSlider,\n  SliderColorPicker,\n  SwatchesColorPicker,\n  SwatchGrid,\n  WheelColorPicker,\n} from \"@blueheart0/color-picker-vue\";\nexport * from \"@blueheart0/color-picker-core\";\n"
+    }
+  ]
+}

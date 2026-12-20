@@ -1,11 +1,19 @@
-import { ColorController, type ColorSnapshot, isEyeDropperSupported } from "@blueheart0/color-picker-core";
+import {
+  ColorController,
+  type ColorFormat,
+  type ColorSnapshot,
+  formatSnapshot,
+  isEyeDropperSupported,
+} from "@blueheart0/color-picker-core";
 import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
 
 export interface UseColorControllerOptions {
   modelValue: () => string | undefined;
   defaultValue: () => string;
   enableAlpha?: () => boolean;
-  onEmit: (hex: string) => void;
+  outputFormat?: () => ColorFormat;
+  onEmit: (value: string) => void;
+  onChangeEnd?: (value: string, snapshot: ColorSnapshot) => void;
 }
 
 export function useColorController(options: UseColorControllerOptions) {
@@ -15,7 +23,9 @@ export function useColorController(options: UseColorControllerOptions) {
   const eyeDropper = ref(false);
   let emitted = "";
 
-  const out = (s: ColorSnapshot) => (options.enableAlpha?.() ? s.hexa : s.hex);
+  const out = (s: ColorSnapshot) =>
+    formatSnapshot(s, options.outputFormat?.() ?? "hex", options.enableAlpha?.() ?? false);
+
   const off = controller.subscribe((s) => {
     snap.value = s;
   });
@@ -33,10 +43,17 @@ export function useColorController(options: UseColorControllerOptions) {
     }
   });
 
-  function emitColor() {
+  function emitColor(): string {
     const next = out(controller.snapshot);
     emitted = next;
     options.onEmit(next);
+    return next;
+  }
+
+  function commitColor(): string {
+    const next = emitColor();
+    options.onChangeEnd?.(next, controller.snapshot);
+    return next;
   }
 
   return {
@@ -45,5 +62,6 @@ export function useColorController(options: UseColorControllerOptions) {
     eyeDropper,
     out,
     emitColor,
+    commitColor,
   };
 }

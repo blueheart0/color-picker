@@ -1,11 +1,14 @@
 import {
   ChromeColorPicker,
   CircleColorPicker,
+  ColorInput,
   ColorPicker,
   ColorPickerPopover,
   CompactColorPicker,
+  ContrastBadge,
   SliderColorPicker,
   SwatchesColorPicker,
+  WheelColorPicker,
 } from "@blueheart0/color-picker-svelte";
 import type { Meta, StoryObj } from "@storybook/svelte-vite";
 import "@blueheart0/color-picker-core/styles.css";
@@ -59,3 +62,31 @@ export const Popover: Story = {
 };
 export const OceanTheme: Story = { args: { value: "#336699", theme: "ocean" } };
 export const Disabled: Story = { args: { value: "#336699", enableAlpha: true, disabled: true } };
+
+export const Wheel: Story = {
+  render: () => ({
+    Component: WheelColorPicker as never,
+    props: { value: "#3B82F6", enableAlpha: true, contrastAgainst: "#FFFFFF" },
+  }),
+};
+
+export const ColorInputField: Story = {
+  render: () => ({
+    Component: ColorInput as never,
+    props: { value: "#10B981", name: "accent", clearable: true, copyable: true, contrastAgainst: "#FFFFFF" },
+  }),
+};
+
+export const ContrastChecker: Story = {
+  render: () => ({
+    Component: ContrastBadge as never,
+    props: { foreground: "#1D4ED8", background: "#FFFFFF" },
+  }),
+};
+
+export const KoreanLocale: Story = {
+  render: () => ({
+    Component: WheelColorPicker as never,
+    props: { value: "#6366F1", locale: "ko", enableAlpha: true, contrastAgainst: "#FFFFFF" },
+  }),
+};

@@ -1,20 +1,29 @@
 import {
   type ColorFormat,
+  type ColorPickerLabels,
+  type ColorPickerLocale,
   type ColorSnapshot,
   clamp,
+  describeColor,
   getContrastColor,
+  getContrastReport,
+  getLabels,
   type Hsva,
   isSameColor,
   pointToSV,
+  pointToWheelHue,
   type Rgba,
+  stepChannelFromKey,
+  stepHueFromKey,
   stepSVFromKey,
+  wheelHueThumbPosition,
 } from "@blueheart0/color-picker-core";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "./cn";
 
 const COMMIT_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"]);
-const FORMAT_ORDER: readonly ColorFormat[] = ["hex", "rgb", "hsl"];
+const FORMAT_ORDER: readonly ColorFormat[] = ["hex", "rgb", "hsl", "oklch"];
 
 export function CheckIcon({ color }: { color: string }) {
   return (
@@ -54,19 +63,69 @@ export function PipetteIcon() {
   );
 }
 
+export function CopyIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+    </svg>
+  );
+}
+
+export function CloseIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M18 6 6 18" />
+      <path d="m6 6 12 12" />
+    </svg>
+  );
+}
+
 export interface ColorAreaProps {
   hsva: Hsva;
   hex: string;
   disabled?: boolean;
+  locale?: ColorPickerLocale;
+  labels?: Partial<ColorPickerLabels>;
   onChange: (s: number, v: number) => void;
   onCommit?: () => void;
   className?: string;
 }
 
-export function ColorArea({ hsva, hex, disabled = false, onChange, onCommit, className }: ColorAreaProps) {
+export function ColorArea({
+  hsva,
+  hex,
+  disabled = false,
+  locale = "en",
+  labels,
+  onChange,
+  onCommit,
+  className,
+}: ColorAreaProps) {
   const areaRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
   const pure = `hsl(${hsva.h} 100% 50%)`;
+  const t = getLabels(locale, labels);
 
   const moveTo = (e: React.PointerEvent) => {
     const el = areaRef.current;
@@ -86,11 +145,11 @@ export function ColorArea({ hsva, hex, disabled = false, onChange, onCommit, cla
       ref={areaRef}
       data-slot="area"
       role="slider"
-      aria-label="Saturation and brightness"
+      aria-label={t.colorArea}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(hsva.v * 100)}
-      aria-valuetext={`saturation ${Math.round(hsva.s * 100)}%, brightness ${Math.round(hsva.v * 100)}%`}
+      aria-valuetext={`${describeColor(hsva, locale)}, ${Math.round(hsva.s * 100)}%, ${Math.round(hsva.v * 100)}%`}
       aria-disabled={disabled || undefined}
       tabIndex={disabled ? -1 : 0}
       className={cn("cp-area", className)}
@@ -138,18 +197,29 @@ export function ColorArea({ hsva, hex, disabled = false, onChange, onCommit, cla
 export interface HueSliderProps {
   hue: number;
   disabled?: boolean;
+  locale?: ColorPickerLocale;
+  labels?: Partial<ColorPickerLabels>;
   onChange: (hue: number) => void;
   onCommit?: () => void;
   className?: string;
 }
 
-export function HueSlider({ hue, disabled = false, onChange, onCommit, className }: HueSliderProps) {
+export function HueSlider({
+  hue,
+  disabled = false,
+  locale = "en",
+  labels,
+  onChange,
+  onCommit,
+  className,
+}: HueSliderProps) {
   const pure = `hsl(${hue} 100% 50%)`;
+  const t = getLabels(locale, labels);
   return (
     <input
       type="range"
       data-slot="hue-slider"
-      aria-label="Hue"
+      aria-label={t.hueSlider}
       min={0}
       max={360}
       disabled={disabled}
@@ -170,6 +240,8 @@ export interface AlphaSliderProps {
   rgba: Rgba;
   rgbString: string;
   disabled?: boolean;
+  locale?: ColorPickerLocale;
+  labels?: Partial<ColorPickerLabels>;
   onChange: (alpha: number) => void;
   onCommit?: () => void;
   className?: string;
@@ -180,15 +252,18 @@ export function AlphaSlider({
   rgba,
   rgbString,
   disabled = false,
+  locale = "en",
+  labels,
   onChange,
   onCommit,
   className,
 }: AlphaSliderProps) {
+  const t = getLabels(locale, labels);
   return (
     <input
       type="range"
       data-slot="alpha-slider"
-      aria-label="Alpha"
+      aria-label={t.alphaSlider}
       min={0}
       max={100}
       disabled={disabled}
@@ -209,6 +284,100 @@ export function AlphaSlider({
   );
 }
 
+export interface ColorWheelProps {
+  hue: number;
+  disabled?: boolean;
+  locale?: ColorPickerLocale;
+  labels?: Partial<ColorPickerLabels>;
+  onChange: (hue: number) => void;
+  onCommit?: () => void;
+  className?: string;
+  children?: React.ReactNode;
+}
+
+export function ColorWheel({
+  hue,
+  disabled = false,
+  locale = "en",
+  labels,
+  onChange,
+  onCommit,
+  className,
+  children,
+}: ColorWheelProps) {
+  const wheelRef = useRef<HTMLDivElement>(null);
+  const dragging = useRef(false);
+  const t = getLabels(locale, labels);
+  const pure = `hsl(${hue} 100% 50%)`;
+  const thumb = wheelHueThumbPosition(hue, 0.88);
+
+  const moveTo = (e: React.PointerEvent) => {
+    const el = wheelRef.current;
+    if (!el) return;
+    const next = pointToWheelHue(e.clientX, e.clientY, el.getBoundingClientRect());
+    onChange(next);
+  };
+
+  const endDrag = () => {
+    if (!dragging.current) return;
+    dragging.current = false;
+    onCommit?.();
+  };
+
+  return (
+    <div ref={wheelRef} data-slot="color-wheel" className={cn("cp-wheel", className)}>
+      <div
+        data-slot="wheel-ring"
+        role="slider"
+        aria-label={t.colorWheel}
+        aria-valuemin={0}
+        aria-valuemax={360}
+        aria-valuenow={Math.round(hue)}
+        aria-valuetext={`${Math.round(hue)}°`}
+        aria-disabled={disabled || undefined}
+        tabIndex={disabled ? -1 : 0}
+        className="cp-wheel-ring"
+        onPointerDown={(e) => {
+          if (disabled) return;
+          dragging.current = true;
+          if (typeof e.currentTarget.setPointerCapture === "function") {
+            try {
+              e.currentTarget.setPointerCapture(e.pointerId);
+            } catch {
+              // Synthetic or unsupported pointer capture.
+            }
+          }
+          moveTo(e);
+        }}
+        onPointerMove={(e) => {
+          if (dragging.current && !disabled) moveTo(e);
+        }}
+        onPointerUp={endDrag}
+        onPointerCancel={() => {
+          dragging.current = false;
+        }}
+        onLostPointerCapture={() => {
+          dragging.current = false;
+        }}
+        onKeyDown={(e) => {
+          if (disabled) return;
+          const next = stepHueFromKey(e.key, hue, e.shiftKey);
+          if (next === null) return;
+          e.preventDefault();
+          onChange(next);
+          onCommit?.();
+        }}
+      />
+      <span
+        data-slot="wheel-thumb"
+        className="cp-wheel-thumb"
+        style={{ left: `${thumb.left}%`, top: `${thumb.top}%`, background: pure }}
+      />
+      {children && <div className="cp-wheel-inner">{children}</div>}
+    </div>
+  );
+}
+
 export interface ColorSwatchProps {
   color: string;
   circle?: boolean;
@@ -223,12 +392,44 @@ export function ColorSwatch({ color, circle = false, className }: ColorSwatchPro
   );
 }
 
+export interface ContrastBadgeProps {
+  foreground: string;
+  background: string;
+  locale?: ColorPickerLocale;
+  labels?: Partial<ColorPickerLabels>;
+  className?: string;
+}
+
+export function ContrastBadge({ foreground, background, locale = "en", labels, className }: ContrastBadgeProps) {
+  const report = getContrastReport(foreground, background);
+  if (!report) return null;
+  const t = getLabels(locale, labels);
+  return (
+    <div
+      data-slot="contrast-badge"
+      role="status"
+      aria-label={`${t.contrastLabel}: ${report.ratio}:1 (${report.level})`}
+      className={cn("cp-contrast-badge", className)}
+    >
+      <span className="cp-contrast-sample" style={{ background, color: foreground }} aria-hidden="true">
+        Aa
+      </span>
+      <span className="cp-contrast-ratio">{report.ratio.toFixed(2)}:1</span>
+      <span className="cp-contrast-pill" data-pass={report.aa ? "true" : "false"}>
+        {report.level}
+      </span>
+    </div>
+  );
+}
+
 export interface SwatchGridProps {
   colors: readonly string[];
   value?: string;
   columns?: number;
   variant?: "square" | "circle";
   disabled?: boolean;
+  locale?: ColorPickerLocale;
+  labels?: Partial<ColorPickerLabels>;
   onSelect: (color: string) => void;
   className?: string;
 }
@@ -239,10 +440,13 @@ export function SwatchGrid({
   columns,
   variant = "square",
   disabled = false,
+  locale = "en",
+  labels,
   onSelect,
   className,
 }: SwatchGridProps) {
   const cols = columns ?? (variant === "circle" ? 7 : 12);
+  const t = getLabels(locale, labels);
   return (
     <div
       data-slot="swatch-grid"
@@ -258,7 +462,7 @@ export function SwatchGrid({
             type="button"
             data-slot="swatch-item"
             data-active={active ? "true" : undefined}
-            aria-label={`Select color ${c}`}
+            aria-label={t.selectColor(c)}
             aria-pressed={active}
             title={c}
             disabled={disabled}
@@ -282,9 +486,12 @@ export interface ColorFormatInputProps {
   allowFormatToggle?: boolean;
   enableAlpha?: boolean;
   disabled?: boolean;
+  locale?: ColorPickerLocale;
+  labels?: Partial<ColorPickerLabels>;
   onColorString: (input: string) => boolean;
   onRgbChange: (r: number, g: number, b: number) => void;
   onHslChange: (h: number, sPercent: number, lPercent: number) => void;
+  onOklchChange?: (lPercent: number, c: number, h: number) => void;
   onAlphaChange: (alpha: number) => void;
   onCommit?: () => void;
   className?: string;
@@ -298,9 +505,12 @@ export function ColorFormatInput({
   allowFormatToggle = true,
   enableAlpha = false,
   disabled = false,
+  locale = "en",
+  labels,
   onColorString,
   onRgbChange,
   onHslChange,
+  onOklchChange,
   onAlphaChange,
   onCommit,
   className,
@@ -310,6 +520,7 @@ export function ColorFormatInput({
   const formattedHex = enableAlpha ? snapshot.hexa : snapshot.hex;
   const [hexInput, setHexInput] = useState(formattedHex);
   const hexFocused = useRef(false);
+  const t = getLabels(locale, labels);
 
   useEffect(() => {
     if (!hexFocused.current) setHexInput(formattedHex);
@@ -322,7 +533,21 @@ export function ColorFormatInput({
     onFormatChange?.(next);
   };
 
-  const { rgba, hsla, hsva } = snapshot;
+  const { rgba, hsla, oklcha, hsva } = snapshot;
+
+  const handleStepKey = (
+    e: React.KeyboardEvent<HTMLInputElement>,
+    current: number,
+    min: number,
+    max: number,
+    apply: (next: number) => void,
+    baseStep = 1,
+  ) => {
+    const next = stepChannelFromKey(e.key, current, min, max, e.shiftKey, baseStep);
+    if (next === null) return;
+    e.preventDefault();
+    apply(next);
+  };
 
   return (
     <div data-slot="format-bar" data-format={format} className={cn("cp-format-bar", className)}>
@@ -331,7 +556,7 @@ export function ColorFormatInput({
           <label className="cp-format-hex-wrap">
             <input
               data-slot="hex-input"
-              aria-label="Hex"
+              aria-label={t.hexValue}
               value={hexInput}
               disabled={disabled}
               spellCheck={false}
@@ -380,6 +605,12 @@ export function ColorFormatInput({
                     const n = { r: rgba.r, g: rgba.g, b: rgba.b, [ch]: parsed };
                     onRgbChange(n.r, n.g, n.b);
                   }}
+                  onKeyDown={(e) =>
+                    handleStepKey(e, rgba[ch], 0, 255, (next) => {
+                      const n = { r: rgba.r, g: rgba.g, b: rgba.b, [ch]: next };
+                      onRgbChange(n.r, n.g, n.b);
+                    })
+                  }
                   onBlur={() => onCommit?.()}
                 />
                 <span>{ch}</span>
@@ -402,6 +633,9 @@ export function ColorFormatInput({
                     if (!Number.isFinite(parsed)) return;
                     onAlphaChange(clamp(parsed, 0, 100) / 100);
                   }}
+                  onKeyDown={(e) =>
+                    handleStepKey(e, Math.round(hsva.a * 100), 0, 100, (next) => onAlphaChange(next / 100))
+                  }
                   onBlur={() => onCommit?.()}
                 />
                 <span>a%</span>
@@ -428,6 +662,9 @@ export function ColorFormatInput({
                   if (!Number.isFinite(parsed)) return;
                   onHslChange(parsed, hsla.s * 100, hsla.l * 100);
                 }}
+                onKeyDown={(e) =>
+                  handleStepKey(e, Math.round(hsla.h), 0, 360, (next) => onHslChange(next, hsla.s * 100, hsla.l * 100))
+                }
                 onBlur={() => onCommit?.()}
               />
               <span>h</span>
@@ -448,6 +685,9 @@ export function ColorFormatInput({
                   if (!Number.isFinite(parsed)) return;
                   onHslChange(hsla.h, parsed, hsla.l * 100);
                 }}
+                onKeyDown={(e) =>
+                  handleStepKey(e, Math.round(hsla.s * 100), 0, 100, (next) => onHslChange(hsla.h, next, hsla.l * 100))
+                }
                 onBlur={() => onCommit?.()}
               />
               <span>s%</span>
@@ -468,6 +708,9 @@ export function ColorFormatInput({
                   if (!Number.isFinite(parsed)) return;
                   onHslChange(hsla.h, hsla.s * 100, parsed);
                 }}
+                onKeyDown={(e) =>
+                  handleStepKey(e, Math.round(hsla.l * 100), 0, 100, (next) => onHslChange(hsla.h, hsla.s * 100, next))
+                }
                 onBlur={() => onCommit?.()}
               />
               <span>l%</span>
@@ -489,6 +732,120 @@ export function ColorFormatInput({
                     if (!Number.isFinite(parsed)) return;
                     onAlphaChange(clamp(parsed, 0, 100) / 100);
                   }}
+                  onKeyDown={(e) =>
+                    handleStepKey(e, Math.round(hsva.a * 100), 0, 100, (next) => onAlphaChange(next / 100))
+                  }
+                  onBlur={() => onCommit?.()}
+                />
+                <span>a%</span>
+              </label>
+            )}
+          </div>
+        )}
+
+        {format === "oklch" && (
+          <div data-slot="channels" data-alpha={enableAlpha ? "true" : undefined} className="cp-channels">
+            <label className="cp-channel">
+              <input
+                type="number"
+                data-slot="channel-oklch-l"
+                aria-label="OKLCH lightness percentage"
+                min={0}
+                max={100}
+                disabled={disabled}
+                value={Math.round(oklcha.l * 100)}
+                className="cp-number-input"
+                onChange={(e) => {
+                  if (e.target.value.trim() === "") return;
+                  const parsed = Number(e.target.value);
+                  if (!Number.isFinite(parsed)) return;
+                  onOklchChange?.(parsed, oklcha.c, oklcha.h);
+                }}
+                onKeyDown={(e) =>
+                  handleStepKey(e, Math.round(oklcha.l * 100), 0, 100, (next) =>
+                    onOklchChange?.(next, oklcha.c, oklcha.h),
+                  )
+                }
+                onBlur={() => onCommit?.()}
+              />
+              <span>l%</span>
+            </label>
+            <label className="cp-channel">
+              <input
+                type="number"
+                data-slot="channel-oklch-c"
+                aria-label="OKLCH chroma"
+                min={0}
+                max={0.4}
+                step={0.01}
+                disabled={disabled}
+                value={Math.round(oklcha.c * 1000) / 1000}
+                className="cp-number-input"
+                onChange={(e) => {
+                  if (e.target.value.trim() === "") return;
+                  const parsed = Number(e.target.value);
+                  if (!Number.isFinite(parsed)) return;
+                  onOklchChange?.(oklcha.l * 100, parsed, oklcha.h);
+                }}
+                onKeyDown={(e) =>
+                  handleStepKey(
+                    e,
+                    oklcha.c,
+                    0,
+                    0.4,
+                    (next) => onOklchChange?.(oklcha.l * 100, Math.round(next * 1000) / 1000, oklcha.h),
+                    0.01,
+                  )
+                }
+                onBlur={() => onCommit?.()}
+              />
+              <span>c</span>
+            </label>
+            <label className="cp-channel">
+              <input
+                type="number"
+                data-slot="channel-oklch-h"
+                aria-label="OKLCH hue"
+                min={0}
+                max={360}
+                disabled={disabled}
+                value={Math.round(oklcha.h)}
+                className="cp-number-input"
+                onChange={(e) => {
+                  if (e.target.value.trim() === "") return;
+                  const parsed = Number(e.target.value);
+                  if (!Number.isFinite(parsed)) return;
+                  onOklchChange?.(oklcha.l * 100, oklcha.c, parsed);
+                }}
+                onKeyDown={(e) =>
+                  handleStepKey(e, Math.round(oklcha.h), 0, 360, (next) =>
+                    onOklchChange?.(oklcha.l * 100, oklcha.c, next),
+                  )
+                }
+                onBlur={() => onCommit?.()}
+              />
+              <span>h</span>
+            </label>
+            {enableAlpha && (
+              <label className="cp-channel">
+                <input
+                  type="number"
+                  data-slot="channel-a"
+                  aria-label="Alpha percentage"
+                  min={0}
+                  max={100}
+                  disabled={disabled}
+                  value={Math.round(hsva.a * 100)}
+                  className="cp-number-input"
+                  onChange={(e) => {
+                    if (e.target.value.trim() === "") return;
+                    const parsed = Number(e.target.value);
+                    if (!Number.isFinite(parsed)) return;
+                    onAlphaChange(clamp(parsed, 0, 100) / 100);
+                  }}
+                  onKeyDown={(e) =>
+                    handleStepKey(e, Math.round(hsva.a * 100), 0, 100, (next) => onAlphaChange(next / 100))
+                  }
                   onBlur={() => onCommit?.()}
                 />
                 <span>a%</span>
@@ -502,8 +859,8 @@ export function ColorFormatInput({
         <button
           type="button"
           data-slot="format-toggle"
-          aria-label="Switch color format"
-          title="Switch color format (HEX / RGB / HSL)"
+          aria-label={t.formatToggle}
+          title={`${t.formatToggle} (HEX / RGB / HSL / OKLCH)`}
           disabled={disabled}
           className="cp-format-toggle"
           onClick={cycleFormat}

@@ -23,9 +23,9 @@ import "@blueheart0/color-picker-react/styles.css"; // or -core / -vue / -svelte
 | `--cp-border`       | `oklch(0.922 0 0)` | `--border`             |
 | `--cp-input-border` | `oklch(0.922 0 0)` | `--input`              |
 | `--cp-ring`         | `oklch(0.708 0 0)` | `--ring`               |
-| `--cp-checker-a`    | `oklch(0.86 0 0)`  | —                      |
-| `--cp-checker-b`    | `transparent`      | —                      |
+| `--cp-checker-a`    | `oklch(0.84 0 0)`  | —                      |
+| `--cp-checker-b`    | `oklch(0.97 0 0)`  | —                      |
 
 ## Public `[data-slot]` Selectors
 
-`color-picker`, `area`, `sv-thumb`, `hue-slider`, `alpha-slider`, `hex-row`, `eyedropper`, `swatch`, `hex-input`, `channels`, `channel-r`, `channel-g`, `channel-b`, `channel-a`, `recent`, `recent-swatch`.
+`color-picker`, `area`, `sv-thumb`, `hue-slider`, `alpha-slider`, `hex-row`, `eyedropper`, `swatch`, `hex-input`, `channels`, `channel-r`, `channel-g`, `channel-b`, `channel-a`, `recent`, `recent-swatch`, `wheel-color-picker`, `color-wheel`, `wheel-ring`, `wheel-thumb`, `color-input`, `color-input-trigger`, `color-input-field`, `color-input-copy`, `color-input-clear`, `contrast-badge`, `format-bar`, `format-toggle`.

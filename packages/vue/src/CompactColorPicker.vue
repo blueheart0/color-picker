@@ -1,6 +1,14 @@
 <script setup lang="ts">
-import { COMPACT_PALETTE, type ColorPickerTheme } from "@blueheart0/color-picker-core";
-import { ref, watch } from "vue";
+import {
+  COMPACT_PALETTE,
+  type ColorFormat,
+  type ColorPickerLabels,
+  type ColorPickerLocale,
+  type ColorPickerTheme,
+  type ColorSnapshot,
+  getLabels,
+} from "@blueheart0/color-picker-core";
+import { computed, ref, watch } from "vue";
 import ColorSwatch from "./ColorSwatch.vue";
 import SwatchGrid from "./SwatchGrid.vue";
 import { useColorController } from "./useColorController";
@@ -10,29 +18,42 @@ const props = withDefaults(
     modelValue?: string;
     defaultValue?: string;
     colors?: readonly string[];
+    outputFormat?: ColorFormat;
     disabled?: boolean;
     theme?: ColorPickerTheme;
+    locale?: ColorPickerLocale;
+    labels?: Partial<ColorPickerLabels>;
   }>(),
   {
     modelValue: undefined,
     defaultValue: "#3B82F6",
     colors: () => COMPACT_PALETTE,
+    outputFormat: "hex",
     disabled: false,
     theme: "neutral",
+    locale: "en",
+    labels: undefined,
   },
 );
 
 const emit = defineEmits<{
-  "update:modelValue": [hex: string];
-  change: [hex: string];
+  "update:modelValue": [value: string];
+  change: [value: string];
+  changeEnd: [value: string, snapshot: ColorSnapshot];
 }>();
 
-const { controller, snap, emitColor } = useColorController({
+const l = computed(() => getLabels(props.locale, props.labels));
+
+const { controller, snap, emitColor, commitColor } = useColorController({
   modelValue: () => props.modelValue,
   defaultValue: () => props.defaultValue,
-  onEmit: (hex) => {
-    emit("update:modelValue", hex);
-    emit("change", hex);
+  outputFormat: () => props.outputFormat,
+  onEmit: (value) => {
+    emit("update:modelValue", value);
+    emit("change", value);
+  },
+  onChangeEnd: (value, snapshot) => {
+    emit("changeEnd", value, snapshot);
   },
 });
 
@@ -48,7 +69,7 @@ watch(
 
 function onSelect(c: string) {
   controller.setColor(c);
-  emitColor();
+  commitColor();
 }
 
 function onHexFocus() {
@@ -69,7 +90,7 @@ function onHexBlur() {
 function onHexEnter() {
   hexFocused = false;
   hexInput.value = controller.snapshot.hex;
-  emitColor();
+  commitColor();
 }
 </script>
 
@@ -87,13 +108,15 @@ function onHexEnter() {
       :columns="12"
       variant="square"
       :disabled="disabled"
+      :locale="locale"
+      :labels="labels"
       @select="onSelect"
     />
     <div class="cp-compact-footer">
       <ColorSwatch :color="snap.hex" />
       <input
         data-slot="hex-input"
-        aria-label="Hex"
+        :aria-label="l.hexValue"
         :value="hexInput"
         :disabled="disabled"
         spellcheck="false"

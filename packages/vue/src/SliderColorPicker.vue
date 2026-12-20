@@ -1,5 +1,15 @@
 <script setup lang="ts">
-import { type ColorPickerTheme, getContrastColor, getSliderSwatches, isSameColor } from "@blueheart0/color-picker-core";
+import {
+  type ColorFormat,
+  type ColorPickerLabels,
+  type ColorPickerLocale,
+  type ColorPickerTheme,
+  type ColorSnapshot,
+  getContrastColor,
+  getLabels,
+  getSliderSwatches,
+  isSameColor,
+} from "@blueheart0/color-picker-core";
 import { computed } from "vue";
 import HueSlider from "./HueSlider.vue";
 import { useColorController } from "./useColorController";
@@ -8,28 +18,41 @@ const props = withDefaults(
   defineProps<{
     modelValue?: string;
     defaultValue?: string;
+    outputFormat?: ColorFormat;
     disabled?: boolean;
     theme?: ColorPickerTheme;
+    locale?: ColorPickerLocale;
+    labels?: Partial<ColorPickerLabels>;
   }>(),
   {
     modelValue: undefined,
     defaultValue: "#3B82F6",
+    outputFormat: "hex",
     disabled: false,
     theme: "neutral",
+    locale: "en",
+    labels: undefined,
   },
 );
 
 const emit = defineEmits<{
-  "update:modelValue": [hex: string];
-  change: [hex: string];
+  "update:modelValue": [value: string];
+  change: [value: string];
+  changeEnd: [value: string, snapshot: ColorSnapshot];
 }>();
 
-const { controller, snap, emitColor } = useColorController({
+const l = computed(() => getLabels(props.locale, props.labels));
+
+const { controller, snap, emitColor, commitColor } = useColorController({
   modelValue: () => props.modelValue,
   defaultValue: () => props.defaultValue,
-  onEmit: (hex) => {
-    emit("update:modelValue", hex);
-    emit("change", hex);
+  outputFormat: () => props.outputFormat,
+  onEmit: (value) => {
+    emit("update:modelValue", value);
+    emit("change", value);
+  },
+  onChangeEnd: (value, snapshot) => {
+    emit("changeEnd", value, snapshot);
   },
 });
 
@@ -42,7 +65,7 @@ function onHueChange(h: number) {
 
 function onSelectChip(s: number, v: number) {
   controller.setSV(s, v);
-  emitColor();
+  commitColor();
 }
 </script>
 
@@ -57,8 +80,10 @@ function onSelectChip(s: number, v: number) {
     <HueSlider
       :hue="snap.hsva.h"
       :disabled="disabled"
+      :locale="locale"
+      :labels="labels"
       @change="onHueChange"
-      @commit="emitColor"
+      @commit="commitColor"
     />
     <div class="cp-slider-strip">
       <button
@@ -67,7 +92,7 @@ function onSelectChip(s: number, v: number) {
         type="button"
         data-slot="strip-swatch"
         :data-active="isSameColor(chip.hex, snap.hex) ? 'true' : undefined"
-        :aria-label="`Select shade ${chip.hex}`"
+        :aria-label="l.selectColor(chip.hex)"
         :aria-pressed="isSameColor(chip.hex, snap.hex)"
         :title="chip.hex"
         :disabled="disabled"

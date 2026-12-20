@@ -7,6 +7,20 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-20
+
+### 추가
+
+- 네이티브 `OKLCH`/`OKLCHA` 지원(`rgbToOklch`, `oklchToRgb`, `formatOklch`, `parseColor`의 `oklch(...)` 및 `"transparent"` 파싱, `ColorController.setOklch`, `ColorSnapshot.oklcha`/`oklchString`, `formatSnapshot`).
+- React · Vue 3 · Svelte 3종에 `onChangeEnd` / `changeEnd` 커밋 콜백(`ColorSnapshot` 페이로드) 및 `outputFormat`(`"hex" | "rgb" | "hsl" | "oklch"`) 추가.
+- 폼 친화 `<ColorInput />` 컴포넌트(`name` hidden input, `copyable`, `clearable`, `allowEmpty`, 팝오버 트리거) 추가.
+- `ColorWheel` 프리미티브 및 `WheelColorPicker` 레이아웃 추가(`pointToWheelHue`, `wheelHueThumbPosition`, `stepHueFromKey`).
+- 실시간 WCAG `ContrastBadge` 컴포넌트(`getContrastRatio`, `getContrastReport`, `contrastAgainst` prop) 추가.
+- 내장 `locale`(`"en" | "ko"`), `labels` 오버라이드, 스크린 리더용 `describeColor` 설명(`packages/core/src/i18n.ts`) 추가.
+- 숫자 채널 `Shift + ArrowUp/Down` 10배 스텝(`stepChannelFromKey`) 지원.
+- Vitest 커버리지 임계값 강제(`statements: 92`, `branches: 84`, `functions: 95`, `lines: 95`), Playwright 실브라우저 검증(`pnpm test:browser`), 정적 shadcn CLI 레지스트리 생성기(`pnpm build:registry`, `apps/site/public/r/*.json`) 추가.
+- React · Vue 3 · Svelte Storybook 신규 스토리(`Wheel`, `ColorInputField`, `ContrastChecker`, `KoreanLocale`) 및 플레이그라운드 `OKLCH` 인스펙터·대비 토글·shadcn 설치 명령 추가.
+
 ## [0.2.0] - 2026-12-20
 
 ### 추가

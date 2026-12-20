@@ -5,23 +5,35 @@ import {
   ColorController,
   clamp,
   computePopoverPosition,
+  describeColor,
   formatHsl,
+  formatOklch,
   formatRgb,
+  formatSnapshot,
   getContrastColor,
+  getContrastRatio,
+  getContrastReport,
+  getLabels,
   getSliderSwatches,
   hslToHsv,
   hsvToHsl,
   hsvToRgb,
   isEyeDropperSupported,
   isSameColor,
+  oklchToRgb,
   parseColor,
   pickWithEyeDropper,
   pointToSV,
+  pointToWheelHue,
   pushRecentColor,
   rgbaToHex,
   rgbToHsv,
+  rgbToOklch,
   SWATCH_GROUPS,
+  stepChannelFromKey,
+  stepHueFromKey,
   stepSVFromKey,
+  wheelHueThumbPosition,
 } from "./index";
 
 describe("convert", () => {
@@ -88,6 +100,96 @@ describe("convert", () => {
   it("formats rgb and rgba strings", () => {
     expect(formatRgb({ r: 10, g: 20, b: 30, a: 1 })).toBe("rgb(10, 20, 30)");
     expect(formatRgb({ r: 10, g: 20, b: 30, a: 0.5 })).toBe("rgba(10, 20, 30, 0.5)");
+  });
+  it("supports OKLCH conversion, formatting, parsing, and transparent keyword", () => {
+    expect(parseColor("transparent")).toEqual({ r: 0, g: 0, b: 0, a: 0 });
+    const blue = parseColor("#3B82F6");
+    expect(blue).not.toBeNull();
+    if (!blue) return;
+    const oklch = rgbToOklch(blue);
+    const back = oklchToRgb(oklch);
+    expect(Math.abs(back.r - blue.r)).toBeLessThanOrEqual(2);
+    expect(Math.abs(back.g - blue.g)).toBeLessThanOrEqual(2);
+    expect(Math.abs(back.b - blue.b)).toBeLessThanOrEqual(2);
+    expect(formatOklch(oklch)).toMatch(/^oklch\(/);
+    expect(formatOklch({ l: 0.5, c: 0.1, h: 120, a: 0.5 })).toBe("oklch(0.5 0.1 120 / 0.5)");
+    const parsedOklch = parseColor("oklch(62.3% 0.188 259.8 / 50%)");
+    expect(parsedOklch?.a).toBeCloseTo(0.5, 2);
+  });
+  it("computes WCAG contrast ratio and report", () => {
+    expect(getContrastRatio("#000000", "#FFFFFF")).toBe(21);
+    expect(getContrastReport("#000000", "#FFFFFF")).toEqual({
+      ratio: 21,
+      level: "AAA",
+      aa: true,
+      aaLarge: true,
+      aaa: true,
+    });
+    expect(getContrastReport("#767676", "#FFFFFF")?.level).toBe("AA");
+    expect(getContrastReport("#CCCCCC", "#FFFFFF")?.level).toBe("Fail");
+    expect(getContrastRatio("invalid", "#FFFFFF")).toBeNull();
+    expect(getContrastReport("invalid", "#FFFFFF")).toBeNull();
+  });
+});
+
+describe("i18n & v0.3.0 helpers", () => {
+  it("returns localized labels with overrides", () => {
+    expect(getLabels("en").hueSlider).toBe("Hue");
+    expect(getLabels("en").formatValue("oklch")).toBe("OKLCH color value");
+    expect(getLabels("en").selectColor("#FF0000")).toBe("Select #FF0000");
+    expect(getLabels("ko").hueSlider).toBe("색상");
+    expect(getLabels("ko").formatValue("oklch")).toBe("OKLCH 색상 값");
+    expect(getLabels("ko").selectColor("#FF0000")).toBe("#FF0000 선택");
+    expect(getLabels("ko", { hueSlider: "커스텀" }).hueSlider).toBe("커스텀");
+  });
+  it("describes colors in EN and KO including achromatic and alpha", () => {
+    expect(describeColor({ h: 0, s: 0, v: 0, a: 1 }, "en")).toBe("black");
+    expect(describeColor({ h: 0, s: 0, v: 0, a: 0.5 }, "ko")).toBe("검정, 투명도 50%");
+    expect(describeColor({ h: 0, s: 0, v: 1, a: 1 }, "ko")).toBe("흰색");
+    expect(describeColor({ h: 0, s: 0, v: 1, a: 1 }, "en")).toBe("white");
+    expect(describeColor({ h: 0, s: 0, v: 0.8, a: 1 }, "en")).toBe("light gray");
+    expect(describeColor({ h: 0, s: 0, v: 0.8, a: 1 }, "ko")).toBe("밝은 회색");
+    expect(describeColor({ h: 0, s: 0, v: 0.25, a: 1 }, "en")).toBe("dark gray");
+    expect(describeColor({ h: 0, s: 0, v: 0.25, a: 1 }, "ko")).toBe("어두운 회색");
+    expect(describeColor({ h: 0, s: 0, v: 0.5, a: 0.5 }, "en")).toContain("50% opacity");
+    expect(describeColor({ h: 0, s: 0, v: 0.5, a: 1 }, "ko")).toBe("회색");
+    expect(describeColor({ h: 240, s: 0.9, v: 0.9, a: 1 }, "ko")).toContain("파랑");
+    expect(describeColor({ h: 0, s: 0.25, v: 0.9, a: 1 }, "en")).toContain("light muted red");
+    expect(describeColor({ h: 0, s: 0.25, v: 0.9, a: 1 }, "ko")).toContain("밝은 연한 빨강");
+    expect(describeColor({ h: 120, s: 0.9, v: 0.25, a: 1 }, "en")).toContain("dark");
+    expect(describeColor({ h: 120, s: 0.9, v: 0.25, a: 1 }, "ko")).toContain("어두운");
+    expect(describeColor({ h: 120, s: 0.9, v: 0.6, a: 1 }, "en")).toContain("vibrant green");
+  });
+  it("supports setOklch, formatSnapshot, wheel math, and channel stepping", () => {
+    const c = new ColorController("#3B82F6");
+    expect(c.snapshot.oklchString).toMatch(/^oklch\(/);
+    expect(formatSnapshot(c.snapshot, "oklch")).toBe(c.snapshot.oklchString);
+    expect(formatSnapshot(c.snapshot, "rgb")).toBe(c.snapshot.rgbString);
+    expect(formatSnapshot(c.snapshot, "hsl")).toBe(c.snapshot.hslString);
+    expect(formatSnapshot(c.snapshot, "hex", false)).toBe(c.snapshot.hex);
+    c.setOklch(70, 0.15, 150);
+    expect(c.snapshot.oklcha.h).toBeCloseTo(150, 0);
+
+    const rect = { left: 0, top: 0, width: 200, height: 200 };
+    expect(pointToWheelHue(100, 10, rect)).toBeCloseTo(0, 1);
+    expect(pointToWheelHue(190, 100, rect)).toBeCloseTo(90, 1);
+    expect(pointToWheelHue(100, 100, rect)).toBe(0);
+    const thumb = wheelHueThumbPosition(0);
+    expect(thumb.left).toBeCloseTo(50, 1);
+    expect(thumb.top).toBeLessThan(15);
+
+    expect(stepHueFromKey("ArrowRight", 355, true)).toBe(10);
+    expect(stepHueFromKey("ArrowLeft", 5, true)).toBe(350);
+    expect(stepHueFromKey("PageUp", 10)).toBe(40);
+    expect(stepHueFromKey("PageDown", 10)).toBe(340);
+    expect(stepHueFromKey("Home", 123)).toBe(0);
+    expect(stepHueFromKey("End", 123)).toBe(359);
+    expect(stepHueFromKey("Enter", 10)).toBeNull();
+
+    expect(stepChannelFromKey("ArrowUp", 10, 0, 255, false)).toBe(11);
+    expect(stepChannelFromKey("ArrowUp", 10, 0, 255, true)).toBe(20);
+    expect(stepChannelFromKey("ArrowDown", 5, 0, 255, true)).toBe(0);
+    expect(stepChannelFromKey("Enter", 10, 0, 255)).toBeNull();
   });
 });
 

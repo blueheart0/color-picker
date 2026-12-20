@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { getContrastColor, isSameColor } from "@blueheart0/color-picker-core";
+import {
+  type ColorPickerLabels,
+  type ColorPickerLocale,
+  getContrastColor,
+  getLabels,
+  isSameColor,
+} from "@blueheart0/color-picker-core";
 import { computed } from "vue";
 
 const props = withDefaults(
@@ -9,12 +15,16 @@ const props = withDefaults(
     columns?: number;
     variant?: "square" | "circle";
     disabled?: boolean;
+    locale?: ColorPickerLocale;
+    labels?: Partial<ColorPickerLabels>;
   }>(),
   {
     value: "",
     columns: undefined,
     variant: "square",
     disabled: false,
+    locale: "en",
+    labels: undefined,
   },
 );
 
@@ -23,6 +33,7 @@ const emit = defineEmits<{
 }>();
 
 const cols = computed(() => props.columns ?? (props.variant === "circle" ? 7 : 12));
+const l = computed(() => getLabels(props.locale, props.labels));
 </script>
 
 <template>
@@ -38,7 +49,7 @@ const cols = computed(() => props.columns ?? (props.variant === "circle" ? 7 : 1
       type="button"
       data-slot="swatch-item"
       :data-active="isSameColor(c, value) ? 'true' : undefined"
-      :aria-label="`Select color ${c}`"
+      :aria-label="l.selectColor(c)"
       :aria-pressed="isSameColor(c, value)"
       :title="c"
       :disabled="disabled"

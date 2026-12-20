@@ -2,33 +2,61 @@
 
 [한국어](./api.ko.md)
 
-## Picker Presets
+All **17 components** (7 presets, 2 form/trigger components, and 8 primitives) are exported symmetrically from `@blueheart0/color-picker-react`, `@blueheart0/color-picker-vue`, and `@blueheart0/color-picker-svelte`.
 
-All 6 presets + `ColorPickerPopover` + 6 composable primitives are exported symmetrically from `@blueheart0/color-picker-react`, `@blueheart0/color-picker-vue`, and `@blueheart0/color-picker-svelte`.
+## Shared Props & Events
 
-| Component             | Description                                                                                                                                                              |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `ColorPicker`         | Sketch-style editor: 2D SV area, Hue/Alpha sliders, EyeDropper, HEX + RGB/A% inputs, recent colors.                                                                      |
-| `ChromeColorPicker`   | Compact inspector: full-bleed SV area, circle swatch + stacked Hue/Alpha sliders, `HEX ↔ RGB ↔ HSL` format toggle.                                                       |
-| `CompactColorPicker`  | 24-color square palette grid + inline `#HEX` footer.                                                                                                                     |
-| `CircleColorPicker`   | 14-color circular swatch grid with automatic WCAG contrast check marks.                                                                                                  |
-| `SwatchesColorPicker` | 8 color families × 5 shade levels matrix (`groups` customizable).                                                                                                        |
-| `SliderColorPicker`   | Ultra-slim Hue slider + 6 hue-derived tint/shade chips.                                                                                                                  |
-| `ColorPickerPopover`  | Trigger button (`[■ #HEX]`) opening any preset (`variant`) or custom children/slot in a viewport-aware popover (`Escape` closes & restores focus, outside click closes). |
+| Prop / Event                | Type                                               | Description                                                                                                                                                                                        |
+| --------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `value` / `defaultValue`    | `string`                                           | Controlled / uncontrolled color value. Vue uses `v-model` and Svelte uses `bind:value`.                                                                                                            |
+| `outputFormat`              | `"hex" │ "rgb" │ "hsl" │ "oklch"`                  | Format of emitted values (`onChange`, `onChangeEnd`/`changeEnd`, `v-model`, `bind:value`). Default `"hex"`. Vue prop is `output-format`.                                                           |
+| `enableAlpha`               | `boolean`                                          | Includes alpha in editing, sliders, and emitted values.                                                                                                                                            |
+| `onChangeEnd` / `changeEnd` | `(value: string, snapshot: ColorSnapshot) => void` | Fires once per committed interaction (pointer up, key commit, Enter/blur, preset click) with the formatted value and full snapshot. React/Svelte prop `onChangeEnd`; Vue/Svelte `changeEnd` event. |
+| `locale`                    | `"en" │ "ko"`                                      | Built-in English/Korean UI and screen-reader labels. Default `"en"`.                                                                                                                               |
+| `labels`                    | `Partial<ColorPickerLabels>`                       | Per-key overrides merged over `getLabels(locale)`.                                                                                                                                                 |
+| `contrastAgainst`           | `string`                                           | Background color (any `parseColor` format). Renders a live WCAG `ContrastBadge` on `ColorPicker`, `ChromeColorPicker`, `WheelColorPicker`, `ColorPickerPopover`, and `ColorInput`.                 |
+| `name`                      | `string`                                           | Renders a hidden `<input name>` for form submission (`ColorPicker`, `ColorInput`). Vue prop is `name`.                                                                                             |
+| `clearable`                 | `boolean`                                          | `ColorInput` only: shows a clear button that emits an empty value.                                                                                                                                 |
+| `copyable`                  | `boolean`                                          | `ColorInput` only: shows a copy button for the current value.                                                                                                                                      |
+| `allowEmpty`                | `boolean`                                          | `ColorInput` only: allows an empty string value instead of reverting invalid input.                                                                                                                |
+| `disabled`, `theme`         | `boolean`, `ColorPickerTheme`                      | Disables interaction and selects a built-in theme (`neutral`, `ocean`, `emerald`, `amber`, `rose`).                                                                                                |
 
-## Composable Primitives
+## Presets (7)
+
+| Component             | Description                                                                                                                                             |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ColorPicker`         | Sketch-style editor: 2D SV area, Hue/Alpha sliders, EyeDropper, HEX + RGB/A% inputs, recent colors, and optional WCAG contrast badge.                   |
+| `ChromeColorPicker`   | Compact inspector: full-bleed SV area, circle swatch + stacked Hue/Alpha sliders, `HEX ↔ RGB ↔ HSL ↔ OKLCH` format toggle, and optional contrast badge. |
+| `WheelColorPicker`    | Circular hue wheel with embedded 2D SV area, optional Alpha slider, `HEX ↔ RGB ↔ HSL ↔ OKLCH` format input, and optional contrast badge.                |
+| `CompactColorPicker`  | 24-color square palette grid + inline `#HEX` footer.                                                                                                    |
+| `CircleColorPicker`   | 14-color circular swatch grid with automatic WCAG contrast check marks.                                                                                 |
+| `SwatchesColorPicker` | 8 color families × 5 shade levels matrix (`groups` customizable).                                                                                       |
+| `SliderColorPicker`   | Ultra-slim Hue slider + 6 hue-derived tint/shade chips.                                                                                                 |
+
+## Form & Trigger Components (2)
+
+| Component            | Description                                                                                                                                                                                                                        |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ColorInput`         | Form-ready color input: swatch trigger + typed field (HEX/RGB/HSL/OKLCH parsing) opening any preset via `variant`, hidden `name` input, optional `clearable`, `copyable`, `allowEmpty`, and live contrast badge.                   |
+| `ColorPickerPopover` | Trigger button (`[■ #HEX]`) opening any preset (`variant`) or custom children/slot in a viewport-aware popover (`Escape` closes & restores focus, outside click closes). Supports `side`/`align`, `locale`, and `contrastAgainst`. |
+
+## Composable Primitives (8)
 
 - `ColorArea`: 2D saturation/value board with pointer capture & keyboard navigation (`Arrow*`, `Home`, `End`, `PageUp`, `PageDown`).
 - `HueSlider`: single-element rainbow `<input type="range">` with solid thumb color preview.
 - `AlphaSlider`: single-element checkerboard + gradient `<input type="range">`.
+- `ColorWheel`: circular hue ring with pointer capture and keyboard navigation (`Arrow*`, `Shift + Arrow*` 15° steps, `PageUp`/`PageDown`, `Home`/`End`), with optional children rendered in the center.
 - `ColorSwatch`: checkerboard-backed preview swatch (square or `circle`).
 - `SwatchGrid`: square/circle swatch grid with automatic contrast check marks.
-- `ColorFormatInput`: `HEX` / `RGB(A)` / `HSL(A)` input bar with optional format switcher.
+- `ColorFormatInput`: `HEX` / `RGB(A)` / `HSL(A)` / `OKLCH(A)` input bar with optional format switcher (`HEX ↔ RGB ↔ HSL ↔ OKLCH`).
+- `ContrastBadge`: live WCAG 2.1 contrast ratio and `AAA` / `AA` / `AA Large` / `Fail` badge for a foreground/background pair.
 
 ## Core Exports (`@blueheart0/color-picker-core`)
 
-- `ColorController`: `setSV`, `setHue`, `setAlpha`, `setRgb`, `setHsl`, `setColor`, `subscribe`, `snapshot` (`hex`, `hexa`, `rgbString`, `hslString`, `hsva`, `rgba`, `hsla`).
-- Conversion & parsing: `parseColor` (HEX/RGB/HSL), `hsvToRgb`, `rgbToHsv`, `hsvToHsl`, `hslToHsv`, `rgbaToHex`, `formatRgb`, `formatHsl`, `clamp`.
-- Contrast & comparison: `getRelativeLuminance`, `getContrastColor`, `isSameColor`.
+- `ColorController`: `setSV`, `setHue`, `setAlpha`, `setRgb`, `setHsl`, `setOklch`, `setColor`, `subscribe`, `snapshot` (`hex`, `hexa`, `rgbString`, `hslString`, `oklchString`, `hsva`, `rgba`, `hsla`, `oklcha`).
+- Conversion, formatting & parsing: `parseColor` (HEX/RGB/HSL/OKLCH/`transparent`), `hsvToRgb`, `rgbToHsv`, `hsvToHsl`, `hslToHsv`, `rgbToOklch`, `oklchToRgb`, `rgbaToHex`, `formatRgb`, `formatHsl`, `formatOklch`, `formatSnapshot`, `snapshotFrom`, `clamp`.
+- Contrast & comparison: `getRelativeLuminance`, `getContrastRatio`, `getContrastReport`, `getContrastColor`, `isSameColor`.
+- Localization & descriptions: `getLabels`, `describeColor` (EN/KO labels and screen-reader color descriptions).
 - Palettes & popover layout: `COMPACT_PALETTE`, `CIRCLE_PALETTE`, `SWATCH_GROUPS`, `getSliderSwatches`, `computePopoverPosition`.
-- Interaction & browser helpers: `pointToSV`, `stepSVFromKey`, `isEyeDropperSupported`, `pickWithEyeDropper`, `pushRecentColor`.
+- Interaction & browser helpers: `pointToSV`, `stepSVFromKey`, `pointToWheelHue`, `wheelHueThumbPosition`, `stepHueFromKey`, `stepChannelFromKey`, `isEyeDropperSupported`, `pickWithEyeDropper`, `pushRecentColor`.
+- Types: `ColorFormat`, `ColorPickerLocale`, `ColorPickerLabels`, `ColorSnapshot`, `ColorPickerTheme`, `ContrastLevel`, `ContrastReport`, `Oklcha`.

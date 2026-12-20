@@ -1,5 +1,13 @@
 <script setup lang="ts">
-import { type Hsva, pointToSV, stepSVFromKey } from "@blueheart0/color-picker-core";
+import {
+  type ColorPickerLabels,
+  type ColorPickerLocale,
+  describeColor,
+  getLabels,
+  type Hsva,
+  pointToSV,
+  stepSVFromKey,
+} from "@blueheart0/color-picker-core";
 import { computed, ref } from "vue";
 
 const props = withDefaults(
@@ -7,9 +15,13 @@ const props = withDefaults(
     hsva: Hsva;
     hex: string;
     disabled?: boolean;
+    locale?: ColorPickerLocale;
+    labels?: Partial<ColorPickerLabels>;
   }>(),
   {
     disabled: false,
+    locale: "en",
+    labels: undefined,
   },
 );
 
@@ -20,6 +32,9 @@ const emit = defineEmits<{
 
 const areaRef = ref<HTMLDivElement>();
 let dragging = false;
+
+const l = computed(() => getLabels(props.locale, props.labels));
+const valueText = computed(() => describeColor(props.hsva, props.locale));
 
 const areaBg = computed(
   () => `linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl(${props.hsva.h} 100% 50%))`,
@@ -75,11 +90,11 @@ function onKeyDown(e: KeyboardEvent) {
     ref="areaRef"
     data-slot="area"
     role="slider"
-    aria-label="Saturation and brightness"
+    :aria-label="l.colorArea"
     :aria-valuemin="0"
     :aria-valuemax="100"
     :aria-valuenow="Math.round(hsva.v * 100)"
-    :aria-valuetext="`saturation ${Math.round(hsva.s * 100)}%, brightness ${Math.round(hsva.v * 100)}%`"
+    :aria-valuetext="valueText"
     :aria-disabled="disabled || undefined"
     :tabindex="disabled ? -1 : 0"
     class="cp-area"

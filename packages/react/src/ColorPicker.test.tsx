@@ -4,11 +4,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   ChromeColorPicker,
   CircleColorPicker,
+  ColorInput,
   ColorPicker,
   ColorPickerPopover,
   CompactColorPicker,
+  ContrastBadge,
   SliderColorPicker,
   SwatchesColorPicker,
+  WheelColorPicker,
 } from "./index";
 
 afterEach(cleanup);
@@ -20,8 +23,8 @@ describe("ColorPicker (React)", () => {
     );
     expect(screen.getByRole("slider", { name: "Saturation and brightness" })).toBeTruthy();
     expect(screen.getByRole("slider", { name: "Hue" })).toBeTruthy();
-    expect(screen.getByRole("slider", { name: "Alpha" })).toBeTruthy();
-    expect(screen.getByLabelText("Hex")).toHaveProperty("value", "#336699");
+    expect(screen.getByRole("slider", { name: "Opacity" })).toBeTruthy();
+    expect(screen.getByLabelText("Hex color value")).toHaveProperty("value", "#336699");
     expect(screen.getByLabelText("Red")).toHaveProperty("value", "51");
     expect(screen.getByLabelText("Green")).toHaveProperty("value", "102");
     expect(screen.getByLabelText("Blue")).toHaveProperty("value", "153");
@@ -34,19 +37,31 @@ describe("ColorPicker (React)", () => {
   it("allows typing a 6-digit hex without clobbering intermediate 3-digit #abc", () => {
     const onChange = vi.fn();
     render(<ColorPicker defaultValue="#000000" onChange={onChange} />);
-    const input = screen.getByLabelText("Hex") as HTMLInputElement;
+    const input = screen.getByLabelText("Hex color value") as HTMLInputElement;
 
     fireEvent.focus(input);
     fireEvent.change(input, { target: { value: "#abc" } });
     expect(input.value).toBe("#abc");
-    expect(onChange).toHaveBeenLastCalledWith("#AABBCC");
+    expect(onChange.mock.lastCall?.[0]).toBe("#AABBCC");
 
     fireEvent.change(input, { target: { value: "#abcdef" } });
     expect(input.value).toBe("#abcdef");
-    expect(onChange).toHaveBeenLastCalledWith("#ABCDEF");
+    expect(onChange.mock.lastCall?.[0]).toBe("#ABCDEF");
 
     fireEvent.blur(input);
     expect(input.value).toBe("#ABCDEF");
+  });
+
+  it("supports Shift+ArrowUp numeric channel stepping, name hidden input, and Korean locale", () => {
+    const onChange = vi.fn();
+    const { container } = render(<ColorPicker defaultValue="#336699" name="brand" locale="ko" onChange={onChange} />);
+    expect(container.querySelector('input[type="hidden"][name="brand"]')?.getAttribute("value")).toBe("#336699");
+    expect(screen.getByRole("slider", { name: "색상" })).toBeTruthy();
+
+    const rInput = screen.getByLabelText("Red") as HTMLInputElement;
+    fireEvent.keyDown(rInput, { key: "ArrowUp", shiftKey: true });
+    expect(Number(rInput.value)).toBeGreaterThanOrEqual(60);
+    expect(onChange).toHaveBeenCalled();
   });
 
   it("updates color via keyboard navigation, sliders, RGB/A inputs, and recent swatches", () => {
@@ -71,9 +86,9 @@ describe("ColorPicker (React)", () => {
     fireEvent.change(alphaInput, { target: { value: "50" } });
     expect(alphaInput.value).toBe("50");
 
-    const recentBtn = screen.getByRole("button", { name: "Use recent color #7CC800" });
+    const recentBtn = screen.getByRole("button", { name: "Select #7CC800" });
     fireEvent.click(recentBtn);
-    expect((screen.getByLabelText("Hex") as HTMLInputElement).value).toBe("#7CC800");
+    expect((screen.getByLabelText("Hex color value") as HTMLInputElement).value).toBe("#7CC800");
   });
 
   it("respects disabled and theme props", () => {
@@ -81,15 +96,15 @@ describe("ColorPicker (React)", () => {
     const root = container.querySelector('[data-slot="color-picker"]');
     expect(root?.getAttribute("data-theme")).toBe("ocean");
     expect(root?.getAttribute("data-disabled")).toBe("true");
-    expect((screen.getByLabelText("Hex") as HTMLInputElement).disabled).toBe(true);
+    expect((screen.getByLabelText("Hex color value") as HTMLInputElement).disabled).toBe(true);
   });
 });
 
 describe("ColorPicker variants & popover (React)", () => {
-  it("ChromeColorPicker toggles HEX -> RGB -> HSL formats cleanly", async () => {
+  it("ChromeColorPicker toggles HEX -> RGB -> HSL -> OKLCH formats cleanly", async () => {
     const { container } = render(<ChromeColorPicker defaultValue="#FF0000" enableAlpha />);
-    const toggle = screen.getByRole("button", { name: "Switch color format" });
-    expect(screen.getByLabelText("Hex")).toHaveProperty("value", "#FF0000");
+    const toggle = screen.getByRole("button", { name: "Cycle color format" });
+    expect(screen.getByLabelText("Hex color value")).toHaveProperty("value", "#FF0000");
 
     fireEvent.click(toggle);
     expect(screen.getByLabelText("Red")).toHaveProperty("value", "255");
@@ -98,6 +113,36 @@ describe("ColorPicker variants & popover (React)", () => {
     expect(screen.getByLabelText("Hue", { selector: "input[type='number']" })).toHaveProperty("value", "0");
     expect(screen.getByLabelText("Saturation percentage")).toHaveProperty("value", "100");
     expect(screen.getByLabelText("Lightness percentage")).toHaveProperty("value", "50");
+
+    fireEvent.click(toggle);
+    expect(screen.getByLabelText("OKLCH lightness percentage")).toBeTruthy();
+    expect(screen.getByLabelText("OKLCH chroma")).toBeTruthy();
+    expect(screen.getByLabelText("OKLCH hue")).toBeTruthy();
+
+    const results = await axe.run(container);
+    expect(results.violations).toEqual([]);
+  });
+
+  it("WheelColorPicker, ContrastBadge, and ColorInput render and pass axe checks", async () => {
+    const onChangeEnd = vi.fn();
+    const { container } = render(
+      <div>
+        <WheelColorPicker defaultValue="#3B82F6" contrastAgainst="#FFFFFF" onChangeEnd={onChangeEnd} />
+        <ContrastBadge foreground="#111827" background="#FFFFFF" />
+        <ColorInput defaultValue="#10B981" name="accent" clearable copyable />
+      </div>,
+    );
+    expect(container.querySelector('[data-slot="wheel-color-picker"]')).toBeTruthy();
+    expect(container.querySelector('[data-slot="contrast-badge"]')).toBeTruthy();
+    expect(container.querySelector('input[type="hidden"][name="accent"]')).toBeTruthy();
+
+    const wheel = screen.getByRole("slider", { name: "Hue wheel" });
+    fireEvent.keyDown(wheel, { key: "ArrowRight", shiftKey: true });
+    expect(onChangeEnd).toHaveBeenCalled();
+
+    const clearBtn = screen.getByRole("button", { name: "Clear color" });
+    fireEvent.click(clearBtn);
+    expect((screen.getByLabelText("HEX color value") as HTMLInputElement).value).toBe("");
 
     const results = await axe.run(container);
     expect(results.violations).toEqual([]);
@@ -124,7 +169,7 @@ describe("ColorPicker variants & popover (React)", () => {
   it("ColorPickerPopover opens, selects color, closes on Escape restoring focus, and passes axe", async () => {
     const onChange = vi.fn();
     const { container } = render(<ColorPickerPopover defaultValue="#3B82F6" variant="circle" onChange={onChange} />);
-    const trigger = screen.getByRole("button", { name: /Pick color/i });
+    const trigger = screen.getByRole("button", { name: /Open color picker/i });
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
 
     fireEvent.click(trigger);
@@ -134,8 +179,8 @@ describe("ColorPicker variants & popover (React)", () => {
     const results = await axe.run(container);
     expect(results.violations).toEqual([]);
 
-    fireEvent.click(screen.getByRole("button", { name: "Select color #EF4444" }));
-    expect(onChange).toHaveBeenCalledWith("#EF4444");
+    fireEvent.click(screen.getByRole("button", { name: "Select #EF4444" }));
+    expect(onChange.mock.calls[0]?.[0]).toBe("#EF4444");
 
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();

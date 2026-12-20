@@ -5,7 +5,7 @@
 ## 프로젝트 개요
 
 - **목적**: 프레임워크 무관한 단일 코어 위에 React, Vue 3, Svelte 얇은 래퍼를 올린 shadcn/ui 스타일 컬러 피커 라이브러리.
-- **현재 버전**: `0.2.0` (`HEAD` = `5367a0e`, npm 4종 배포 및 GitHub Release `v0.2.0` 완료).
+- **현재 버전**: `0.3.0`.
 - **런타임**: Node `>=22` (CI 기준 Node 22/24/26), `pnpm@12.29.0`, ESM 전용.
 
 ## 저장소 구조
@@ -20,11 +20,11 @@
 - `docs/`: 영문(`*.md`) 및 한국어(`*.ko.md`) 문서 쌍 (`api`, `theming`, `releasing`).
 - `scripts/`: `check-packages.mjs`(`publint --strict` + `attw --profile esm-only` + 매니페스트 검사), `check-release.mjs`(버전 일치 및 CHANGELOG 검증).
 
-### 13종 대칭 컴포넌트 구성 (React · Vue · Svelte 동일)
+### 17종 대칭 컴포넌트 구성 (React · Vue · Svelte 동일)
 
-- **완성형 프리셋 (6종)**: `ColorPicker`(Sketch형), `ChromeColorPicker`(2단 슬라이더 + `HEX ↔ RGB ↔ HSL`), `CompactColorPicker`(24색 그리드 + `#HEX`), `CircleColorPicker`(14색 원형 + 자동 대비 체크), `SwatchesColorPicker`(8×5 쉐이드 매트릭스), `SliderColorPicker`(Hue 슬라이더 + 6단계 칩 바).
-- **팝오버 트리거 (1종)**: `ColorPickerPopover` (`variant` prop 또는 커스텀 `children`/`<slot />`, 뷰포트 자동 플립, 외부 클릭 닫기, `Escape` 닫기 및 트리거 포커스 복원).
-- **조합형 프리미티브 (6종)**: `ColorArea`, `HueSlider`, `AlphaSlider`, `ColorSwatch`, `SwatchGrid`, `ColorFormatInput`.
+- **완성형 프리셋 (7종)**: `ColorPicker`(Sketch형), `ChromeColorPicker`(2단 슬라이더 + `HEX ↔ RGB ↔ HSL ↔ OKLCH`), `WheelColorPicker`(원형 Hue 휠 + 내장 2D SV 영역), `CompactColorPicker`(24색 그리드 + `#HEX`), `CircleColorPicker`(14색 원형 + 자동 대비 체크), `SwatchesColorPicker`(8×5 쉐이드 매트릭스), `SliderColorPicker`(Hue 슬라이더 + 6단계 칩 바).
+- **폼·트리거 (2종)**: `ColorInput`(폼 제출용 `name`, `clearable`/`copyable`/`allowEmpty`, 프리셋 팝오버), `ColorPickerPopover` (`variant` prop 또는 커스텀 `children`/`<slot />`, 뷰포트 자동 플립, 외부 클릭 닫기, `Escape` 닫기 및 트리거 포커스 복원).
+- **조합형 프리미티브 (8종)**: `ColorArea`, `HueSlider`, `AlphaSlider`, `ColorWheel`, `ColorSwatch`, `SwatchGrid`, `ColorFormatInput`, `ContrastBadge`.
 
 ## 검증 명령어 (CI 기준)
 
@@ -36,6 +36,9 @@ pnpm check:release                             # 4개 패키지 버전 일치 �
 pnpm build                                     # packages/* 빌드 (타입체크보다 먼저 실행)
 pnpm typecheck                                 # 전체 8개 워크스페이스 타입 검사
 pnpm test:coverage                             # Core + React + Vue + Svelte + axe-core 테스트 및 커버리지
+pnpm test:browser                              # Playwright 실제 브라우저 검사
+pnpm build:registry                            # shadcn CLI 레지스트리 생성 (apps/site/public/r/*.json)
+node scripts/build-registry.mjs --check        # 레지스트리 최신 상태 검증
 node --input-type=module -e "await import('./packages/core/dist/index.js'); await import('./packages/react/dist/index.js'); await import('./packages/vue/dist/index.js')"
 pnpm check:packages                            # pack 후 publint --strict + attw --profile esm-only 검사
 pnpm --filter site build

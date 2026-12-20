@@ -3,20 +3,25 @@ import {
   CircleColorPicker,
   ColorArea,
   ColorController,
+  ColorInput,
   ColorPicker,
   ColorPickerPopover,
   type ColorPickerTheme,
   type ColorPickerVariant,
   ColorSwatch,
   CompactColorPicker,
+  ContrastBadge,
   formatHsl,
+  formatOklch,
   formatRgb,
   HueSlider,
   parseColor,
   rgbaToHex,
   rgbToHsv,
+  rgbToOklch,
   SliderColorPicker,
   SwatchesColorPicker,
+  WheelColorPicker,
 } from "@blueheart0/color-picker-react";
 import { useEffect, useMemo, useState } from "react";
 
@@ -24,12 +29,14 @@ type Lang = "en" | "ko";
 type Scheme = "light" | "system" | "dark";
 type DemoTab = "react" | "vue" | "svelte";
 type SnippetTab = "react" | "vue" | "svelte" | "core";
-type ShowcaseVariant = ColorPickerVariant | "popover" | "custom";
+type ShowcaseVariant = ColorPickerVariant | "color-input" | "popover" | "custom";
 
 const THEMES: readonly ColorPickerTheme[] = ["neutral", "ocean", "emerald", "amber", "rose"];
 const VARIANTS: readonly { id: ShowcaseVariant; label: string; story: string }[] = [
   { id: "default", label: "Default", story: "colorpicker--default" },
   { id: "chrome", label: "Chrome", story: "colorpicker--chrome" },
+  { id: "wheel", label: "Wheel", story: "colorpicker--wheel" },
+  { id: "color-input", label: "ColorInput", story: "colorpicker--color-input-field" },
   { id: "compact", label: "Compact", story: "colorpicker--compact" },
   { id: "circle", label: "Circle", story: "colorpicker--circle" },
   { id: "swatches", label: "Swatches", story: "colorpicker--swatches" },
@@ -41,7 +48,7 @@ const SWATCHES = ["#336699", "#7C3AED", "#10B981", "#F59E0B", "#EF4444", "#11182
 
 const COPY = {
   en: {
-    lead: "A shadcn-style color picker toolkit: 6 ready-made layouts, 6 composable primitives, and a viewport-aware Popover trigger across React, Vue 3 and Svelte.",
+    lead: "A shadcn-style color picker toolkit: 8 ready-made layouts including Wheel & ColorInput, 8 composable primitives, OKLCH, WCAG contrast, EN/KO i18n, and Popover across React, Vue 3 and Svelte.",
     nav: { playground: "Playground", variants: "Variants", api: "API", theming: "Theming" },
     scheme: { light: "Light", system: "System", dark: "Dark" },
     toggleLang: "한국어",
@@ -81,7 +88,7 @@ const COPY = {
     footer: "MIT License © blueheart0",
   },
   ko: {
-    lead: "단일 코어 위에 6종 완성형 피커, 6종 조합형 프리미티브, 팝오버 트리거를 담은 React · Vue 3 · Svelte shadcn 스타일 컬러 피커 툴킷입니다.",
+    lead: "단일 코어 위에 Wheel·ColorInput 포함 8종 완성형 피커, 8종 조합형 프리미티브, OKLCH, WCAG 대비 배지, EN/KO i18n, 팝오버를 담은 React · Vue 3 · Svelte shadcn 스타일 컬러 피커 툴킷입니다.",
     nav: { playground: "플레이그라운드", variants: "변형 목록", api: "API", theming: "테마" },
     scheme: { light: "라이트", system: "시스템", dark: "다크" },
     toggleLang: "English",
@@ -209,6 +216,7 @@ export function App() {
   const [enableAlpha, setEnableAlpha] = useState(true);
   const [disabled, setDisabled] = useState(false);
   const [theme, setTheme] = useState<ColorPickerTheme>("neutral");
+  const [contrastBg, setContrastBg] = useState<"#FFFFFF" | "#09090B">("#FFFFFF");
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const t = COPY[lang];
@@ -240,12 +248,14 @@ export function App() {
     const hsva = rgbToHsv(rgba);
     const l = hsva.v * (1 - hsva.s / 2);
     const sl = l === 0 || l === 1 ? 0 : (hsva.v - l) / Math.min(l, 1 - l);
+    const oklch = rgbToOklch(rgba, hsva.h);
     return {
       rgba,
       hsva,
       hex: rgbaToHex(rgba, enableAlpha),
       rgb: formatRgb(rgba),
       hsl: formatHsl({ h: hsva.h, s: sl, l, a: rgba.a }),
+      oklch: formatOklch(oklch),
     };
   }, [color, enableAlpha]);
 
@@ -263,6 +273,10 @@ export function App() {
     switch (variant) {
       case "chrome":
         return "ChromeColorPicker";
+      case "wheel":
+        return "WheelColorPicker";
+      case "color-input":
+        return "ColorInput";
       case "compact":
         return "CompactColorPicker";
       case "circle":
@@ -394,14 +408,44 @@ controller.subscribe((snap) => {
             theme={theme}
           />
         );
+      case "wheel":
+        return (
+          <WheelColorPicker
+            value={color}
+            onChange={setColor}
+            enableAlpha={enableAlpha}
+            disabled={disabled}
+            theme={theme}
+            locale={lang}
+            contrastAgainst={contrastBg}
+          />
+        );
+      case "color-input":
+        return (
+          <ColorInput
+            value={color}
+            onChange={setColor}
+            enableAlpha={enableAlpha}
+            disabled={disabled}
+            theme={theme}
+            locale={lang}
+            contrastAgainst={contrastBg}
+            name="color"
+            clearable
+            copyable
+            allowEmpty
+          />
+        );
       case "compact":
-        return <CompactColorPicker value={color} onChange={setColor} disabled={disabled} theme={theme} />;
+        return <CompactColorPicker value={color} onChange={setColor} disabled={disabled} theme={theme} locale={lang} />;
       case "circle":
-        return <CircleColorPicker value={color} onChange={setColor} disabled={disabled} theme={theme} />;
+        return <CircleColorPicker value={color} onChange={setColor} disabled={disabled} theme={theme} locale={lang} />;
       case "swatches":
-        return <SwatchesColorPicker value={color} onChange={setColor} disabled={disabled} theme={theme} />;
+        return (
+          <SwatchesColorPicker value={color} onChange={setColor} disabled={disabled} theme={theme} locale={lang} />
+        );
       case "slider":
-        return <SliderColorPicker value={color} onChange={setColor} disabled={disabled} theme={theme} />;
+        return <SliderColorPicker value={color} onChange={setColor} disabled={disabled} theme={theme} locale={lang} />;
       case "popover":
         return (
           <ColorPickerPopover
@@ -411,6 +455,8 @@ controller.subscribe((snap) => {
             enableAlpha={enableAlpha}
             disabled={disabled}
             theme={theme}
+            locale={lang}
+            contrastAgainst={contrastBg}
           />
         );
       case "custom":
@@ -423,6 +469,8 @@ controller.subscribe((snap) => {
             enableAlpha={enableAlpha}
             disabled={disabled}
             theme={theme}
+            locale={lang}
+            contrastAgainst={contrastBg}
             recentColors={recent}
             onRecentColorsChange={setRecent}
           />
@@ -439,7 +487,7 @@ controller.subscribe((snap) => {
               <span className="brand-dot" style={{ background: parsed.rgb }} aria-hidden="true" />
               <span>color-picker</span>
             </a>
-            <span className="version-badge">v0.2.0</span>
+            <span className="version-badge">v0.3.0</span>
           </div>
 
           <nav className="site-nav" aria-label="Primary">
@@ -604,6 +652,7 @@ controller.subscribe((snap) => {
                     ["HEX", parsed.hex],
                     ["RGB", parsed.rgb],
                     ["HSL", parsed.hsl],
+                    ["OKLCH", parsed.oklch],
                   ].map(([label, val]) => (
                     <div key={label} className="value-row">
                       <span className="value-label">{label}</span>
@@ -613,6 +662,21 @@ controller.subscribe((snap) => {
                       </button>
                     </div>
                   ))}
+                </div>
+                <div style={{ marginTop: "10px", display: "flex", flexDirection: "column", gap: "8px" }}>
+                  <div className="chip-row">
+                    {(["#FFFFFF", "#09090B"] as const).map((bg) => (
+                      <button
+                        key={bg}
+                        type="button"
+                        className={`chip ${contrastBg === bg ? "is-active" : ""}`}
+                        onClick={() => setContrastBg(bg)}
+                      >
+                        vs {bg}
+                      </button>
+                    ))}
+                  </div>
+                  <ContrastBadge foreground={parsed.hex.slice(0, 7)} background={contrastBg} locale={lang} />
                 </div>
               </div>
 
@@ -735,8 +799,12 @@ controller.subscribe((snap) => {
           <h2>{t.install.title}</h2>
           <p className="muted-note">{t.install.desc}</p>
           <pre className="code-block">
-            <code>{`pnpm add @blueheart0/color-picker-react   # or -vue / -svelte
+            <code>{`# Install via pnpm
+pnpm add @blueheart0/color-picker-react   # or -vue / -svelte
 pnpm add @blueheart0/color-picker-core    # logic only
+
+# Or add via shadcn CLI registry
+npx shadcn@latest add https://blueheart0.github.io/color-picker/r/color-picker.json
 
 // Import once (standalone CSS, auto-bridges shadcn/ui tokens):
 import "@blueheart0/color-picker-react/styles.css";`}</code>
@@ -773,7 +841,7 @@ import "@blueheart0/color-picker-react/styles.css";`}</code>
                     <code>variant</code> (Popover)
                   </td>
                   <td>
-                    <code>"default" | "chrome" | "compact" | "circle" | "swatches" | "slider"</code>
+                    <code>"default" | "chrome" | "compact" | "circle" | "swatches" | "slider" | "wheel"</code>
                   </td>
                   <td>
                     <code>"default"</code>

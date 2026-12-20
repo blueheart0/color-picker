@@ -1,8 +1,13 @@
 <script setup lang="ts">
 import {
+  type ColorFormat,
+  type ColorPickerLabels,
+  type ColorPickerLocale,
   type ColorPickerTheme,
   type ColorPickerVariant,
+  type ColorSnapshot,
   computePopoverPosition,
+  getLabels,
   type PopoverAlign,
   type PopoverSide,
   type SwatchGroup,
@@ -14,6 +19,7 @@ import ColorPicker from "./ColorPicker.vue";
 import CompactColorPicker from "./CompactColorPicker.vue";
 import SliderColorPicker from "./SliderColorPicker.vue";
 import SwatchesColorPicker from "./SwatchesColorPicker.vue";
+import WheelColorPicker from "./WheelColorPicker.vue";
 
 let popoverSeq = 0;
 
@@ -25,6 +31,7 @@ const props = withDefaults(
     defaultOpen?: boolean;
     variant?: ColorPickerVariant;
     enableAlpha?: boolean;
+    outputFormat?: ColorFormat;
     disabled?: boolean;
     theme?: ColorPickerTheme;
     recentColors?: string[];
@@ -33,6 +40,9 @@ const props = withDefaults(
     side?: PopoverSide;
     align?: PopoverAlign;
     triggerLabel?: string;
+    locale?: ColorPickerLocale;
+    labels?: Partial<ColorPickerLabels>;
+    contrastAgainst?: string;
   }>(),
   {
     modelValue: undefined,
@@ -41,6 +51,7 @@ const props = withDefaults(
     defaultOpen: false,
     variant: "default",
     enableAlpha: false,
+    outputFormat: "hex",
     disabled: false,
     theme: "neutral",
     recentColors: () => [],
@@ -48,15 +59,19 @@ const props = withDefaults(
     groups: undefined,
     side: "bottom",
     align: "start",
-    triggerLabel: "Pick color",
+    triggerLabel: undefined,
+    locale: "en",
+    labels: undefined,
+    contrastAgainst: undefined,
   },
 );
 
 const emit = defineEmits<{
-  "update:modelValue": [hex: string];
+  "update:modelValue": [value: string];
   "update:open": [open: boolean];
   "update:recentColors": [colors: string[]];
-  change: [hex: string];
+  change: [value: string];
+  changeEnd: [value: string, snapshot: ColorSnapshot];
 }>();
 
 const dialogId = `cp-popover-${++popoverSeq}`;
@@ -70,6 +85,8 @@ const coords = ref<{ top: number; left: number; side: PopoverSide }>({
 const triggerRef = ref<HTMLButtonElement>();
 const panelRef = ref<HTMLDivElement>();
 
+const l = computed(() => getLabels(props.locale, props.labels));
+const resolvedLabel = computed(() => props.triggerLabel ?? l.value.colorPicker);
 const currentValue = computed(() => props.modelValue ?? innerValue.value);
 const isOpen = computed(() => props.open ?? innerOpen.value);
 
@@ -79,10 +96,14 @@ function setOpen(next: boolean, restoreFocus = false) {
   if (!next && restoreFocus) triggerRef.value?.focus();
 }
 
-function handleChange(hex: string) {
-  if (props.modelValue === undefined) innerValue.value = hex;
-  emit("update:modelValue", hex);
-  emit("change", hex);
+function handleChange(value: string) {
+  if (props.modelValue === undefined) innerValue.value = value;
+  emit("update:modelValue", value);
+  emit("change", value);
+}
+
+function handleChangeEnd(value: string, snapshot: ColorSnapshot) {
+  emit("changeEnd", value, snapshot);
 }
 
 function handleRecentColors(next: string[]) {
@@ -192,7 +213,7 @@ onBeforeUnmount(() => {
       aria-haspopup="dialog"
       :aria-expanded="isOpen"
       :aria-controls="isOpen ? dialogId : undefined"
-      :aria-label="`${triggerLabel}: ${currentValue}`"
+      :aria-label="`${resolvedLabel}: ${currentValue}`"
       :disabled="disabled"
       class="cp-popover-trigger"
       @click="setOpen(!isOpen)"
@@ -222,7 +243,7 @@ onBeforeUnmount(() => {
       ref="panelRef"
       :id="dialogId"
       role="dialog"
-      :aria-label="triggerLabel"
+      :aria-label="resolvedLabel"
       data-slot="popover-content"
       :data-side="coords.side"
       class="cp-popover-content"
@@ -233,50 +254,89 @@ onBeforeUnmount(() => {
           v-if="variant === 'chrome'"
           :model-value="currentValue"
           :enable-alpha="enableAlpha"
+          :output-format="outputFormat"
           :theme="theme"
           :disabled="disabled"
+          :locale="locale"
+          :labels="labels"
+          :contrast-against="contrastAgainst"
           @update:model-value="handleChange"
+          @change-end="handleChangeEnd"
         />
         <CompactColorPicker
           v-else-if="variant === 'compact'"
           :model-value="currentValue"
           :colors="colors"
+          :output-format="outputFormat"
           :theme="theme"
           :disabled="disabled"
+          :locale="locale"
+          :labels="labels"
           @update:model-value="handleChange"
+          @change-end="handleChangeEnd"
         />
         <CircleColorPicker
           v-else-if="variant === 'circle'"
           :model-value="currentValue"
           :colors="colors"
+          :output-format="outputFormat"
           :theme="theme"
           :disabled="disabled"
+          :locale="locale"
+          :labels="labels"
           @update:model-value="handleChange"
+          @change-end="handleChangeEnd"
         />
         <SwatchesColorPicker
           v-else-if="variant === 'swatches'"
           :model-value="currentValue"
           :groups="groups"
+          :output-format="outputFormat"
           :theme="theme"
           :disabled="disabled"
+          :locale="locale"
+          :labels="labels"
           @update:model-value="handleChange"
+          @change-end="handleChangeEnd"
         />
         <SliderColorPicker
           v-else-if="variant === 'slider'"
           :model-value="currentValue"
+          :output-format="outputFormat"
           :theme="theme"
           :disabled="disabled"
+          :locale="locale"
+          :labels="labels"
           @update:model-value="handleChange"
+          @change-end="handleChangeEnd"
+        />
+        <WheelColorPicker
+          v-else-if="variant === 'wheel'"
+          :model-value="currentValue"
+          :enable-alpha="enableAlpha"
+          :output-format="outputFormat"
+          :theme="theme"
+          :disabled="disabled"
+          :locale="locale"
+          :labels="labels"
+          :contrast-against="contrastAgainst"
+          @update:model-value="handleChange"
+          @change-end="handleChangeEnd"
         />
         <ColorPicker
           v-else
           :model-value="currentValue"
           :enable-alpha="enableAlpha"
+          :output-format="outputFormat"
           :theme="theme"
           :disabled="disabled"
           :recent-colors="recentColors"
+          :locale="locale"
+          :labels="labels"
+          :contrast-against="contrastAgainst"
           @update:model-value="handleChange"
           @update:recent-colors="handleRecentColors"
+          @change-end="handleChangeEnd"
         />
       </slot>
     </div>

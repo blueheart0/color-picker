@@ -1,11 +1,18 @@
 <script setup lang="ts">
+import { type ColorPickerLabels, type ColorPickerLocale, getLabels } from "@blueheart0/color-picker-core";
+import { computed } from "vue";
+
 const props = withDefaults(
   defineProps<{
     hue: number;
     disabled?: boolean;
+    locale?: ColorPickerLocale;
+    labels?: Partial<ColorPickerLabels>;
   }>(),
   {
     disabled: false,
+    locale: "en",
+    labels: undefined,
   },
 );
 
@@ -15,6 +22,7 @@ const emit = defineEmits<{
 }>();
 
 const COMMIT_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"]);
+const l = computed(() => getLabels(props.locale, props.labels));
 
 function onInput(e: Event) {
   emit("change", Number((e.target as HTMLInputElement).value));
@@ -29,7 +37,7 @@ function onKeyUp(e: KeyboardEvent) {
   <input
     type="range"
     data-slot="hue-slider"
-    aria-label="Hue"
+    :aria-label="l.hueSlider"
     min="0"
     max="360"
     :disabled="props.disabled"

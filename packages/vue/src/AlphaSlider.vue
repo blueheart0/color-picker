@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Rgba } from "@blueheart0/color-picker-core";
+import { type ColorPickerLabels, type ColorPickerLocale, getLabels, type Rgba } from "@blueheart0/color-picker-core";
 import { computed } from "vue";
 
 const props = withDefaults(
@@ -8,9 +8,13 @@ const props = withDefaults(
     rgba: Rgba;
     rgbString: string;
     disabled?: boolean;
+    locale?: ColorPickerLocale;
+    labels?: Partial<ColorPickerLabels>;
   }>(),
   {
     disabled: false,
+    locale: "en",
+    labels: undefined,
   },
 );
 
@@ -20,6 +24,7 @@ const emit = defineEmits<{
 }>();
 
 const COMMIT_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"]);
+const l = computed(() => getLabels(props.locale, props.labels));
 
 const alphaBg = computed(
   () => `linear-gradient(to right,transparent,rgb(${props.rgba.r} ${props.rgba.g} ${props.rgba.b}))`,
@@ -38,7 +43,7 @@ function onKeyUp(e: KeyboardEvent) {
   <input
     type="range"
     data-slot="alpha-slider"
-    aria-label="Alpha"
+    :aria-label="l.alphaSlider"
     min="0"
     max="100"
     :disabled="props.disabled"

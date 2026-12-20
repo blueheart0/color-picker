@@ -8,24 +8,32 @@
 
 A [shadcn/ui](https://ui.shadcn.com)-style color picker built on a single framework-agnostic core, with thin wrappers for **React**, **Vue 3**, and **Svelte**.
 
-| Package                                                | Description                                                                                                             |
-| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| [`@blueheart0/color-picker-core`](./packages/core)     | HSV/RGB/HEX conversion, color parser, `ColorController`, `stepSVFromKey`, EyeDropper & recent-color helpers (zero deps) |
-| [`@blueheart0/color-picker-react`](./packages/react)   | `<ColorPicker />` (peer: React 18 / 19)                                                                                 |
-| [`@blueheart0/color-picker-vue`](./packages/vue)       | `<ColorPicker v-model />` (peer: Vue ^3.4)                                                                              |
-| [`@blueheart0/color-picker-svelte`](./packages/svelte) | `<ColorPicker bind:value />` (peer: Svelte 4 / 5)                                                                       |
+| Package                                                | Description                                                                                                                                                 |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`@blueheart0/color-picker-core`](./packages/core)     | HSV/RGB/HSL/HEX/OKLCH conversion, color parser, `ColorController`, keyboard helpers, WCAG contrast, EN/KO labels, palettes & EyeDropper helpers (zero deps) |
+| [`@blueheart0/color-picker-react`](./packages/react)   | 17 shadcn/ui-style components for React (peer: React 18 / 19)                                                                                               |
+| [`@blueheart0/color-picker-vue`](./packages/vue)       | 17 shadcn/ui-style components for Vue 3 (peer: Vue ^3.4)                                                                                                    |
+| [`@blueheart0/color-picker-svelte`](./packages/svelte) | 17 shadcn/ui-style components for Svelte (peer: Svelte 4 / 5)                                                                                               |
 
-## Picker layouts & primitives
+## Components
 
-Each framework package exports 6 ready-made pickers, a viewport-aware popover trigger, and 6 composable primitives:
+Each framework package symmetrically exports **17 components**:
 
-- **Presets**: `ColorPicker`, `ChromeColorPicker` (`HEX ↔ RGB ↔ HSL`), `CompactColorPicker`, `CircleColorPicker`, `SwatchesColorPicker`, `SliderColorPicker`
-- **Trigger**: `ColorPickerPopover` (`variant` prop or custom children/slot, `Escape` closes & restores focus)
-- **Primitives**: `ColorArea`, `HueSlider`, `AlphaSlider`, `ColorSwatch`, `SwatchGrid`, `ColorFormatInput`
+- **Presets (7)**: `ColorPicker`, `ChromeColorPicker` (`HEX ↔ RGB ↔ HSL ↔ OKLCH`), `WheelColorPicker` (hue wheel + 2D SV area), `CompactColorPicker`, `CircleColorPicker`, `SwatchesColorPicker`, `SliderColorPicker`
+- **Form & trigger (2)**: `ColorInput` (form-ready input with `name`, `copyable`, `clearable`, `allowEmpty`), `ColorPickerPopover` (`variant` prop or custom children/slot, `Escape` closes & restores focus)
+- **Primitives (8)**: `ColorArea`, `HueSlider`, `AlphaSlider`, `ColorWheel`, `ColorSwatch`, `SwatchGrid`, `ColorFormatInput`, `ContrastBadge`
+
+Highlights include native **OKLCH** support (`outputFormat="oklch"`), `onChangeEnd` commit callbacks with a full `ColorSnapshot`, real-time **WCAG contrast** (`contrastAgainst`, `ContrastBadge`, `getContrastRatio`/`getContrastReport`), and built-in **EN/KO `locale`** with `labels` overrides.
 
 ## Quick start
 
-Every package ships a self-contained `styles.css` that automatically bridges shadcn/ui CSS variables (`--popover`, `--background`, `--border`, `--input`, `--ring`, `--radius`) and works standalone with no Tailwind `@source` setup.
+Install the React components through the [shadcn CLI](https://ui.shadcn.com/docs/cli):
+
+```sh
+npx shadcn@latest add https://blueheart0.github.io/color-picker/r/color-picker.json
+```
+
+Or install a package directly. Every package ships a self-contained `styles.css` that automatically bridges shadcn/ui CSS variables (`--popover`, `--background`, `--border`, `--input`, `--ring`, `--radius`) and works standalone with no Tailwind `@source` setup.
 
 ```sh
 pnpm add @blueheart0/color-picker-react   # or -vue / -svelte
@@ -82,6 +90,8 @@ pnpm lint               # Biome (0 errors, 0 warnings)
 pnpm build              # Build all 4 packages + styles.css
 pnpm typecheck          # Type-check packages & apps
 pnpm test:coverage      # Core + React + Vue + Svelte + axe-core
+pnpm test:browser       # Playwright real-browser checks
+pnpm build:registry     # Generate shadcn CLI registry (apps/site/public/r/*.json)
 pnpm check:packages     # publint --strict + attw --profile esm-only
 pnpm storybook          # React Storybook on :6006 (vue: storybook-vue, svelte: storybook-svelte)
 pnpm dev                # Interactive docs & playground site

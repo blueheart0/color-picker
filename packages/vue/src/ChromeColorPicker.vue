@@ -1,9 +1,19 @@
 <script setup lang="ts">
-import { type ColorFormat, type ColorPickerTheme, pickWithEyeDropper } from "@blueheart0/color-picker-core";
+import {
+  type ColorFormat,
+  type ColorPickerLabels,
+  type ColorPickerLocale,
+  type ColorPickerTheme,
+  type ColorSnapshot,
+  getLabels,
+  pickWithEyeDropper,
+} from "@blueheart0/color-picker-core";
+import { computed } from "vue";
 import AlphaSlider from "./AlphaSlider.vue";
 import ColorArea from "./ColorArea.vue";
 import ColorFormatInput from "./ColorFormatInput.vue";
 import ColorSwatch from "./ColorSwatch.vue";
+import ContrastBadge from "./ContrastBadge.vue";
 import HueSlider from "./HueSlider.vue";
 import { useColorController } from "./useColorController";
 
@@ -13,37 +23,52 @@ const props = withDefaults(
     defaultValue?: string;
     enableAlpha?: boolean;
     defaultFormat?: ColorFormat;
+    outputFormat?: ColorFormat;
     disabled?: boolean;
     theme?: ColorPickerTheme;
+    locale?: ColorPickerLocale;
+    labels?: Partial<ColorPickerLabels>;
+    contrastAgainst?: string;
   }>(),
   {
     modelValue: undefined,
     defaultValue: "#336699",
     enableAlpha: true,
     defaultFormat: "hex",
+    outputFormat: "hex",
     disabled: false,
     theme: "neutral",
+    locale: "en",
+    labels: undefined,
+    contrastAgainst: undefined,
   },
 );
 
 const emit = defineEmits<{
-  "update:modelValue": [hex: string];
-  change: [hex: string];
+  "update:modelValue": [value: string];
+  change: [value: string];
+  changeEnd: [value: string, snapshot: ColorSnapshot];
 }>();
 
-const { controller, snap, eyeDropper, emitColor } = useColorController({
+const l = computed(() => getLabels(props.locale, props.labels));
+
+const { controller, snap, eyeDropper, emitColor, commitColor } = useColorController({
   modelValue: () => props.modelValue,
   defaultValue: () => props.defaultValue,
   enableAlpha: () => props.enableAlpha,
-  onEmit: (hex) => {
-    emit("update:modelValue", hex);
-    emit("change", hex);
+  outputFormat: () => props.outputFormat,
+  onEmit: (value) => {
+    emit("update:modelValue", value);
+    emit("change", value);
+  },
+  onChangeEnd: (value, snapshot) => {
+    emit("changeEnd", value, snapshot);
   },
 });
 
 async function pick() {
   const picked = await pickWithEyeDropper();
-  if (picked && controller.setColor(picked)) emitColor();
+  if (picked && controller.setColor(picked)) commitColor();
 }
 
 function onSVChange(s: number, v: number) {
@@ -74,6 +99,11 @@ function onHslChange(h: number, s: number, l: number) {
   controller.setHsl(h, s, l);
   emitColor();
 }
+
+function onOklchChange(l: number, c: number, h: number) {
+  controller.setOklch(l, c, h);
+  emitColor();
+}
 </script>
 
 <template>
@@ -88,8 +118,10 @@ function onHslChange(h: number, s: number, l: number) {
       :hsva="snap.hsva"
       :hex="snap.hex"
       :disabled="disabled"
+      :locale="locale"
+      :labels="labels"
       @change="onSVChange"
-      @commit="emitColor"
+      @commit="commitColor"
     />
 
     <div class="cp-chrome-body">
@@ -98,7 +130,7 @@ function onHslChange(h: number, s: number, l: number) {
           v-if="eyeDropper"
           type="button"
           data-slot="eyedropper"
-          aria-label="Pick color from screen"
+          :aria-label="l.eyedropper"
           :disabled="disabled"
           class="cp-icon-btn"
           @click="pick"
@@ -124,8 +156,10 @@ function onHslChange(h: number, s: number, l: number) {
           <HueSlider
             :hue="snap.hsva.h"
             :disabled="disabled"
+            :locale="locale"
+            :labels="labels"
             @change="onHueChange"
-            @commit="emitColor"
+            @commit="commitColor"
           />
           <AlphaSlider
             v-if="enableAlpha"
@@ -133,8 +167,10 @@ function onHslChange(h: number, s: number, l: number) {
             :rgba="snap.rgba"
             :rgb-string="snap.rgbString"
             :disabled="disabled"
+            :locale="locale"
+            :labels="labels"
             @change="onAlphaChange"
-            @commit="emitColor"
+            @commit="commitColor"
           />
         </div>
       </div>
@@ -145,11 +181,22 @@ function onHslChange(h: number, s: number, l: number) {
         allow-format-toggle
         :enable-alpha="enableAlpha"
         :disabled="disabled"
+        :locale="locale"
+        :labels="labels"
         @color-string="onColorString"
         @rgb-change="onRgbChange"
         @hsl-change="onHslChange"
+        @oklch-change="onOklchChange"
         @alpha-change="onAlphaChange"
-        @commit="emitColor"
+        @commit="commitColor"
+      />
+
+      <ContrastBadge
+        v-if="contrastAgainst"
+        :foreground="snap.hex"
+        :background="contrastAgainst"
+        :locale="locale"
+        :labels="labels"
       />
     </div>
   </div>
