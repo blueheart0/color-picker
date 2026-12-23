@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   type ColorFormat,
+  type ColorPickerDirection,
   type ColorPickerLabels,
   type ColorPickerLocale,
   type ColorPickerTheme,
@@ -8,6 +9,7 @@ import {
   type ColorSnapshot,
   computePopoverPosition,
   getLabels,
+  getLocaleDirection,
   type PopoverAlign,
   type PopoverSide,
   type SwatchGroup,
@@ -41,6 +43,7 @@ const props = withDefaults(
     align?: PopoverAlign;
     triggerLabel?: string;
     locale?: ColorPickerLocale;
+    dir?: ColorPickerDirection;
     labels?: Partial<ColorPickerLabels>;
     contrastAgainst?: string;
   }>(),
@@ -61,6 +64,7 @@ const props = withDefaults(
     align: "start",
     triggerLabel: undefined,
     locale: "en",
+    dir: undefined,
     labels: undefined,
     contrastAgainst: undefined,
   },
@@ -86,6 +90,7 @@ const triggerRef = ref<HTMLButtonElement>();
 const panelRef = ref<HTMLDivElement>();
 
 const l = computed(() => getLabels(props.locale, props.labels));
+const resolvedDir = computed(() => props.dir ?? (getLocaleDirection(props.locale) === "rtl" ? "rtl" : undefined));
 const resolvedLabel = computed(() => props.triggerLabel ?? l.value.colorPicker);
 const currentValue = computed(() => props.modelValue ?? innerValue.value);
 const isOpen = computed(() => props.open ?? innerOpen.value);
@@ -114,11 +119,13 @@ function updatePosition() {
   const triggerEl = triggerRef.value;
   const panelEl = panelRef.value;
   if (!triggerEl || !panelEl) return;
+  const effectiveDir: ColorPickerDirection =
+    resolvedDir.value ?? (getComputedStyle(triggerEl).direction === "rtl" ? "rtl" : "ltr");
   coords.value = computePopoverPosition(
     triggerEl.getBoundingClientRect(),
     { width: panelEl.offsetWidth || 256, height: panelEl.offsetHeight || 280 },
     { width: window.innerWidth, height: window.innerHeight },
-    { side: props.side, align: props.align },
+    { side: props.side, align: props.align, dir: effectiveDir },
   );
 }
 
@@ -194,7 +201,7 @@ watch(
   { immediate: true },
 );
 
-watch([() => props.side, () => props.align], () => {
+watch([() => props.side, () => props.align, resolvedDir], () => {
   if (isOpen.value) updatePosition();
 });
 
@@ -205,7 +212,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="cp-popover-root">
+  <div :dir="resolvedDir" class="cp-popover-root">
     <button
       ref="triggerRef"
       type="button"
@@ -243,6 +250,7 @@ onBeforeUnmount(() => {
       ref="panelRef"
       :id="dialogId"
       role="dialog"
+      :dir="resolvedDir"
       :aria-label="resolvedLabel"
       data-slot="popover-content"
       :data-side="coords.side"
@@ -258,6 +266,7 @@ onBeforeUnmount(() => {
           :theme="theme"
           :disabled="disabled"
           :locale="locale"
+          :dir="resolvedDir"
           :labels="labels"
           :contrast-against="contrastAgainst"
           @update:model-value="handleChange"
@@ -271,6 +280,7 @@ onBeforeUnmount(() => {
           :theme="theme"
           :disabled="disabled"
           :locale="locale"
+          :dir="resolvedDir"
           :labels="labels"
           @update:model-value="handleChange"
           @change-end="handleChangeEnd"
@@ -283,6 +293,7 @@ onBeforeUnmount(() => {
           :theme="theme"
           :disabled="disabled"
           :locale="locale"
+          :dir="resolvedDir"
           :labels="labels"
           @update:model-value="handleChange"
           @change-end="handleChangeEnd"
@@ -295,6 +306,7 @@ onBeforeUnmount(() => {
           :theme="theme"
           :disabled="disabled"
           :locale="locale"
+          :dir="resolvedDir"
           :labels="labels"
           @update:model-value="handleChange"
           @change-end="handleChangeEnd"
@@ -306,6 +318,7 @@ onBeforeUnmount(() => {
           :theme="theme"
           :disabled="disabled"
           :locale="locale"
+          :dir="resolvedDir"
           :labels="labels"
           @update:model-value="handleChange"
           @change-end="handleChangeEnd"
@@ -318,6 +331,7 @@ onBeforeUnmount(() => {
           :theme="theme"
           :disabled="disabled"
           :locale="locale"
+          :dir="resolvedDir"
           :labels="labels"
           :contrast-against="contrastAgainst"
           @update:model-value="handleChange"
@@ -332,6 +346,7 @@ onBeforeUnmount(() => {
           :disabled="disabled"
           :recent-colors="recentColors"
           :locale="locale"
+          :dir="resolvedDir"
           :labels="labels"
           :contrast-against="contrastAgainst"
           @update:model-value="handleChange"

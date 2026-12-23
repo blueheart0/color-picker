@@ -2,12 +2,14 @@
 import {
   ColorController,
   type ColorFormat,
+  type ColorPickerDirection,
   type ColorPickerLabels,
   type ColorPickerLocale,
   type ColorPickerTheme,
   type ColorSnapshot,
   formatSnapshot,
   getLabels,
+  getLocaleDirection,
   isEyeDropperSupported,
   pickWithEyeDropper,
 } from "@blueheart0/color-picker-core";
@@ -26,6 +28,7 @@ export let outputFormat: ColorFormat = "hex";
 export let disabled = false;
 export let theme: ColorPickerTheme = "neutral";
 export let locale: ColorPickerLocale = "en";
+export let dir: ColorPickerDirection | undefined = undefined;
 export let labels: Partial<ColorPickerLabels> | undefined = undefined;
 export let contrastAgainst: string | undefined = undefined;
 export let onChangeEnd: ((value: string) => void) | undefined = undefined;
@@ -43,6 +46,7 @@ let snap: ColorSnapshot = controller.snapshot;
 let eyeDropper = false;
 
 $: text = getLabels(locale, labels);
+$: resolvedDir = dir ?? (getLocaleDirection(locale) === "rtl" ? "rtl" : undefined);
 const out = (s: ColorSnapshot) => formatSnapshot(s, outputFormat, enableAlpha);
 let emitted = out(snap);
 
@@ -81,6 +85,7 @@ async function pick() {
   data-theme={theme}
   data-disabled={disabled ? "true" : undefined}
   aria-disabled={disabled || undefined}
+  dir={resolvedDir}
   class="cp-root cp-chrome {className}"
 >
   <ColorArea

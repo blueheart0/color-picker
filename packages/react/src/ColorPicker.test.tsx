@@ -125,6 +125,20 @@ describe("ColorPicker (React)", () => {
     );
     expect(screen.getByLabelText("红")).toBeTruthy();
   });
+
+  it("supports Arabic locale with automatic RTL direction, explicit dir override, and passes axe", async () => {
+    const { container, unmount } = render(<ColorPicker defaultValue="#336699" enableAlpha locale="ar" />);
+    const root = container.querySelector('[data-slot="color-picker"]');
+    expect(root?.getAttribute("dir")).toBe("rtl");
+    expect(screen.getByRole("slider", { name: "درجة اللون" })).toBeTruthy();
+    expect(screen.getByLabelText("أحمر")).toBeTruthy();
+    expect(screen.getByLabelText("نسبة الشفافية")).toBeTruthy();
+    expect((await axe.run(container)).violations).toEqual([]);
+    unmount();
+
+    const overridden = render(<ColorPicker defaultValue="#336699" locale="ar" dir="ltr" />);
+    expect(overridden.container.querySelector('[data-slot="color-picker"]')?.getAttribute("dir")).toBe("ltr");
+  });
 });
 
 describe("ColorPicker variants & popover (React)", () => {

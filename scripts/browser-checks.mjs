@@ -192,6 +192,7 @@ async function main() {
       "colorpicker--custom-composed",
       "colorpicker--oklch-output",
       "colorpicker--korean-locale",
+      "colorpicker--arabic-rtl-locale",
     ];
     for (const [fw, dir] of Object.entries(SB_DIRS)) {
       if (!fs.existsSync(dir)) {
@@ -203,6 +204,31 @@ async function main() {
           waitUntil: "networkidle",
         });
         await page.waitForSelector(".cp-root, .cp-color-input-root", { timeout: 10000 });
+        if (storyId === "colorpicker--arabic-rtl-locale") {
+          const rtlInfo = await page.evaluate(() => {
+            const root = document.querySelector(".cp-root");
+            const hue = document.querySelector('[data-slot="hue-slider"]');
+            const alpha = document.querySelector('[data-slot="alpha-slider"]');
+            const hex = document.querySelector('[data-slot="hex-input"]');
+            return {
+              rootDir: root ? getComputedStyle(root).direction : null,
+              hueBg: hue ? getComputedStyle(hue).backgroundImage : "",
+              alphaBg: alpha ? getComputedStyle(alpha).backgroundImage : "",
+              hexDir: hex ? getComputedStyle(hex).direction : null,
+            };
+          });
+          if (rtlInfo.rootDir !== "rtl") {
+            throw new Error(`Storybook ${fw} Arabic RTL root direction expected 'rtl', got '${rtlInfo.rootDir}'`);
+          }
+          if (!rtlInfo.hueBg.includes("to left") || !rtlInfo.alphaBg.includes("to left")) {
+            throw new Error(
+              `Storybook ${fw} Arabic RTL sliders did not flip gradient to left: hue=${rtlInfo.hueBg} alpha=${rtlInfo.alphaBg}`,
+            );
+          }
+          if (rtlInfo.hexDir !== "ltr") {
+            throw new Error(`Storybook ${fw} Arabic RTL hex input expected 'ltr', got '${rtlInfo.hexDir}'`);
+          }
+        }
       }
       console.log(`Storybook ${fw} stories (${storyIds.join(", ")}) OK.`);
     }

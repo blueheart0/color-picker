@@ -114,6 +114,25 @@ describe("ColorPicker (Vue)", () => {
     expect(picker.find('[data-slot="channel-r"]').attributes("aria-label")).toBe("红");
     picker.unmount();
   });
+
+  it("supports Arabic locale with automatic RTL direction, explicit dir override, and passes axe", async () => {
+    const arPicker = mount(ColorPicker, {
+      attachTo: document.body,
+      props: { defaultValue: "#336699", enableAlpha: true, locale: "ar" },
+    });
+    expect(arPicker.attributes("dir")).toBe("rtl");
+    expect(arPicker.find('[data-slot="hue-slider"]').attributes("aria-label")).toBe("درجة اللون");
+    expect(arPicker.find('[data-slot="channel-r"]').attributes("aria-label")).toBe("أحمر");
+    expect(arPicker.find('[data-slot="channel-a"]').attributes("aria-label")).toBe("نسبة الشفافية");
+    expect((await axe.run(arPicker.element)).violations).toEqual([]);
+    arPicker.unmount();
+
+    const overridden = mount(ColorPicker, {
+      props: { defaultValue: "#336699", locale: "ar", dir: "ltr" },
+    });
+    expect(overridden.attributes("dir")).toBe("ltr");
+    overridden.unmount();
+  });
 });
 
 describe("ColorPicker variants & popover (Vue)", () => {

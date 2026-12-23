@@ -2,6 +2,7 @@
 import {
   ColorController,
   type ColorFormat,
+  type ColorPickerDirection,
   type ColorPickerLabels,
   type ColorPickerLocale,
   type ColorPickerTheme,
@@ -9,6 +10,7 @@ import {
   formatSnapshot,
   getContrastColor,
   getLabels,
+  getLocaleDirection,
   isSameColor,
   SWATCH_GROUPS,
   type SwatchGroup,
@@ -21,6 +23,7 @@ export let outputFormat: ColorFormat = "hex";
 export let disabled = false;
 export let theme: ColorPickerTheme = "neutral";
 export let locale: ColorPickerLocale = "en";
+export let dir: ColorPickerDirection | undefined = undefined;
 export let labels: Partial<ColorPickerLabels> | undefined = undefined;
 export let onChangeEnd: ((value: string) => void) | undefined = undefined;
 let className = "";
@@ -44,6 +47,7 @@ const off = controller.subscribe((s) => {
 onDestroy(off);
 
 $: text = getLabels(locale, labels);
+$: resolvedDir = dir ?? (getLocaleDirection(locale) === "rtl" ? "rtl" : undefined);
 $: if (value.toUpperCase() !== emitted.toUpperCase()) controller.setColor(value);
 
 function commit() {
@@ -60,6 +64,7 @@ function commit() {
   data-theme={theme}
   data-disabled={disabled ? "true" : undefined}
   aria-disabled={disabled || undefined}
+  dir={resolvedDir}
   class="cp-root cp-swatches {className}"
 >
   <div class="cp-swatches-matrix" style="--cp-group-cols: {groups.length}">

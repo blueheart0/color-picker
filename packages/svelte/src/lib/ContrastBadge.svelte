@@ -1,20 +1,24 @@
 <script lang="ts">
 import {
+  type ColorPickerDirection,
   type ColorPickerLabels,
   type ColorPickerLocale,
   getContrastReport,
   getLabels,
+  getLocaleDirection,
 } from "@blueheart0/color-picker-core";
 
 export let foreground: string;
 export let background = "#FFFFFF";
 export let locale: ColorPickerLocale = "en";
+export let dir: ColorPickerDirection | undefined = undefined;
 export let labels: Partial<ColorPickerLabels> | undefined = undefined;
 let className = "";
 
 export { className as class };
 
 $: text = getLabels(locale, labels);
+$: resolvedDir = dir ?? (getLocaleDirection(locale) === "rtl" ? "rtl" : undefined);
 $: report = getContrastReport(foreground, background);
 </script>
 
@@ -22,6 +26,7 @@ $: report = getContrastReport(foreground, background);
   <div
     data-slot="contrast-badge"
     role="status"
+    dir={resolvedDir}
     aria-label="{text.contrastLabel}: {report.ratio}:1 ({report.level})"
     class="cp-contrast-badge {className}"
   >

@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import {
   type ColorFormat,
+  type ColorPickerDirection,
   type ColorPickerLabels,
   type ColorPickerLocale,
   type ColorPickerTheme,
   type ColorSnapshot,
   getContrastColor,
   getLabels,
+  getLocaleDirection,
   isSameColor,
   SWATCH_GROUPS,
   type SwatchGroup,
@@ -23,6 +25,7 @@ const props = withDefaults(
     disabled?: boolean;
     theme?: ColorPickerTheme;
     locale?: ColorPickerLocale;
+    dir?: ColorPickerDirection;
     labels?: Partial<ColorPickerLabels>;
   }>(),
   {
@@ -33,6 +36,7 @@ const props = withDefaults(
     disabled: false,
     theme: "neutral",
     locale: "en",
+    dir: undefined,
     labels: undefined,
   },
 );
@@ -44,6 +48,7 @@ const emit = defineEmits<{
 }>();
 
 const l = computed(() => getLabels(props.locale, props.labels));
+const resolvedDir = computed(() => props.dir ?? (getLocaleDirection(props.locale) === "rtl" ? "rtl" : undefined));
 
 const { controller, snap, commitColor } = useColorController({
   modelValue: () => props.modelValue,
@@ -70,6 +75,7 @@ function onSelect(c: string) {
     :data-theme="theme"
     :data-disabled="disabled ? 'true' : undefined"
     :aria-disabled="disabled || undefined"
+    :dir="resolvedDir"
     class="cp-root cp-swatches"
   >
     <div class="cp-swatches-matrix" :style="{ '--cp-group-cols': String(groups.length) }">

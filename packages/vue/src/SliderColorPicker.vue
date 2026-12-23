@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import {
   type ColorFormat,
+  type ColorPickerDirection,
   type ColorPickerLabels,
   type ColorPickerLocale,
   type ColorPickerTheme,
   type ColorSnapshot,
   getContrastColor,
   getLabels,
+  getLocaleDirection,
   getSliderSwatches,
   isSameColor,
 } from "@blueheart0/color-picker-core";
@@ -22,6 +24,7 @@ const props = withDefaults(
     disabled?: boolean;
     theme?: ColorPickerTheme;
     locale?: ColorPickerLocale;
+    dir?: ColorPickerDirection;
     labels?: Partial<ColorPickerLabels>;
   }>(),
   {
@@ -31,6 +34,7 @@ const props = withDefaults(
     disabled: false,
     theme: "neutral",
     locale: "en",
+    dir: undefined,
     labels: undefined,
   },
 );
@@ -42,6 +46,7 @@ const emit = defineEmits<{
 }>();
 
 const l = computed(() => getLabels(props.locale, props.labels));
+const resolvedDir = computed(() => props.dir ?? (getLocaleDirection(props.locale) === "rtl" ? "rtl" : undefined));
 
 const { controller, snap, emitColor, commitColor } = useColorController({
   modelValue: () => props.modelValue,
@@ -75,6 +80,7 @@ function onSelectChip(s: number, v: number) {
     :data-theme="theme"
     :data-disabled="disabled ? 'true' : undefined"
     :aria-disabled="disabled || undefined"
+    :dir="resolvedDir"
     class="cp-root cp-slider-picker"
   >
     <HueSlider

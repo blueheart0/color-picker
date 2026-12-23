@@ -1,6 +1,12 @@
 import { clamp, type Hsva } from "./convert";
 
-export type ColorPickerLocale = "en" | "ko" | "ja" | "zh";
+export type ColorPickerLocale = "en" | "ko" | "ja" | "zh" | "ar";
+export type ColorPickerDirection = "ltr" | "rtl";
+
+/** Returns the default text direction (`"rtl"` for Arabic, `"ltr"` otherwise) for a built-in locale. */
+export function getLocaleDirection(locale: ColorPickerLocale = "en"): ColorPickerDirection {
+  return locale === "ar" ? "rtl" : "ltr";
+}
 
 export interface ColorPickerLabels {
   colorArea: string;
@@ -45,6 +51,7 @@ interface ColorWords {
   muted: string;
   vibrant: string;
   joiner: string;
+  modifiersAfter?: boolean;
   alpha: (pct: number) => string;
   hues: readonly string[];
 }
@@ -119,6 +126,34 @@ const COLOR_WORDS: Record<ColorPickerLocale, ColorWords> = {
     alpha: (pct) => `，不透明度 ${pct}%`,
     hues: ["红色", "橙色", "黄色", "黄绿色", "绿色", "青绿色", "青色", "天蓝色", "蓝色", "紫色", "洋红色", "玫红色"],
   },
+  ar: {
+    black: "أسود",
+    white: "أبيض",
+    lightGray: "رمادي فاتح",
+    darkGray: "رمادي داكن",
+    gray: "رمادي",
+    dark: "داكن",
+    light: "فاتح",
+    muted: "باهت",
+    vibrant: "زاهٍ",
+    joiner: " ",
+    modifiersAfter: true,
+    alpha: (pct) => `، شفافية ${pct}%`,
+    hues: [
+      "أحمر",
+      "برتقالي",
+      "أصفر",
+      "أخضر مصفر",
+      "أخضر",
+      "أزرق مخضر",
+      "سماوي",
+      "أزرق سماوي",
+      "أزرق",
+      "بنفسجي",
+      "أرجواني",
+      "وردي",
+    ],
+  },
 };
 
 /** Returns a concise human-readable description of an HSVA color for screen readers (`aria-valuetext`). */
@@ -148,7 +183,12 @@ export function describeColor(hsva: Hsva, locale: ColorPickerLocale = "en"): str
   if (s < 0.38) mods.push(words.muted);
   else if (s > 0.8 && l >= 0.32 && l <= 0.68) mods.push(words.vibrant);
 
-  const label = mods.length > 0 ? `${mods.join(words.joiner)}${words.joiner}${hueName}` : hueName;
+  const label =
+    mods.length > 0
+      ? words.modifiersAfter
+        ? `${hueName}${words.joiner}${mods.join(words.joiner)}`
+        : `${mods.join(words.joiner)}${words.joiner}${hueName}`
+      : hueName;
   return label + alphaSuffix;
 }
 
@@ -276,6 +316,37 @@ const LABELS: Record<ColorPickerLocale, ColorPickerLabels> = {
     formatValue: (format) => `${format.toUpperCase()} 颜色值`,
     selectColor: (hex) => `选择 ${hex}`,
     describeColor: (hsva) => describeColor(hsva, "zh"),
+  },
+  ar: {
+    colorArea: "التشبع والسطوع",
+    hueSlider: "درجة اللون",
+    alphaSlider: "الشفافية",
+    colorWheel: "عجلة الألوان",
+    eyedropper: "التقاط لون من الشاشة",
+    formatToggle: "تبديل صيغة اللون",
+    copyColor: "نسخ اللون",
+    copied: "تم النسخ",
+    clearColor: "مسح اللون",
+    openPicker: "فتح منتقي الألوان",
+    emptyColor: "لم يتم اختيار لون",
+    contrastLabel: "التباين",
+    colorPicker: "منتقي الألوان",
+    recentColors: "الألوان الأخيرة",
+    colorSwatches: "عينات الألوان",
+    hexValue: "قيمة اللون HEX",
+    red: "أحمر",
+    green: "أخضر",
+    blue: "أزرق",
+    alphaPercentage: "نسبة الشفافية",
+    hueChannel: "درجة اللون",
+    saturationPercentage: "نسبة التشبع",
+    lightnessPercentage: "نسبة الإضاءة",
+    oklchLightnessPercentage: "نسبة إضاءة OKLCH",
+    oklchChroma: "تشبع OKLCH",
+    oklchHue: "درجة لون OKLCH",
+    formatValue: (format) => `قيمة اللون ${format.toUpperCase()}`,
+    selectColor: (hex) => `اختيار ${hex}`,
+    describeColor: (hsva) => describeColor(hsva, "ar"),
   },
 };
 

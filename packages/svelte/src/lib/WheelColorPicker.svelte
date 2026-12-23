@@ -2,11 +2,13 @@
 import {
   ColorController,
   type ColorFormat,
+  type ColorPickerDirection,
   type ColorPickerLabels,
   type ColorPickerLocale,
   type ColorPickerTheme,
   type ColorSnapshot,
   formatSnapshot,
+  getLocaleDirection,
 } from "@blueheart0/color-picker-core";
 import { createEventDispatcher, onDestroy } from "svelte";
 import AlphaSlider from "./AlphaSlider.svelte";
@@ -22,6 +24,7 @@ export let outputFormat: ColorFormat = "hex";
 export let disabled = false;
 export let theme: ColorPickerTheme = "neutral";
 export let locale: ColorPickerLocale = "en";
+export let dir: ColorPickerDirection | undefined = undefined;
 export let labels: Partial<ColorPickerLabels> | undefined = undefined;
 export let contrastAgainst: string | undefined = undefined;
 export let onChangeEnd: ((value: string) => void) | undefined = undefined;
@@ -36,6 +39,8 @@ const dispatch = createEventDispatcher<{
 
 const controller = new ColorController(value);
 let snap: ColorSnapshot = controller.snapshot;
+
+$: resolvedDir = dir ?? (getLocaleDirection(locale) === "rtl" ? "rtl" : undefined);
 
 const out = (s: ColorSnapshot) => formatSnapshot(s, outputFormat, enableAlpha);
 let emitted = out(snap);
@@ -66,6 +71,7 @@ function commit() {
   data-theme={theme}
   data-disabled={disabled ? "true" : undefined}
   aria-disabled={disabled || undefined}
+  dir={resolvedDir}
   class="cp-root cp-wheel-picker {className}"
 >
   <ColorWheel

@@ -1,30 +1,41 @@
 import { describeFeature, loadFeature } from "@amiceli/vitest-cucumber";
 import { expect, vi } from "vitest";
 import { isEyeDropperSupported, pickWithEyeDropper, pushRecentColor } from "../extras";
-import { type ColorPickerLabels, describeColor, getLabels } from "../i18n";
+import { type ColorPickerLabels, describeColor, getLabels, getLocaleDirection } from "../i18n";
 import { CIRCLE_PALETTE, COMPACT_PALETTE, computePopoverPosition, getSliderSwatches, SWATCH_GROUPS } from "../palettes";
 
 const feature = await loadFeature("./i18n-and-layout.feature");
 
 describeFeature(feature, ({ Scenario }) => {
-  Scenario("Resolving EN, KO, JA, and ZH labels with custom overrides", ({ When, Then }) => {
+  Scenario("Resolving EN, KO, JA, ZH, and AR labels with RTL direction and custom overrides", ({ When, Then }) => {
     let en!: ColorPickerLabels;
     let ko!: ColorPickerLabels;
     let ja!: ColorPickerLabels;
     let zh!: ColorPickerLabels;
+    let ar!: ColorPickerLabels;
     let fallback!: ColorPickerLabels;
     let custom!: ColorPickerLabels;
 
-    When("resolving labels for English, Korean, Japanese, Chinese, unknown fallback, and partial overrides", () => {
-      en = getLabels();
-      ko = getLabels("ko");
-      ja = getLabels("ja");
-      zh = getLabels("zh");
-      fallback = getLabels("fr" as never);
-      custom = getLabels("ko", { hueSlider: "커스텀 색상", describeColor: () => "사용자 색상" });
-    });
+    When(
+      "resolving labels for English, Korean, Japanese, Chinese, Arabic, unknown fallback, and partial overrides",
+      () => {
+        en = getLabels();
+        ko = getLabels("ko");
+        ja = getLabels("ja");
+        zh = getLabels("zh");
+        ar = getLabels("ar");
+        fallback = getLabels("fr" as never);
+        custom = getLabels("ko", { hueSlider: "커스텀 색상", describeColor: () => "사용자 색상" });
+      },
+    );
 
-    Then("localized labels and formatter helpers match the selected locale", () => {
+    Then("localized labels, locale directions, and formatter helpers match the selected locale", () => {
+      expect(getLocaleDirection()).toBe("ltr");
+      expect(getLocaleDirection("en")).toBe("ltr");
+      expect(getLocaleDirection("ko")).toBe("ltr");
+      expect(getLocaleDirection("ja")).toBe("ltr");
+      expect(getLocaleDirection("zh")).toBe("ltr");
+      expect(getLocaleDirection("ar")).toBe("rtl");
       for (const k of [
         "colorArea",
         "hueSlider",
@@ -57,10 +68,12 @@ describeFeature(feature, ({ Scenario }) => {
         expect(ko[k].length).toBeGreaterThan(0);
         expect(ja[k].length).toBeGreaterThan(0);
         expect(zh[k].length).toBeGreaterThan(0);
+        expect(ar[k].length).toBeGreaterThan(0);
         expect(fallback[k]).toBe(en[k]);
         expect(en[k]).not.toBe(ko[k]);
         expect(en[k]).not.toBe(ja[k]);
         expect(en[k]).not.toBe(zh[k]);
+        expect(en[k]).not.toBe(ar[k]);
       }
       expect(en.hueSlider).toBe("Hue");
       expect(en.formatValue("oklch")).toBe("OKLCH color value");
@@ -78,6 +91,10 @@ describeFeature(feature, ({ Scenario }) => {
       expect(zh.formatValue("hex")).toBe("HEX 颜色值");
       expect(zh.selectColor("#3B82F6")).toBe("选择 #3B82F6");
       expect(zh.describeColor({ h: 0, s: 0.6, v: 0.7, a: 1 })).toBe("红色");
+      expect(ar.hueSlider).toBe("درجة اللون");
+      expect(ar.formatValue("hex")).toBe("قيمة اللون HEX");
+      expect(ar.selectColor("#3B82F6")).toBe("اختيار #3B82F6");
+      expect(ar.describeColor({ h: 0, s: 0.6, v: 0.7, a: 1 })).toBe("أحمر");
       expect(custom.hueSlider).toBe("커스텀 색상");
       expect(custom.alphaSlider).toBe("투명도");
       expect(custom.describeColor({ h: 0, s: 1, v: 1, a: 1 })).toBe("사용자 색상");
@@ -98,35 +115,43 @@ describeFeature(feature, ({ Scenario }) => {
             blackKoAlpha: describeColor({ h: 0, s: 0, v: 0, a: 0.5 }, "ko"),
             blackJaAlpha: describeColor({ h: 0, s: 0, v: 0, a: 0.5 }, "ja"),
             blackZhAlpha: describeColor({ h: 0, s: 0, v: 0, a: 0.5 }, "zh"),
+            blackArAlpha: describeColor({ h: 0, s: 0, v: 0, a: 0.5 }, "ar"),
             whiteEn: describeColor({ h: 0, s: 0.05, v: 0.95, a: 1 }, "en"),
             whiteKo: describeColor({ h: 0, s: 0, v: 1, a: 1 }, "ko"),
             whiteJa: describeColor({ h: 0, s: 0, v: 1, a: 1 }, "ja"),
             whiteZh: describeColor({ h: 0, s: 0, v: 1, a: 1 }, "zh"),
+            whiteAr: describeColor({ h: 0, s: 0, v: 1, a: 1 }, "ar"),
             lightGrayEn: describeColor({ h: 0, s: 0, v: 0.8, a: 1 }, "en"),
             lightGrayKo: describeColor({ h: 0, s: 0, v: 0.8, a: 1 }, "ko"),
             lightGrayJa: describeColor({ h: 0, s: 0, v: 0.8, a: 1 }, "ja"),
             lightGrayZh: describeColor({ h: 0, s: 0, v: 0.8, a: 1 }, "zh"),
+            lightGrayAr: describeColor({ h: 0, s: 0, v: 0.8, a: 1 }, "ar"),
             darkGrayEn: describeColor({ h: 0, s: 0, v: 0.25, a: 1 }, "en"),
             darkGrayKo: describeColor({ h: 0, s: 0, v: 0.25, a: 1 }, "ko"),
             darkGrayJa: describeColor({ h: 0, s: 0, v: 0.25, a: 1 }, "ja"),
             darkGrayZh: describeColor({ h: 0, s: 0, v: 0.25, a: 1 }, "zh"),
+            darkGrayAr: describeColor({ h: 0, s: 0, v: 0.25, a: 1 }, "ar"),
             midGrayEnAlpha: describeColor({ h: 0, s: 0, v: 0.5, a: 0.4 }, "en"),
             midGrayKo: describeColor({ h: 0, s: 0, v: 0.5, a: 1 }, "ko"),
             midGrayJa: describeColor({ h: 0, s: 0, v: 0.5, a: 1 }, "ja"),
             midGrayZh: describeColor({ h: 0, s: 0, v: 0.5, a: 1 }, "zh"),
+            midGrayAr: describeColor({ h: 0, s: 0, v: 0.5, a: 1 }, "ar"),
             plainBlueEn: describeColor({ h: 240, s: 0.6, v: 0.7, a: 1 }, "en"),
             vibrantBlueKo: describeColor({ h: -120, s: 0.9, v: 0.9, a: 1 }, "ko"),
             lightMutedRedEn: describeColor({ h: 0, s: 0.25, v: 0.9, a: 1 }, "en"),
             lightMutedRedKo: describeColor({ h: 0, s: 0.25, v: 0.9, a: 1 }, "ko"),
             lightMutedRedJa: describeColor({ h: 0, s: 0.25, v: 0.9, a: 1 }, "ja"),
             lightMutedRedZh: describeColor({ h: 0, s: 0.25, v: 0.9, a: 1 }, "zh"),
+            lightMutedRedAr: describeColor({ h: 0, s: 0.25, v: 0.9, a: 1 }, "ar"),
             darkGreenEn: describeColor({ h: 120, s: 0.9, v: 0.25, a: 1 }, "en"),
             darkGreenKo: describeColor({ h: 120, s: 0.9, v: 0.25, a: 1 }, "ko"),
             darkGreenJa: describeColor({ h: 120, s: 0.9, v: 0.25, a: 1 }, "ja"),
             darkGreenZh: describeColor({ h: 120, s: 0.9, v: 0.25, a: 1 }, "zh"),
+            darkGreenAr: describeColor({ h: 120, s: 0.9, v: 0.25, a: 1 }, "ar"),
             vibrantGreenEn: describeColor({ h: 120, s: 0.9, v: 0.6, a: 1 }, "en"),
             vibrantGreenJa: describeColor({ h: 120, s: 0.9, v: 0.6, a: 1 }, "ja"),
             vibrantGreenZh: describeColor({ h: 120, s: 0.9, v: 0.6, a: 1 }, "zh"),
+            vibrantGreenAr: describeColor({ h: 120, s: 0.9, v: 0.6, a: 1 }, "ar"),
           };
         },
       );
@@ -137,35 +162,43 @@ describeFeature(feature, ({ Scenario }) => {
         expect(descriptions.blackKoAlpha).toBe("검정, 투명도 50%");
         expect(descriptions.blackJaAlpha).toBe("黒、不透明度50%");
         expect(descriptions.blackZhAlpha).toBe("黑色，不透明度 50%");
+        expect(descriptions.blackArAlpha).toBe("أسود، شفافية 50%");
         expect(descriptions.whiteEn).toBe("white");
         expect(descriptions.whiteKo).toBe("흰색");
         expect(descriptions.whiteJa).toBe("白");
         expect(descriptions.whiteZh).toBe("白色");
+        expect(descriptions.whiteAr).toBe("أبيض");
         expect(descriptions.lightGrayEn).toBe("light gray");
         expect(descriptions.lightGrayKo).toBe("밝은 회색");
         expect(descriptions.lightGrayJa).toBe("明るいグレー");
         expect(descriptions.lightGrayZh).toBe("浅灰");
+        expect(descriptions.lightGrayAr).toBe("رمادي فاتح");
         expect(descriptions.darkGrayEn).toBe("dark gray");
         expect(descriptions.darkGrayKo).toBe("어두운 회색");
         expect(descriptions.darkGrayJa).toBe("暗いグレー");
         expect(descriptions.darkGrayZh).toBe("深灰");
+        expect(descriptions.darkGrayAr).toBe("رمادي داكن");
         expect(descriptions.midGrayEnAlpha).toBe("gray, 40% opacity");
         expect(descriptions.midGrayKo).toBe("회색");
         expect(descriptions.midGrayJa).toBe("グレー");
         expect(descriptions.midGrayZh).toBe("灰色");
+        expect(descriptions.midGrayAr).toBe("رمادي");
         expect(descriptions.plainBlueEn).toBe("blue");
         expect(descriptions.vibrantBlueKo).toBe("선명한 파랑");
         expect(descriptions.lightMutedRedEn).toBe("light muted red");
         expect(descriptions.lightMutedRedKo).toBe("밝은 연한 빨강");
         expect(descriptions.lightMutedRedJa).toBe("明るい淡い赤");
         expect(descriptions.lightMutedRedZh).toBe("浅柔和红色");
+        expect(descriptions.lightMutedRedAr).toBe("أحمر فاتح باهت");
         expect(descriptions.darkGreenEn).toBe("dark green");
         expect(descriptions.darkGreenKo).toBe("어두운 초록");
         expect(descriptions.darkGreenJa).toBe("暗い緑");
         expect(descriptions.darkGreenZh).toBe("深绿色");
+        expect(descriptions.darkGreenAr).toBe("أخضر داكن");
         expect(descriptions.vibrantGreenEn).toBe("vibrant green");
         expect(descriptions.vibrantGreenJa).toBe("鮮やかな緑");
         expect(descriptions.vibrantGreenZh).toBe("鲜艳绿色");
+        expect(descriptions.vibrantGreenAr).toBe("أخضر زاهٍ");
         const huesByLocale = {
           en: [
             "red",
@@ -197,8 +230,22 @@ describeFeature(feature, ({ Scenario }) => {
             "洋红色",
             "玫红色",
           ],
+          ar: [
+            "أحمر",
+            "برتقالي",
+            "أصفر",
+            "أخضر مصفر",
+            "أخضر",
+            "أزرق مخضر",
+            "سماوي",
+            "أزرق سماوي",
+            "أزرق",
+            "بنفسجي",
+            "أرجواني",
+            "وردي",
+          ],
         } as const;
-        for (const locale of ["en", "ko", "ja", "zh"] as const) {
+        for (const locale of ["en", "ko", "ja", "zh", "ar"] as const) {
           for (let i = 0; i < 12; i++) {
             expect(describeColor({ h: i * 30, s: 0.6, v: 0.7, a: 1 }, locale)).toBe(huesByLocale[locale][i]);
           }
@@ -240,6 +287,18 @@ describeFeature(feature, ({ Scenario }) => {
           width: 200,
           height: 200,
         }),
+        rtlStart: computePopoverPosition(
+          { top: 100, left: 400, right: 520, bottom: 136, width: 120, height: 36 },
+          panel,
+          viewport,
+          { align: "start", dir: "rtl" },
+        ),
+        rtlEnd: computePopoverPosition(
+          { top: 100, left: 400, right: 520, bottom: 136, width: 120, height: 36 },
+          panel,
+          viewport,
+          { align: "end", dir: "rtl" },
+        ),
       };
     });
 
@@ -249,6 +308,8 @@ describeFeature(feature, ({ Scenario }) => {
       expect(placements.flipToBottom).toEqual({ top: 62, left: 122, side: "bottom" });
       expect(placements.endAligned).toEqual({ top: 110, left: 364, side: "top" });
       expect(placements.cramped).toEqual({ top: 8, left: 8, side: "bottom" });
+      expect(placements.rtlStart).toEqual({ top: 142, left: 264, side: "bottom" });
+      expect(placements.rtlEnd).toEqual({ top: 142, left: 400, side: "bottom" });
     });
   });
 

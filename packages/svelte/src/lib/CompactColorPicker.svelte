@@ -3,12 +3,14 @@ import {
   COMPACT_PALETTE,
   ColorController,
   type ColorFormat,
+  type ColorPickerDirection,
   type ColorPickerLabels,
   type ColorPickerLocale,
   type ColorPickerTheme,
   type ColorSnapshot,
   formatSnapshot,
   getLabels,
+  getLocaleDirection,
 } from "@blueheart0/color-picker-core";
 import { createEventDispatcher, onDestroy } from "svelte";
 import ColorSwatch from "./ColorSwatch.svelte";
@@ -20,6 +22,7 @@ export let outputFormat: ColorFormat = "hex";
 export let disabled = false;
 export let theme: ColorPickerTheme = "neutral";
 export let locale: ColorPickerLocale = "en";
+export let dir: ColorPickerDirection | undefined = undefined;
 export let labels: Partial<ColorPickerLabels> | undefined = undefined;
 export let onChangeEnd: ((value: string) => void) | undefined = undefined;
 let className = "";
@@ -39,6 +42,7 @@ let hexInput = snap.hex;
 let hexFocused = false;
 
 $: text = getLabels(locale, labels);
+$: resolvedDir = dir ?? (getLocaleDirection(locale) === "rtl" ? "rtl" : undefined);
 
 const off = controller.subscribe((s) => {
   snap = s;
@@ -91,6 +95,7 @@ function onHexKeyDown(e: KeyboardEvent) {
   data-theme={theme}
   data-disabled={disabled ? "true" : undefined}
   aria-disabled={disabled || undefined}
+  dir={resolvedDir}
   class="cp-root cp-compact {className}"
 >
   <SwatchGrid

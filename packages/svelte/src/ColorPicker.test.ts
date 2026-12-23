@@ -114,6 +114,20 @@ describe("ColorPicker (Svelte)", () => {
     expect(picker.target.querySelector('[data-slot="channel-r"]')?.getAttribute("aria-label")).toBe("红");
     picker.cleanup();
   });
+
+  it("supports Arabic locale with automatic RTL direction, explicit dir override, and passes axe", async () => {
+    const arPicker = mountTemp(ColorPicker, { value: "#336699", enableAlpha: true, locale: "ar" });
+    expect(arPicker.target.querySelector('[data-slot="color-picker"]')?.getAttribute("dir")).toBe("rtl");
+    expect(arPicker.target.querySelector('[data-slot="hue-slider"]')?.getAttribute("aria-label")).toBe("درجة اللون");
+    expect(arPicker.target.querySelector('[data-slot="channel-r"]')?.getAttribute("aria-label")).toBe("أحمر");
+    expect(arPicker.target.querySelector('[data-slot="channel-a"]')?.getAttribute("aria-label")).toBe("نسبة الشفافية");
+    expect((await axe.run(arPicker.target)).violations).toEqual([]);
+    arPicker.cleanup();
+
+    const overridden = mountTemp(ColorPicker, { value: "#336699", locale: "ar", dir: "ltr" });
+    expect(overridden.target.querySelector('[data-slot="color-picker"]')?.getAttribute("dir")).toBe("ltr");
+    overridden.cleanup();
+  });
 });
 
 describe("ColorPicker variants & popover (Svelte)", () => {

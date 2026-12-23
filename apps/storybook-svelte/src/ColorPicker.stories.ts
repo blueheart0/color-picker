@@ -33,8 +33,13 @@ const meta: Meta = {
     },
     locale: {
       control: "inline-radio",
-      options: ["en", "ko", "ja", "zh"],
-      description: "Built-in ARIA labels & screen-reader color descriptions (EN/KO/JA/ZH).",
+      options: ["en", "ko", "ja", "zh", "ar"],
+      description: "Built-in ARIA labels & screen-reader color descriptions (EN/KO/JA/ZH/AR; AR auto-enables RTL).",
+    },
+    dir: {
+      control: "inline-radio",
+      options: ["ltr", "rtl"],
+      description: 'Explicit text/layout direction override (defaults to RTL for `locale="ar"`).',
     },
     contrastAgainst: { control: "color", description: "Renders a real-time WCAG contrast badge against this color." },
     name: { control: "text", description: "Hidden form input name." },
@@ -91,5 +96,12 @@ export const KoreanLocale: Story = {
   render: () => ({
     Component: WheelColorPicker as never,
     props: { value: "#6366F1", locale: "ko", enableAlpha: true, contrastAgainst: "#FFFFFF" },
+  }),
+};
+
+export const ArabicRtlLocale: Story = {
+  render: () => ({
+    Component: ChromeColorPicker as never,
+    props: { value: "#10B981CC", locale: "ar", enableAlpha: true, contrastAgainst: "#FFFFFF" },
   }),
 };

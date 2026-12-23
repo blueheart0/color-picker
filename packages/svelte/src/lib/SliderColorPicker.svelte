@@ -2,6 +2,7 @@
 import {
   ColorController,
   type ColorFormat,
+  type ColorPickerDirection,
   type ColorPickerLabels,
   type ColorPickerLocale,
   type ColorPickerTheme,
@@ -9,6 +10,7 @@ import {
   formatSnapshot,
   getContrastColor,
   getLabels,
+  getLocaleDirection,
   getSliderSwatches,
   isSameColor,
 } from "@blueheart0/color-picker-core";
@@ -20,6 +22,7 @@ export let outputFormat: ColorFormat = "hex";
 export let disabled = false;
 export let theme: ColorPickerTheme = "neutral";
 export let locale: ColorPickerLocale = "en";
+export let dir: ColorPickerDirection | undefined = undefined;
 export let labels: Partial<ColorPickerLabels> | undefined = undefined;
 export let onChangeEnd: ((value: string) => void) | undefined = undefined;
 let className = "";
@@ -43,6 +46,7 @@ const off = controller.subscribe((s) => {
 onDestroy(off);
 
 $: text = getLabels(locale, labels);
+$: resolvedDir = dir ?? (getLocaleDirection(locale) === "rtl" ? "rtl" : undefined);
 $: if (value.toUpperCase() !== emitted.toUpperCase()) controller.setColor(value);
 $: swatches = getSliderSwatches(snap.hsva.h);
 
@@ -64,6 +68,7 @@ function commit() {
   data-theme={theme}
   data-disabled={disabled ? "true" : undefined}
   aria-disabled={disabled || undefined}
+  dir={resolvedDir}
   class="cp-root cp-slider-picker {className}"
 >
   <HueSlider

@@ -2,12 +2,14 @@ import {
   CIRCLE_PALETTE,
   COMPACT_PALETTE,
   type ColorFormat,
+  type ColorPickerDirection,
   type ColorPickerLabels,
   type ColorPickerLocale,
   type ColorPickerTheme,
   type ColorSnapshot,
   getContrastColor,
   getLabels,
+  getLocaleDirection,
   getSliderSwatches,
   isSameColor,
   pickWithEyeDropper,
@@ -42,6 +44,7 @@ export interface ChromeColorPickerProps {
   disabled?: boolean;
   theme?: ColorPickerTheme;
   locale?: ColorPickerLocale;
+  dir?: ColorPickerDirection;
   labels?: Partial<ColorPickerLabels>;
   contrastAgainst?: string;
   className?: string;
@@ -58,6 +61,7 @@ export function ChromeColorPicker({
   disabled = false,
   theme = "neutral",
   locale = "en",
+  dir,
   labels,
   contrastAgainst,
   className,
@@ -71,6 +75,7 @@ export function ChromeColorPicker({
     onChangeEnd,
   });
   const t = getLabels(locale, labels);
+  const resolvedDir = dir ?? (getLocaleDirection(locale) === "rtl" ? "rtl" : undefined);
 
   return (
     <div
@@ -78,6 +83,7 @@ export function ChromeColorPicker({
       data-theme={theme}
       data-disabled={disabled ? "true" : undefined}
       aria-disabled={disabled || undefined}
+      dir={resolvedDir}
       className={cn("cp-root cp-chrome", className)}
     >
       <ColorArea
@@ -192,6 +198,7 @@ export interface WheelColorPickerProps {
   disabled?: boolean;
   theme?: ColorPickerTheme;
   locale?: ColorPickerLocale;
+  dir?: ColorPickerDirection;
   labels?: Partial<ColorPickerLabels>;
   contrastAgainst?: string;
   className?: string;
@@ -208,6 +215,7 @@ export function WheelColorPicker({
   disabled = false,
   theme = "neutral",
   locale = "en",
+  dir,
   labels,
   contrastAgainst,
   className,
@@ -220,6 +228,7 @@ export function WheelColorPicker({
     onChange,
     onChangeEnd,
   });
+  const resolvedDir = dir ?? (getLocaleDirection(locale) === "rtl" ? "rtl" : undefined);
 
   return (
     <div
@@ -227,6 +236,7 @@ export function WheelColorPicker({
       data-theme={theme}
       data-disabled={disabled ? "true" : undefined}
       aria-disabled={disabled || undefined}
+      dir={resolvedDir}
       className={cn("cp-root cp-wheel-picker", className)}
     >
       <ColorWheel
@@ -319,6 +329,7 @@ export interface CompactColorPickerProps {
   disabled?: boolean;
   theme?: ColorPickerTheme;
   locale?: ColorPickerLocale;
+  dir?: ColorPickerDirection;
   labels?: Partial<ColorPickerLabels>;
   className?: string;
 }
@@ -333,6 +344,7 @@ export function CompactColorPicker({
   disabled = false,
   theme = "neutral",
   locale = "en",
+  dir,
   labels,
   className,
 }: CompactColorPickerProps) {
@@ -344,6 +356,7 @@ export function CompactColorPicker({
     onChangeEnd,
   });
   const t = getLabels(locale, labels);
+  const resolvedDir = dir ?? (getLocaleDirection(locale) === "rtl" ? "rtl" : undefined);
   const [hexInput, setHexInput] = useState(snap.hex);
   const hexFocused = useRef(false);
 
@@ -357,6 +370,7 @@ export function CompactColorPicker({
       data-theme={theme}
       data-disabled={disabled ? "true" : undefined}
       aria-disabled={disabled || undefined}
+      dir={resolvedDir}
       className={cn("cp-root cp-compact", className)}
     >
       <SwatchGrid
@@ -416,6 +430,7 @@ export interface CircleColorPickerProps {
   disabled?: boolean;
   theme?: ColorPickerTheme;
   locale?: ColorPickerLocale;
+  dir?: ColorPickerDirection;
   labels?: Partial<ColorPickerLabels>;
   className?: string;
 }
@@ -431,6 +446,7 @@ export function CircleColorPicker({
   disabled = false,
   theme = "neutral",
   locale = "en",
+  dir,
   labels,
   className,
 }: CircleColorPickerProps) {
@@ -441,6 +457,7 @@ export function CircleColorPicker({
     onChange,
     onChangeEnd,
   });
+  const resolvedDir = dir ?? (getLocaleDirection(locale) === "rtl" ? "rtl" : undefined);
 
   return (
     <div
@@ -448,6 +465,7 @@ export function CircleColorPicker({
       data-theme={theme}
       data-disabled={disabled ? "true" : undefined}
       aria-disabled={disabled || undefined}
+      dir={resolvedDir}
       className={cn("cp-root cp-circle", className)}
     >
       <SwatchGrid
@@ -477,6 +495,7 @@ export interface SwatchesColorPickerProps {
   disabled?: boolean;
   theme?: ColorPickerTheme;
   locale?: ColorPickerLocale;
+  dir?: ColorPickerDirection;
   labels?: Partial<ColorPickerLabels>;
   className?: string;
 }
@@ -491,6 +510,7 @@ export function SwatchesColorPicker({
   disabled = false,
   theme = "neutral",
   locale = "en",
+  dir,
   labels,
   className,
 }: SwatchesColorPickerProps) {
@@ -502,6 +522,7 @@ export function SwatchesColorPicker({
     onChangeEnd,
   });
   const t = getLabels(locale, labels);
+  const resolvedDir = dir ?? (getLocaleDirection(locale) === "rtl" ? "rtl" : undefined);
 
   return (
     <div
@@ -509,6 +530,7 @@ export function SwatchesColorPicker({
       data-theme={theme}
       data-disabled={disabled ? "true" : undefined}
       aria-disabled={disabled || undefined}
+      dir={resolvedDir}
       className={cn("cp-root cp-swatches", className)}
     >
       <div className="cp-swatches-matrix" style={{ "--cp-group-cols": String(groups.length) } as React.CSSProperties}>
@@ -553,6 +575,7 @@ export interface SliderColorPickerProps {
   disabled?: boolean;
   theme?: ColorPickerTheme;
   locale?: ColorPickerLocale;
+  dir?: ColorPickerDirection;
   labels?: Partial<ColorPickerLabels>;
   className?: string;
 }
@@ -566,6 +589,7 @@ export function SliderColorPicker({
   disabled = false,
   theme = "neutral",
   locale = "en",
+  dir,
   labels,
   className,
 }: SliderColorPickerProps) {
@@ -578,6 +602,7 @@ export function SliderColorPicker({
   });
   const swatches = getSliderSwatches(snap.hsva.h);
   const t = getLabels(locale, labels);
+  const resolvedDir = dir ?? (getLocaleDirection(locale) === "rtl" ? "rtl" : undefined);
 
   return (
     <div
@@ -585,6 +610,7 @@ export function SliderColorPicker({
       data-theme={theme}
       data-disabled={disabled ? "true" : undefined}
       aria-disabled={disabled || undefined}
+      dir={resolvedDir}
       className={cn("cp-root cp-slider-picker", className)}
     >
       <HueSlider

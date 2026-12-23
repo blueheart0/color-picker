@@ -2,6 +2,7 @@
 import {
   ColorController,
   type ColorFormat,
+  type ColorPickerDirection,
   type ColorPickerLabels,
   type ColorPickerLocale,
   type ColorPickerTheme,
@@ -9,6 +10,7 @@ import {
   clamp,
   formatSnapshot,
   getLabels,
+  getLocaleDirection,
   isEyeDropperSupported,
   pickWithEyeDropper,
   pointToSV,
@@ -26,6 +28,7 @@ export let disabled = false;
 export let theme: ColorPickerTheme = "neutral";
 export let recentColors: string[] = [];
 export let locale: ColorPickerLocale = "en";
+export let dir: ColorPickerDirection | undefined = undefined;
 export let labels: Partial<ColorPickerLabels> | undefined = undefined;
 export let contrastAgainst: string | undefined = undefined;
 export let name: string | undefined = undefined;
@@ -48,6 +51,7 @@ let dragging = false;
 let hexFocused = false;
 
 $: text = getLabels(locale, labels);
+$: resolvedDir = dir ?? (getLocaleDirection(locale) === "rtl" ? "rtl" : undefined);
 $: valueText = text.describeColor(snap.hsva);
 
 const out = (s: ColorSnapshot) => formatSnapshot(s, outputFormat, enableAlpha);
@@ -68,7 +72,7 @@ $: if (!hexFocused) hexInput = enableAlpha ? snap.hexa : snap.hex;
 $: hsva = snap.hsva;
 $: rgba = snap.rgba;
 $: areaBg = `linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl(${hsva.h} 100% 50%))`;
-$: alphaBg = `linear-gradient(to right,transparent,rgb(${rgba.r} ${rgba.g} ${rgba.b}))`;
+$: alphaBg = `linear-gradient(var(--cp-gradient-dir, to right),transparent,rgb(${rgba.r} ${rgba.g} ${rgba.b}))`;
 
 const channels = ["r", "g", "b"] as const;
 const commitKeys = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"]);
@@ -199,6 +203,7 @@ function useRecent(c: string) {
   data-theme={theme}
   data-disabled={disabled ? "true" : undefined}
   aria-disabled={disabled || undefined}
+  dir={resolvedDir}
   class="cp-root {className}"
 >
   {#if name}

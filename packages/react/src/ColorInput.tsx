@@ -1,5 +1,6 @@
 import {
   type ColorFormat,
+  type ColorPickerDirection,
   type ColorPickerLabels,
   type ColorPickerLocale,
   type ColorPickerTheme,
@@ -8,6 +9,7 @@ import {
   computePopoverPosition,
   formatSnapshot,
   getLabels,
+  getLocaleDirection,
   type PopoverAlign,
   type PopoverSide,
   parseColor,
@@ -39,6 +41,7 @@ export interface ColorInputProps {
   disabled?: boolean;
   theme?: ColorPickerTheme;
   locale?: ColorPickerLocale;
+  dir?: ColorPickerDirection;
   labels?: Partial<ColorPickerLabels>;
   contrastAgainst?: string;
   name?: string;
@@ -64,6 +67,7 @@ export function ColorInput({
   disabled = false,
   theme = "neutral",
   locale = "en",
+  dir,
   labels,
   contrastAgainst,
   name,
@@ -88,6 +92,7 @@ export function ColorInput({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dialogId = useId();
   const t = getLabels(locale, labels);
+  const resolvedDir = dir ?? (getLocaleDirection(locale) === "rtl" ? "rtl" : undefined);
 
   const currentValue = controlledValue ?? innerValue;
   const parsed = currentValue.trim() ? parseColor(currentValue) : null;
@@ -105,14 +110,16 @@ export function ColorInput({
     const anchor = rootRef.current;
     const panelEl = panelRef.current;
     if (!anchor || !panelEl) return;
+    const effectiveDir: ColorPickerDirection =
+      resolvedDir ?? (getComputedStyle(anchor).direction === "rtl" ? "rtl" : "ltr");
     const pos = computePopoverPosition(
       anchor.getBoundingClientRect(),
       { width: panelEl.offsetWidth || 256, height: panelEl.offsetHeight || 280 },
       { width: window.innerWidth, height: window.innerHeight },
-      { side, align },
+      { side, align, dir: effectiveDir },
     );
     setCoords(pos);
-  }, [side, align]);
+  }, [side, align, resolvedDir]);
 
   useLayoutEffect(() => {
     const panelEl = panelRef.current;
@@ -191,6 +198,7 @@ export function ColorInput({
       theme,
       disabled,
       locale,
+      dir: resolvedDir,
       labels,
     };
     switch (variant) {
@@ -212,7 +220,7 @@ export function ColorInput({
   };
 
   return (
-    <div ref={rootRef} data-slot="color-input" className={cn("cp-color-input-root", className)}>
+    <div ref={rootRef} data-slot="color-input" dir={resolvedDir} className={cn("cp-color-input-root", className)}>
       {name && <input type="hidden" name={name} value={currentValue} />}
       <div className="cp-input-group" data-disabled={disabled ? "true" : undefined}>
         <button
@@ -330,6 +338,7 @@ export function ColorInput({
           ref={panelRef}
           id={dialogId}
           role="dialog"
+          dir={resolvedDir}
           aria-label={t.colorPicker}
           data-slot="popover-content"
           data-side={coords.side}

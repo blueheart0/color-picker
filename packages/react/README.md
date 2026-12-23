@@ -3,7 +3,7 @@
 [![npm](https://img.shields.io/npm/v/@blueheart0/color-picker-react?label=npm)](https://www.npmjs.com/package/@blueheart0/color-picker-react)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
 
-shadcn/ui-style React color picker (peer: React 18 / 19). Supports OKLCH and `outputFormat` (`"hex" | "rgb" | "hsl" | "oklch"`), WCAG contrast (`getContrastRatio`/`getContrastReport`, `contrastAgainst`, `ContrastBadge`), EN/KO/JA/ZH `locale` and `labels` overrides, and `onChangeEnd` commit callbacks. Ships a self-contained `styles.css` that automatically bridges shadcn/ui CSS variables (`--popover`, `--background`, `--border`, `--input`, `--ring`, `--radius`) — no Tailwind `@source` setup required.
+shadcn/ui-style React color picker (peer: React 18 / 19). Supports OKLCH and `outputFormat` (`"hex" | "rgb" | "hsl" | "oklch"`), WCAG contrast (`getContrastRatio`/`getContrastReport`, `contrastAgainst`, `ContrastBadge`), EN/KO/JA/ZH/AR (auto-RTL) `locale`, `dir` and `labels` overrides, and `onChangeEnd` commit callbacks. Ships a self-contained `styles.css` that automatically bridges shadcn/ui CSS variables (`--popover`, `--background`, `--border`, `--input`, `--ring`, `--radius`) — no Tailwind `@source` setup required.
 
 Docs, live playground and Storybook: https://blueheart0.github.io/color-picker/
 

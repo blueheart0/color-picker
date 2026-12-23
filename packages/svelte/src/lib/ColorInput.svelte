@@ -5,6 +5,7 @@ let colorInputUid = 0;
 <script lang="ts">
 import {
   type ColorFormat,
+  type ColorPickerDirection,
   type ColorPickerLabels,
   type ColorPickerLocale,
   type ColorPickerTheme,
@@ -12,6 +13,7 @@ import {
   computePopoverPosition,
   formatSnapshot,
   getLabels,
+  getLocaleDirection,
   type PopoverAlign,
   type PopoverSide,
   parseColor,
@@ -38,6 +40,7 @@ export let variant: ColorPickerVariant = "default";
 export let outputFormat: ColorFormat = "hex";
 export let enableAlpha = false;
 export let locale: ColorPickerLocale = "en";
+export let dir: ColorPickerDirection | undefined = undefined;
 export let labels: Partial<ColorPickerLabels> | undefined = undefined;
 export let contrastAgainst: string | undefined = undefined;
 export let theme: ColorPickerTheme = "neutral";
@@ -70,6 +73,7 @@ let copied = false;
 let copyTimer: ReturnType<typeof setTimeout> | undefined;
 
 $: text = getLabels(locale, labels);
+$: resolvedDir = dir ?? (getLocaleDirection(locale) === "rtl" ? "rtl" : undefined);
 $: parsed = value.trim() ? parseColor(value) : null;
 $: isEmpty = !parsed;
 $: pickerValue = parsed ? value : "#336699";
@@ -207,11 +211,13 @@ async function copy() {
 function updatePosition() {
   if (!swatchBtnEl || !panelEl) return;
   const anchor = swatchBtnEl.closest(".cp-input-group") ?? swatchBtnEl;
+  const effectiveDir: ColorPickerDirection =
+    resolvedDir ?? (getComputedStyle(anchor).direction === "rtl" ? "rtl" : "ltr");
   coords = computePopoverPosition(
     anchor.getBoundingClientRect(),
     { width: panelEl.offsetWidth || 256, height: panelEl.offsetHeight || 280 },
     { width: window.innerWidth, height: window.innerHeight },
-    { side, align },
+    { side, align, dir: effectiveDir },
   );
 }
 
@@ -247,7 +253,12 @@ function detachListeners() {
   listenersAttached = false;
 }
 
-async function syncOpenState(isOpen: boolean, _side: PopoverSide, _align: PopoverAlign) {
+async function syncOpenState(
+  isOpen: boolean,
+  _side: PopoverSide,
+  _align: PopoverAlign,
+  _dir: ColorPickerDirection | undefined,
+) {
   if (isOpen) {
     attachListeners();
     await tick();
@@ -257,7 +268,7 @@ async function syncOpenState(isOpen: boolean, _side: PopoverSide, _align: Popove
   }
 }
 
-$: void syncOpenState(open, side, align);
+$: void syncOpenState(open, side, align, resolvedDir);
 
 onDestroy(() => {
   detachListeners();
@@ -269,6 +280,7 @@ onDestroy(() => {
   data-slot="color-input"
   data-theme={theme}
   data-disabled={disabled ? "true" : undefined}
+  dir={resolvedDir}
   class="cp-color-input-root {className}"
 >
   {#if name}
@@ -387,6 +399,7 @@ onDestroy(() => {
       bind:this={panelEl}
       id={dialogId}
       role="dialog"
+      dir={resolvedDir}
       aria-label={text.colorPicker}
       data-slot="popover-content"
       data-side={coords.side}
@@ -403,6 +416,7 @@ onDestroy(() => {
           {theme}
           {disabled}
           {locale}
+          dir={resolvedDir}
           {labels}
           {contrastAgainst}
           on:change={handlePickerChange}
@@ -416,6 +430,7 @@ onDestroy(() => {
           {theme}
           {disabled}
           {locale}
+          dir={resolvedDir}
           {labels}
           on:change={handlePickerChange}
           on:changeEnd={handlePickerChangeEnd}
@@ -428,6 +443,7 @@ onDestroy(() => {
           {theme}
           {disabled}
           {locale}
+          dir={resolvedDir}
           {labels}
           on:change={handlePickerChange}
           on:changeEnd={handlePickerChangeEnd}
@@ -440,6 +456,7 @@ onDestroy(() => {
           {theme}
           {disabled}
           {locale}
+          dir={resolvedDir}
           {labels}
           on:change={handlePickerChange}
           on:changeEnd={handlePickerChangeEnd}
@@ -451,6 +468,7 @@ onDestroy(() => {
           {theme}
           {disabled}
           {locale}
+          dir={resolvedDir}
           {labels}
           on:change={handlePickerChange}
           on:changeEnd={handlePickerChangeEnd}
@@ -463,6 +481,7 @@ onDestroy(() => {
           {theme}
           {disabled}
           {locale}
+          dir={resolvedDir}
           {labels}
           {contrastAgainst}
           on:change={handlePickerChange}
@@ -477,6 +496,7 @@ onDestroy(() => {
           {theme}
           {disabled}
           {locale}
+          dir={resolvedDir}
           {labels}
           {contrastAgainst}
           on:change={handlePickerChange}

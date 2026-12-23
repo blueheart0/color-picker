@@ -1,5 +1,6 @@
 import {
   type ColorFormat,
+  type ColorPickerDirection,
   type ColorPickerLabels,
   type ColorPickerLocale,
   type ColorSnapshot,
@@ -7,6 +8,7 @@ import {
   getContrastColor,
   getContrastReport,
   getLabels,
+  getLocaleDirection,
   type Hsva,
   isSameColor,
   pointToSV,
@@ -270,7 +272,7 @@ export function AlphaSlider({
       className={cn("cp-range cp-range-alpha", className)}
       style={
         {
-          "--cp-alpha-gradient": `linear-gradient(to right,transparent,rgb(${rgba.r} ${rgba.g} ${rgba.b}))`,
+          "--cp-alpha-gradient": `linear-gradient(var(--cp-gradient-dir, to right),transparent,rgb(${rgba.r} ${rgba.g} ${rgba.b}))`,
           "--cp-thumb-color": rgbString,
         } as React.CSSProperties
       }
@@ -395,18 +397,21 @@ export interface ContrastBadgeProps {
   foreground: string;
   background: string;
   locale?: ColorPickerLocale;
+  dir?: ColorPickerDirection;
   labels?: Partial<ColorPickerLabels>;
   className?: string;
 }
 
-export function ContrastBadge({ foreground, background, locale = "en", labels, className }: ContrastBadgeProps) {
+export function ContrastBadge({ foreground, background, locale = "en", dir, labels, className }: ContrastBadgeProps) {
   const report = getContrastReport(foreground, background);
   if (!report) return null;
   const t = getLabels(locale, labels);
+  const resolvedDir = dir ?? (getLocaleDirection(locale) === "rtl" ? "rtl" : undefined);
   return (
     <div
       data-slot="contrast-badge"
       role="status"
+      dir={resolvedDir}
       aria-label={`${t.contrastLabel}: ${report.ratio}:1 (${report.level})`}
       className={cn("cp-contrast-badge", className)}
     >

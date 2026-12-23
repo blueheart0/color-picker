@@ -1,11 +1,13 @@
 import {
   type ColorFormat,
+  type ColorPickerDirection,
   type ColorPickerLabels,
   type ColorPickerLocale,
   type ColorPickerTheme,
   type ColorSnapshot,
   clamp,
   getLabels,
+  getLocaleDirection,
   pickWithEyeDropper,
   stepChannelFromKey,
 } from "@blueheart0/color-picker-core";
@@ -28,6 +30,7 @@ export interface ColorPickerProps {
   disabled?: boolean;
   theme?: ColorPickerTheme;
   locale?: ColorPickerLocale;
+  dir?: ColorPickerDirection;
   labels?: Partial<ColorPickerLabels>;
   contrastAgainst?: string;
   name?: string;
@@ -48,6 +51,7 @@ export function ColorPicker({
   disabled = false,
   theme = "neutral",
   locale = "en",
+  dir,
   labels,
   contrastAgainst,
   name,
@@ -66,6 +70,7 @@ export function ColorPicker({
     onRecentColorsChange,
   });
   const t = getLabels(locale, labels);
+  const resolvedDir = dir ?? (getLocaleDirection(locale) === "rtl" ? "rtl" : undefined);
   const formattedValue = out(snap);
   const [hexInput, setHexInput] = useState(enableAlpha ? snap.hexa : snap.hex);
   const hexFocused = useRef(false);
@@ -83,6 +88,7 @@ export function ColorPicker({
       data-theme={theme}
       data-disabled={disabled ? "true" : undefined}
       aria-disabled={disabled || undefined}
+      dir={resolvedDir}
       className={cn("cp-root", className)}
     >
       {name && <input type="hidden" name={name} value={formattedValue} />}

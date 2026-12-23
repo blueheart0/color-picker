@@ -44,8 +44,13 @@ const meta = {
     },
     locale: {
       control: "inline-radio",
-      options: ["en", "ko", "ja", "zh"],
-      description: "Built-in ARIA labels & screen-reader color descriptions (EN/KO/JA/ZH).",
+      options: ["en", "ko", "ja", "zh", "ar"],
+      description: "Built-in ARIA labels & screen-reader color descriptions (EN/KO/JA/ZH/AR; AR auto-enables RTL).",
+    },
+    dir: {
+      control: "inline-radio",
+      options: ["ltr", "rtl"],
+      description: 'Explicit text/layout direction override (defaults to RTL for `locale="ar"`).',
     },
     contrastAgainst: { control: "color", description: "Renders a real-time WCAG contrast badge against this color." },
     name: { control: "text", description: "Hidden form input name." },
@@ -211,5 +216,12 @@ export const KoreanLocale: Story = {
   render: () => {
     const [color, setColor] = useState("#6366F1");
     return <WheelColorPicker value={color} onChange={setColor} locale="ko" enableAlpha contrastAgainst="#FFFFFF" />;
+  },
+};
+
+export const ArabicRtlLocale: Story = {
+  render: () => {
+    const [color, setColor] = useState("#10B981CC");
+    return <ChromeColorPicker value={color} onChange={setColor} locale="ar" enableAlpha contrastAgainst="#FFFFFF" />;
   },
 };

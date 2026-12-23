@@ -20,7 +20,7 @@ const dispatch = createEventDispatcher<{
 const commitKeys = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"]);
 
 $: text = getLabels(locale, labels);
-$: alphaBg = `linear-gradient(to right,transparent,rgb(${rgba.r} ${rgba.g} ${rgba.b}))`;
+$: alphaBg = `linear-gradient(var(--cp-gradient-dir, to right),transparent,rgb(${rgba.r} ${rgba.g} ${rgba.b}))`;
 
 function onInput(e: Event) {
   dispatch("change", Number((e.target as HTMLInputElement).value) / 100);

@@ -3,11 +3,13 @@ import {
   CIRCLE_PALETTE,
   ColorController,
   type ColorFormat,
+  type ColorPickerDirection,
   type ColorPickerLabels,
   type ColorPickerLocale,
   type ColorPickerTheme,
   type ColorSnapshot,
   formatSnapshot,
+  getLocaleDirection,
 } from "@blueheart0/color-picker-core";
 import { createEventDispatcher, onDestroy } from "svelte";
 import SwatchGrid from "./SwatchGrid.svelte";
@@ -19,6 +21,7 @@ export let outputFormat: ColorFormat = "hex";
 export let disabled = false;
 export let theme: ColorPickerTheme = "neutral";
 export let locale: ColorPickerLocale = "en";
+export let dir: ColorPickerDirection | undefined = undefined;
 export let labels: Partial<ColorPickerLabels> | undefined = undefined;
 export let onChangeEnd: ((value: string) => void) | undefined = undefined;
 let className = "";
@@ -41,6 +44,7 @@ const off = controller.subscribe((s) => {
 
 onDestroy(off);
 
+$: resolvedDir = dir ?? (getLocaleDirection(locale) === "rtl" ? "rtl" : undefined);
 $: if (value.toUpperCase() !== emitted.toUpperCase()) controller.setColor(value);
 
 function commit() {
@@ -57,6 +61,7 @@ function commit() {
   data-theme={theme}
   data-disabled={disabled ? "true" : undefined}
   aria-disabled={disabled || undefined}
+  dir={resolvedDir}
   class="cp-root cp-circle {className}"
 >
   <SwatchGrid

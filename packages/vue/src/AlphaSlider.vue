@@ -27,7 +27,8 @@ const COMMIT_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", 
 const l = computed(() => getLabels(props.locale, props.labels));
 
 const alphaBg = computed(
-  () => `linear-gradient(to right,transparent,rgb(${props.rgba.r} ${props.rgba.g} ${props.rgba.b}))`,
+  () =>
+    `linear-gradient(var(--cp-gradient-dir, to right),transparent,rgb(${props.rgba.r} ${props.rgba.g} ${props.rgba.b}))`,
 );
 
 function onInput(e: Event) {

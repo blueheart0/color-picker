@@ -2,11 +2,14 @@
 import {
   CIRCLE_PALETTE,
   type ColorFormat,
+  type ColorPickerDirection,
   type ColorPickerLabels,
   type ColorPickerLocale,
   type ColorPickerTheme,
   type ColorSnapshot,
+  getLocaleDirection,
 } from "@blueheart0/color-picker-core";
+import { computed } from "vue";
 import SwatchGrid from "./SwatchGrid.vue";
 import { useColorController } from "./useColorController";
 
@@ -20,6 +23,7 @@ const props = withDefaults(
     disabled?: boolean;
     theme?: ColorPickerTheme;
     locale?: ColorPickerLocale;
+    dir?: ColorPickerDirection;
     labels?: Partial<ColorPickerLabels>;
   }>(),
   {
@@ -31,6 +35,7 @@ const props = withDefaults(
     disabled: false,
     theme: "neutral",
     locale: "en",
+    dir: undefined,
     labels: undefined,
   },
 );
@@ -40,6 +45,8 @@ const emit = defineEmits<{
   change: [value: string];
   changeEnd: [value: string, snapshot: ColorSnapshot];
 }>();
+
+const resolvedDir = computed(() => props.dir ?? (getLocaleDirection(props.locale) === "rtl" ? "rtl" : undefined));
 
 const { controller, snap, commitColor } = useColorController({
   modelValue: () => props.modelValue,
@@ -66,6 +73,7 @@ function onSelect(c: string) {
     :data-theme="theme"
     :data-disabled="disabled ? 'true' : undefined"
     :aria-disabled="disabled || undefined"
+    :dir="resolvedDir"
     class="cp-root cp-circle"
   >
     <SwatchGrid

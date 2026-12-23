@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import {
+  type ColorPickerDirection,
   type ColorPickerLabels,
   type ColorPickerLocale,
   getContrastReport,
   getLabels,
+  getLocaleDirection,
 } from "@blueheart0/color-picker-core";
 import { computed } from "vue";
 
@@ -12,15 +14,18 @@ const props = withDefaults(
     foreground: string;
     background: string;
     locale?: ColorPickerLocale;
+    dir?: ColorPickerDirection;
     labels?: Partial<ColorPickerLabels>;
   }>(),
   {
     locale: "en",
+    dir: undefined,
     labels: undefined,
   },
 );
 
 const l = computed(() => getLabels(props.locale, props.labels));
+const resolvedDir = computed(() => props.dir ?? (getLocaleDirection(props.locale) === "rtl" ? "rtl" : undefined));
 const report = computed(() => getContrastReport(props.foreground, props.background));
 </script>
 
@@ -29,6 +34,7 @@ const report = computed(() => getContrastReport(props.foreground, props.backgrou
     v-if="report"
     data-slot="contrast-badge"
     role="status"
+    :dir="resolvedDir"
     class="cp-contrast-badge"
     :aria-label="`${l.contrastLabel}: ${report.ratio.toFixed(2)}:1 (${report.level})`"
   >

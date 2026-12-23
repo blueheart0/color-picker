@@ -101,6 +101,7 @@
 
 .cp-area {
   position: relative;
+  direction: ltr;
   width: 100%;
   height: 9rem;
   border-radius: calc(var(--cp-radius) - 2px);
@@ -139,8 +140,10 @@
   box-shadow: inset 0 0 0 1px var(--cp-inset-border);
 }
 
-.cp-range-hue {
-  background-image: linear-gradient(
+/* Inherit slider gradient direction from the nearest [dir] ancestor (avoids :dir() lowering quirks in bundlers). */
+:where([dir="ltr"]) {
+  --cp-gradient-dir: to right;
+  --cp-hue-gradient: linear-gradient(
     to right,
     #ff0000 0%,
     #ffff00 16.67%,
@@ -150,11 +153,43 @@
     #ff00ff 83.33%,
     #ff0000 100%
   );
+  --cp-alpha-fallback: linear-gradient(to right, transparent, #000);
+}
+
+:where([dir="rtl"]) {
+  --cp-gradient-dir: to left;
+  --cp-hue-gradient: linear-gradient(
+    to left,
+    #ff0000 0%,
+    #ffff00 16.67%,
+    #00ff00 33.33%,
+    #00ffff 50%,
+    #0000ff 66.67%,
+    #ff00ff 83.33%,
+    #ff0000 100%
+  );
+  --cp-alpha-fallback: linear-gradient(to left, transparent, #000);
+}
+
+.cp-range-hue {
+  background-image: var(
+    --cp-hue-gradient,
+    linear-gradient(
+      to right,
+      #ff0000 0%,
+      #ffff00 16.67%,
+      #00ff00 33.33%,
+      #00ffff 50%,
+      #0000ff 66.67%,
+      #ff00ff 83.33%,
+      #ff0000 100%
+    )
+  );
 }
 
 .cp-range-alpha {
   background-image:
-    var(--cp-alpha-gradient, linear-gradient(to right, transparent, #000)),
+    var(--cp-alpha-gradient, var(--cp-alpha-fallback, linear-gradient(to right, transparent, #000))),
     repeating-conic-gradient(var(--cp-checker-a) 0% 25%, var(--cp-checker-b) 0% 50%);
   background-size:
     100% 100%,
@@ -256,6 +291,8 @@
 }
 
 .cp-hex-input {
+  direction: ltr;
+  unicode-bidi: isolate;
   height: 2rem;
   width: 100%;
   min-width: 0;
@@ -271,6 +308,7 @@
 }
 
 .cp-channels {
+  direction: ltr;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.5rem;
@@ -294,6 +332,8 @@
 }
 
 .cp-number-input {
+  direction: ltr;
+  unicode-bidi: isolate;
   height: 2rem;
   width: 100%;
   margin: 0;
@@ -646,8 +686,13 @@
   background-position: 50% 50%;
 }
 
+.cp-popover-trigger > span:not(.cp-popover-trigger-swatch) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
 .cp-popover-chevron {
-  margin-left: 0.125rem;
+  margin-inline-start: 0.125rem;
   color: var(--cp-muted-fg);
   flex-shrink: 0;
 }
@@ -691,6 +736,7 @@
 
 .cp-wheel {
   position: relative;
+  direction: ltr;
   width: 12.5rem;
   height: 12.5rem;
   flex-shrink: 0;
@@ -809,6 +855,9 @@
 }
 
 .cp-input-field {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: left;
   flex: 1;
   min-width: 0;
   height: 100%;
@@ -887,6 +936,8 @@
 }
 
 .cp-contrast-ratio {
+  direction: ltr;
+  unicode-bidi: isolate;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-variant-numeric: tabular-nums;
   color: var(--cp-fg);

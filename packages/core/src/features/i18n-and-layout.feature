@@ -1,9 +1,9 @@
 Feature: Localization, color descriptions, palettes, popover layout, and extras
-  EN/KO/JA/ZH label resolution, screen-reader color descriptions, slider swatches, popover collision flipping, and EyeDropper/recents helpers.
+  EN/KO/JA/ZH/AR (RTL) label resolution, screen-reader color descriptions, slider swatches, popover collision flipping, and EyeDropper/recents helpers.
 
-  Scenario: Resolving EN, KO, JA, and ZH labels with custom overrides
-    When resolving labels for English, Korean, Japanese, Chinese, unknown fallback, and partial overrides
-    Then localized labels and formatter helpers match the selected locale
+  Scenario: Resolving EN, KO, JA, ZH, and AR labels with RTL direction and custom overrides
+    When resolving labels for English, Korean, Japanese, Chinese, Arabic, unknown fallback, and partial overrides
+    Then localized labels, locale directions, and formatter helpers match the selected locale
 
   Scenario: Describing colors for screen readers across achromatic, chromatic, modifier, and alpha cases
     When describing black, white, grays, chromatic modifiers, and translucent colors across all supported locales

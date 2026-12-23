@@ -2,6 +2,7 @@
 import {
   ColorController,
   type ColorFormat,
+  type ColorPickerDirection,
   type ColorPickerLabels,
   type ColorPickerLocale,
   type ColorPickerTheme,
@@ -9,6 +10,7 @@ import {
   clamp,
   formatSnapshot,
   getLabels,
+  getLocaleDirection,
   isEyeDropperSupported,
   pickWithEyeDropper,
   pointToSV,
@@ -29,6 +31,7 @@ const props = withDefaults(
     theme?: ColorPickerTheme;
     recentColors?: string[];
     locale?: ColorPickerLocale;
+    dir?: ColorPickerDirection;
     labels?: Partial<ColorPickerLabels>;
     contrastAgainst?: string;
     name?: string;
@@ -42,6 +45,7 @@ const props = withDefaults(
     theme: "neutral",
     recentColors: () => [],
     locale: "en",
+    dir: undefined,
     labels: undefined,
     contrastAgainst: undefined,
     name: undefined,
@@ -55,6 +59,7 @@ const emit = defineEmits<{
 }>();
 
 const l = computed(() => getLabels(props.locale, props.labels));
+const resolvedDir = computed(() => props.dir ?? (getLocaleDirection(props.locale) === "rtl" ? "rtl" : undefined));
 const controller = new ColorController(props.modelValue ?? props.defaultValue);
 const snap = shallowRef<ColorSnapshot>(controller.snapshot);
 const hexInput = ref("");
@@ -101,7 +106,8 @@ const areaBg = computed(
   () => `linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl(${hsva.value.h} 100% 50%))`,
 );
 const alphaBg = computed(
-  () => `linear-gradient(to right,transparent,rgb(${rgba.value.r} ${rgba.value.g} ${rgba.value.b}))`,
+  () =>
+    `linear-gradient(var(--cp-gradient-dir, to right),transparent,rgb(${rgba.value.r} ${rgba.value.g} ${rgba.value.b}))`,
 );
 
 function push(): string {
@@ -231,6 +237,7 @@ function useRecent(c: string) {
     :data-theme="theme"
     :data-disabled="disabled ? 'true' : undefined"
     :aria-disabled="disabled || undefined"
+    :dir="resolvedDir"
     class="cp-root"
   >
     <input v-if="name" type="hidden" :name="name" :value="currentOutput" />

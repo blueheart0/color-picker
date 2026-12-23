@@ -5,12 +5,14 @@ let popoverUid = 0;
 <script lang="ts">
 import {
   type ColorFormat,
+  type ColorPickerDirection,
   type ColorPickerLabels,
   type ColorPickerLocale,
   type ColorPickerTheme,
   type ColorPickerVariant,
   computePopoverPosition,
   getLabels,
+  getLocaleDirection,
   type PopoverAlign,
   type PopoverSide,
   type SwatchGroup,
@@ -37,6 +39,7 @@ export let colors: readonly string[] | undefined = undefined;
 export let groups: readonly SwatchGroup[] | undefined = undefined;
 export let recentColors: string[] = [];
 export let locale: ColorPickerLocale = "en";
+export let dir: ColorPickerDirection | undefined = undefined;
 export let labels: Partial<ColorPickerLabels> | undefined = undefined;
 export let contrastAgainst: string | undefined = undefined;
 export let triggerLabel: string | undefined = undefined;
@@ -58,6 +61,7 @@ let coords = { top: 0, left: 0, side };
 let listenersAttached = false;
 
 $: text = getLabels(locale, labels);
+$: resolvedDir = dir ?? (getLocaleDirection(locale) === "rtl" ? "rtl" : undefined);
 $: resolvedTriggerLabel = triggerLabel ?? text.openPicker;
 
 function popoverManual(node: HTMLElement) {
@@ -104,11 +108,13 @@ function handleChangeEnd(e: CustomEvent<string>) {
 
 function updatePosition() {
   if (!triggerEl || !panelEl) return;
+  const effectiveDir: ColorPickerDirection =
+    resolvedDir ?? (getComputedStyle(triggerEl).direction === "rtl" ? "rtl" : "ltr");
   coords = computePopoverPosition(
     triggerEl.getBoundingClientRect(),
     { width: panelEl.offsetWidth || 256, height: panelEl.offsetHeight || 280 },
     { width: window.innerWidth, height: window.innerHeight },
-    { side, align },
+    { side, align, dir: effectiveDir },
   );
 }
 
@@ -144,7 +150,12 @@ function detachListeners() {
   listenersAttached = false;
 }
 
-async function syncOpenState(isOpen: boolean, _side: PopoverSide, _align: PopoverAlign) {
+async function syncOpenState(
+  isOpen: boolean,
+  _side: PopoverSide,
+  _align: PopoverAlign,
+  _dir: ColorPickerDirection | undefined,
+) {
   if (isOpen) {
     attachListeners();
     await tick();
@@ -154,12 +165,12 @@ async function syncOpenState(isOpen: boolean, _side: PopoverSide, _align: Popove
   }
 }
 
-$: void syncOpenState(open, side, align);
+$: void syncOpenState(open, side, align, resolvedDir);
 
 onDestroy(detachListeners);
 </script>
 
-<div class="cp-popover-root {className}">
+<div dir={resolvedDir} class="cp-popover-root {className}">
   <button
     bind:this={triggerEl}
     type="button"
@@ -197,6 +208,7 @@ onDestroy(detachListeners);
       bind:this={panelEl}
       id={dialogId}
       role="dialog"
+      dir={resolvedDir}
       aria-label={resolvedTriggerLabel}
       data-slot="popover-content"
       data-side={coords.side}
@@ -215,6 +227,7 @@ onDestroy(detachListeners);
           {theme}
           {disabled}
           {locale}
+          dir={resolvedDir}
           {labels}
           {contrastAgainst}
           on:change={handleChange}
@@ -228,6 +241,7 @@ onDestroy(detachListeners);
           {theme}
           {disabled}
           {locale}
+          dir={resolvedDir}
           {labels}
           on:change={handleChange}
           on:changeEnd={handleChangeEnd}
@@ -240,6 +254,7 @@ onDestroy(detachListeners);
           {theme}
           {disabled}
           {locale}
+          dir={resolvedDir}
           {labels}
           on:change={handleChange}
           on:changeEnd={handleChangeEnd}
@@ -252,6 +267,7 @@ onDestroy(detachListeners);
           {theme}
           {disabled}
           {locale}
+          dir={resolvedDir}
           {labels}
           on:change={handleChange}
           on:changeEnd={handleChangeEnd}
@@ -263,6 +279,7 @@ onDestroy(detachListeners);
           {theme}
           {disabled}
           {locale}
+          dir={resolvedDir}
           {labels}
           on:change={handleChange}
           on:changeEnd={handleChangeEnd}
@@ -275,6 +292,7 @@ onDestroy(detachListeners);
           {theme}
           {disabled}
           {locale}
+          dir={resolvedDir}
           {labels}
           {contrastAgainst}
           on:change={handleChange}
@@ -289,6 +307,7 @@ onDestroy(detachListeners);
           {theme}
           {disabled}
           {locale}
+          dir={resolvedDir}
           {labels}
           {contrastAgainst}
           on:change={handleChange}

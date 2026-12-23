@@ -1,5 +1,6 @@
 import {
   type ColorFormat,
+  type ColorPickerDirection,
   type ColorPickerLabels,
   type ColorPickerLocale,
   type ColorPickerTheme,
@@ -7,6 +8,7 @@ import {
   type ColorSnapshot,
   computePopoverPosition,
   getLabels,
+  getLocaleDirection,
   type PopoverAlign,
   type PopoverSide,
   type SwatchGroup,
@@ -38,6 +40,7 @@ export interface ColorPickerPopoverProps {
   disabled?: boolean;
   theme?: ColorPickerTheme;
   locale?: ColorPickerLocale;
+  dir?: ColorPickerDirection;
   labels?: Partial<ColorPickerLabels>;
   contrastAgainst?: string;
   recentColors?: string[];
@@ -65,6 +68,7 @@ export function ColorPickerPopover({
   disabled = false,
   theme = "neutral",
   locale = "en",
+  dir,
   labels,
   contrastAgainst,
   recentColors = [],
@@ -84,6 +88,7 @@ export function ColorPickerPopover({
   const panelRef = useRef<HTMLDivElement>(null);
   const dialogId = useId();
   const t = getLabels(locale, labels);
+  const resolvedDir = dir ?? (getLocaleDirection(locale) === "rtl" ? "rtl" : undefined);
   const label = triggerLabel ?? t.openPicker;
 
   const currentValue = controlledValue ?? innerValue;
@@ -107,14 +112,16 @@ export function ColorPickerPopover({
     const triggerEl = triggerRef.current;
     const panelEl = panelRef.current;
     if (!triggerEl || !panelEl) return;
+    const effectiveDir: ColorPickerDirection =
+      resolvedDir ?? (getComputedStyle(triggerEl).direction === "rtl" ? "rtl" : "ltr");
     const pos = computePopoverPosition(
       triggerEl.getBoundingClientRect(),
       { width: panelEl.offsetWidth || 256, height: panelEl.offsetHeight || 280 },
       { width: window.innerWidth, height: window.innerHeight },
-      { side, align },
+      { side, align, dir: effectiveDir },
     );
     setCoords(pos);
-  }, [side, align]);
+  }, [side, align, resolvedDir]);
 
   useLayoutEffect(() => {
     const panelEl = panelRef.current;
@@ -175,6 +182,7 @@ export function ColorPickerPopover({
       theme,
       disabled,
       locale,
+      dir: resolvedDir,
       labels,
     };
     switch (variant) {
@@ -204,7 +212,7 @@ export function ColorPickerPopover({
   };
 
   return (
-    <div className={cn("cp-popover-root", className)}>
+    <div dir={resolvedDir} className={cn("cp-popover-root", className)}>
       <button
         ref={triggerRef}
         type="button"
@@ -242,6 +250,7 @@ export function ColorPickerPopover({
           ref={panelRef}
           id={dialogId}
           role="dialog"
+          dir={resolvedDir}
           aria-label={label}
           data-slot="popover-content"
           data-side={coords.side}

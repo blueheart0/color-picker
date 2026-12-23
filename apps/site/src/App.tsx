@@ -15,6 +15,7 @@ import {
   formatHsl,
   formatOklch,
   formatRgb,
+  getLocaleDirection,
   HueSlider,
   parseColor,
   rgbaToHex,
@@ -33,7 +34,7 @@ type SnippetTab = "react" | "vue" | "svelte" | "core";
 type ShowcaseVariant = ColorPickerVariant | "color-input" | "popover" | "custom";
 
 const THEMES: readonly ColorPickerTheme[] = ["neutral", "ocean", "emerald", "amber", "rose"];
-const LOCALES: readonly ColorPickerLocale[] = ["en", "ko", "ja", "zh"];
+const LOCALES: readonly ColorPickerLocale[] = ["en", "ko", "ja", "zh", "ar"];
 const VARIANTS: readonly { id: ShowcaseVariant; label: string; story: string }[] = [
   { id: "default", label: "Default", story: "colorpicker--default" },
   { id: "chrome", label: "Chrome", story: "colorpicker--chrome" },
@@ -50,7 +51,7 @@ const SWATCHES = ["#336699", "#7C3AED", "#10B981", "#F59E0B", "#EF4444", "#11182
 
 const COPY = {
   en: {
-    lead: "A shadcn-style color picker toolkit: 8 ready-made layouts including Wheel & ColorInput, 8 composable primitives, OKLCH, WCAG contrast, EN/KO/JA/ZH i18n, and Popover across React, Vue 3 and Svelte.",
+    lead: "A shadcn-style color picker toolkit: 8 ready-made layouts including Wheel & ColorInput, 8 composable primitives, OKLCH, WCAG contrast, EN/KO/JA/ZH/AR (RTL) i18n, and Popover across React, Vue 3 and Svelte.",
     nav: { playground: "Playground", variants: "Variants", api: "API", theming: "Theming" },
     scheme: { light: "Light", system: "System", dark: "Dark" },
     toggleLang: "한국어",
@@ -91,7 +92,7 @@ const COPY = {
     footer: "MIT License © blueheart0",
   },
   ko: {
-    lead: "단일 코어 위에 Wheel·ColorInput 포함 8종 완성형 피커, 8종 조합형 프리미티브, OKLCH, WCAG 대비 배지, EN/KO/JA/ZH i18n, 팝오버를 담은 React · Vue 3 · Svelte shadcn 스타일 컬러 피커 툴킷입니다.",
+    lead: "단일 코어 위에 Wheel·ColorInput 포함 8종 완성형 피커, 8종 조합형 프리미티브, OKLCH, WCAG 대비 배지, EN/KO/JA/ZH/AR(RTL) i18n, 팝오버를 담은 React · Vue 3 · Svelte shadcn 스타일 컬러 피커 툴킷입니다.",
     nav: { playground: "플레이그라운드", variants: "변형 목록", api: "API", theming: "테마" },
     scheme: { light: "라이트", system: "시스템", dark: "다크" },
     toggleLang: "English",
@@ -168,7 +169,12 @@ function CustomComposedDemo({
   }, [value, controller]);
 
   return (
-    <div className="cp-root" data-theme={theme} data-disabled={disabled ? "true" : undefined}>
+    <div
+      className="cp-root"
+      data-theme={theme}
+      data-disabled={disabled ? "true" : undefined}
+      dir={getLocaleDirection(locale) === "rtl" ? "rtl" : undefined}
+    >
       <ColorArea
         hsva={snap.hsva}
         hex={snap.hex}
@@ -1043,18 +1049,19 @@ import "@blueheart0/color-picker-react/styles.css";`}</code>
                 </tr>
                 <tr>
                   <td>
-                    <code>locale</code> / <code>labels</code>
+                    <code>locale</code> / <code>dir</code> / <code>labels</code>
                   </td>
                   <td>
-                    <code>"en" | "ko" | "ja" | "zh"</code> / <code>Partial&lt;ColorPickerLabels&gt;</code>
+                    <code>"en" | "ko" | "ja" | "zh" | "ar"</code> / <code>"ltr" | "rtl"</code> /{" "}
+                    <code>Partial&lt;ColorPickerLabels&gt;</code>
                   </td>
                   <td>
                     <code>"en"</code>
                   </td>
                   <td>
                     {lang === "ko"
-                      ? "내장 영/한/일/중 ARIA 라벨(모든 숫자 채널 포함) 및 스크린 리더 색상 설명"
-                      : "Built-in EN/KO/JA/ZH ARIA labels (all numeric channels) & screen-reader color descriptions."}
+                      ? "내장 영/한/일/중/아랍어(자동 RTL) ARIA 라벨, 방향(dir) 제어 및 스크린 리더 색상 설명"
+                      : "Built-in EN/KO/JA/ZH/AR (auto-RTL) ARIA labels, direction override & screen-reader color descriptions."}
                   </td>
                 </tr>
                 <tr>

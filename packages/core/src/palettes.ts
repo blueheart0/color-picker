@@ -1,4 +1,5 @@
 import { clamp, hsvToRgb, rgbaToHex } from "./convert";
+import type { ColorPickerDirection } from "./i18n";
 
 export type ColorPickerVariant = "default" | "chrome" | "compact" | "circle" | "swatches" | "slider" | "wheel";
 export type PopoverSide = "bottom" | "top";
@@ -95,6 +96,7 @@ export interface RectLike {
 export interface PopoverPositionOptions {
   side?: PopoverSide;
   align?: PopoverAlign;
+  dir?: ColorPickerDirection;
   sideOffset?: number;
   collisionPadding?: number;
 }
@@ -119,9 +121,10 @@ export function computePopoverPosition(
   else if (preferredSide === "top" && !fitsTop && fitsBottom) side = "bottom";
 
   const rawTop = side === "bottom" ? trigger.bottom + offset : trigger.top - offset - panel.height;
-  let rawLeft = trigger.left;
+  const isRtl = options.dir === "rtl";
+  let rawLeft = isRtl ? trigger.right - panel.width : trigger.left;
   if (align === "center") rawLeft = trigger.left + (trigger.width - panel.width) / 2;
-  else if (align === "end") rawLeft = trigger.right - panel.width;
+  else if (align === "end") rawLeft = isRtl ? trigger.left : trigger.right - panel.width;
 
   const maxLeft = Math.max(pad, viewport.width - panel.width - pad);
   const maxTop = Math.max(pad, viewport.height - panel.height - pad);

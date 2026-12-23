@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import type {
-  ColorFormat,
-  ColorPickerLabels,
-  ColorPickerLocale,
-  ColorPickerTheme,
-  ColorSnapshot,
+import {
+  type ColorFormat,
+  type ColorPickerDirection,
+  type ColorPickerLabels,
+  type ColorPickerLocale,
+  type ColorPickerTheme,
+  type ColorSnapshot,
+  getLocaleDirection,
 } from "@blueheart0/color-picker-core";
+import { computed } from "vue";
 import AlphaSlider from "./AlphaSlider.vue";
 import ColorArea from "./ColorArea.vue";
 import ColorFormatInput from "./ColorFormatInput.vue";
@@ -23,6 +26,7 @@ const props = withDefaults(
     disabled?: boolean;
     theme?: ColorPickerTheme;
     locale?: ColorPickerLocale;
+    dir?: ColorPickerDirection;
     labels?: Partial<ColorPickerLabels>;
     contrastAgainst?: string;
   }>(),
@@ -35,6 +39,7 @@ const props = withDefaults(
     disabled: false,
     theme: "neutral",
     locale: "en",
+    dir: undefined,
     labels: undefined,
     contrastAgainst: undefined,
   },
@@ -45,6 +50,8 @@ const emit = defineEmits<{
   change: [value: string];
   changeEnd: [value: string, snapshot: ColorSnapshot];
 }>();
+
+const resolvedDir = computed(() => props.dir ?? (getLocaleDirection(props.locale) === "rtl" ? "rtl" : undefined));
 
 const { controller, snap, emitColor, commitColor } = useColorController({
   modelValue: () => props.modelValue,
@@ -101,6 +108,7 @@ function onOklchChange(l: number, c: number, h: number) {
     :data-theme="theme"
     :data-disabled="disabled ? 'true' : undefined"
     :aria-disabled="disabled || undefined"
+    :dir="resolvedDir"
     class="cp-root cp-wheel-picker"
   >
     <ColorWheel
