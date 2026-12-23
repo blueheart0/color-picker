@@ -303,7 +303,7 @@ onBeforeUnmount(() => {
       <button
         ref="swatchBtnRef"
         type="button"
-        data-slot="color-input-swatch"
+        data-slot="color-input-trigger"
         aria-haspopup="dialog"
         :aria-expanded="isOpen"
         :aria-controls="isOpen ? dialogId : undefined"

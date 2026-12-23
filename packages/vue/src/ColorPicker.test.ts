@@ -4,11 +4,14 @@ import { describe, expect, it } from "vitest";
 import {
   ChromeColorPicker,
   CircleColorPicker,
+  ColorInput,
   ColorPicker,
   ColorPickerPopover,
   CompactColorPicker,
+  ContrastBadge,
   SliderColorPicker,
   SwatchesColorPicker,
+  WheelColorPicker,
 } from "./index";
 
 const last = <T>(arr: T[] | undefined): T | undefined => (arr && arr.length > 0 ? arr[arr.length - 1] : undefined);
@@ -48,6 +51,22 @@ describe("ColorPicker (Vue)", () => {
     expect((input.element as HTMLInputElement).value).toBe("#ABCDEF");
   });
 
+  it("supports Shift+ArrowUp numeric channel stepping, name hidden input, and Korean locale", async () => {
+    const wrapper = mount(ColorPicker, {
+      attachTo: document.body,
+      props: { defaultValue: "#336699", name: "brand", locale: "ko" },
+    });
+    expect(wrapper.find('input[type="hidden"][name="brand"]').attributes("value")).toBe("#336699");
+    expect(wrapper.find('[data-slot="hue-slider"]').attributes("aria-label")).toBe("색상");
+
+    const rInput = wrapper.find('[data-slot="channel-r"]');
+    await rInput.trigger("keydown", { key: "ArrowUp", shiftKey: true });
+    expect(Number((rInput.element as HTMLInputElement).value)).toBeGreaterThanOrEqual(60);
+    expect(wrapper.emitted("change")?.length).toBeGreaterThan(0);
+    expect(wrapper.emitted("changeEnd")?.length).toBeGreaterThan(0);
+    wrapper.unmount();
+  });
+
   it("updates recentColors when clicking a swatch and supports theme/disabled", async () => {
     const wrapper = mount(ColorPicker, {
       props: { modelValue: "#336699", theme: "emerald", recentColors: ["#7CC800"] },
@@ -61,7 +80,7 @@ describe("ColorPicker (Vue)", () => {
 });
 
 describe("ColorPicker variants & popover (Vue)", () => {
-  it("ChromeColorPicker toggles HEX -> RGB -> HSL and passes axe", async () => {
+  it("ChromeColorPicker toggles HEX -> RGB -> HSL -> OKLCH and passes axe", async () => {
     const wrapper = mount(ChromeColorPicker, {
       attachTo: document.body,
       props: { modelValue: "#FF0000", enableAlpha: true },
@@ -72,10 +91,58 @@ describe("ColorPicker variants & popover (Vue)", () => {
     expect(wrapper.find('[data-slot="channel-r"]').exists()).toBe(true);
     await toggle.trigger("click");
     expect(wrapper.find('[data-slot="channel-h"]').exists()).toBe(true);
+    await toggle.trigger("click");
+    expect(wrapper.find('[data-slot="format-bar"]').attributes("data-format")).toBe("oklch");
+    expect(wrapper.find('[data-slot="channel-l"]').exists()).toBe(true);
+    expect(wrapper.find('[data-slot="channel-c"]').exists()).toBe(true);
+    expect(wrapper.find('[data-slot="channel-h"]').exists()).toBe(true);
 
     const results = await axe.run(wrapper.element);
     expect(results.violations).toEqual([]);
     wrapper.unmount();
+  });
+
+  it("WheelColorPicker, ContrastBadge, and ColorInput render and pass axe checks", async () => {
+    const wheelWrapper = mount(WheelColorPicker, {
+      attachTo: document.body,
+      props: { defaultValue: "#3B82F6", contrastAgainst: "#FFFFFF" },
+    });
+    expect(wheelWrapper.find('[data-slot="wheel-color-picker"]').exists()).toBe(true);
+    expect(wheelWrapper.find('[data-slot="contrast-badge"]').exists()).toBe(true);
+
+    const wheel = wheelWrapper.find('[role="slider"][aria-label="Hue wheel"]');
+    await wheel.trigger("keydown", { key: "ArrowRight", shiftKey: true });
+    expect(wheelWrapper.emitted("changeEnd")?.length).toBeGreaterThan(0);
+    expect((await axe.run(wheelWrapper.element)).violations).toEqual([]);
+    wheelWrapper.unmount();
+
+    const badgeWrapper = mount(ContrastBadge, {
+      attachTo: document.body,
+      props: { foreground: "#111827", background: "#FFFFFF" },
+    });
+    expect(badgeWrapper.find(".cp-contrast-pill").attributes("data-pass")).toBe("true");
+    expect(badgeWrapper.find(".cp-contrast-pill").text().trim()).toBe("AAA");
+    expect((await axe.run(badgeWrapper.element)).violations).toEqual([]);
+    badgeWrapper.unmount();
+
+    const inputWrapper = mount(ColorInput, {
+      attachTo: document.body,
+      props: { defaultValue: "#10B981", name: "accent", clearable: true, copyable: true },
+    });
+    expect(inputWrapper.find('input[type="hidden"][name="accent"]').attributes("value")).toBe("#10B981");
+    const trigger = inputWrapper.find('[data-slot="color-input-trigger"]');
+    expect(trigger.exists()).toBe(true);
+    await trigger.trigger("click");
+    expect(inputWrapper.find('[role="dialog"]').exists()).toBe(true);
+    expect((await axe.run(inputWrapper.element)).violations).toEqual([]);
+
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    await inputWrapper.vm.$nextTick();
+    expect(inputWrapper.find('[role="dialog"]').exists()).toBe(false);
+
+    await inputWrapper.find('[data-slot="color-input-clear"]').trigger("click");
+    expect((inputWrapper.find('[data-slot="color-input-field"]').element as HTMLInputElement).value).toBe("");
+    inputWrapper.unmount();
   });
 
   it("Compact, Circle, Swatches and Slider pickers render and pass axe", async () => {

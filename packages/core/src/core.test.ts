@@ -14,6 +14,7 @@ import {
   getContrastRatio,
   getContrastReport,
   getLabels,
+  getRelativeLuminance,
   getSliderSwatches,
   hslToHsv,
   hsvToHsl,
@@ -37,40 +38,72 @@ import {
 } from "./index";
 
 describe("convert", () => {
-  it("parses hex variants", () => {
-    expect(parseColor("#f00")).toEqual({ r: 255, g: 0, b: 0, a: 1 });
+  it("parses hex variants with trimming and rejects malformed strings", () => {
+    expect(parseColor("  #f00  ")).toEqual({ r: 255, g: 0, b: 0, a: 1 });
     expect(parseColor("#f008")?.a).toBeCloseTo(0.533, 2);
     expect(parseColor("00FF00")).toEqual({ r: 0, g: 255, b: 0, a: 1 });
     expect(parseColor("#0000FF80")?.a).toBeCloseTo(0.5, 1);
+    expect(parseColor("foo #ff0000")).toBeNull();
+    expect(parseColor("#ff0000 bar")).toBeNull();
   });
-  it("parses rgb()/rgba() including space/slash syntax", () => {
-    expect(parseColor("rgb(1, 2, 3)")).toEqual({ r: 1, g: 2, b: 3, a: 1 });
-    expect(parseColor("rgba(1,2,3,0.5)")?.a).toBe(0.5);
+  it("parses rgb()/rgba() including space/slash, decimals, and rejects junk", () => {
+    expect(parseColor("rgb(1, 200, 3)")).toEqual({ r: 1, g: 200, b: 3, a: 1 });
+    expect(parseColor("rgba(1,2,3,0.25)")?.a).toBe(0.25);
+    expect(parseColor("rgba(1, 2, 3, .5)")?.a).toBe(0.5);
     expect(parseColor("rgb(255 0 128 / 50%)")).toEqual({ r: 255, g: 0, b: 128, a: 0.5 });
+    expect(parseColor("x rgb(1, 2, 3)")).toBeNull();
+    expect(parseColor("rgb(1, 2, 3) x")).toBeNull();
   });
-  it("parses hsl()/hsla() including space/slash syntax", () => {
+  it("parses hsl()/hsla() including fractional values, negative hue, and rejects junk", () => {
     expect(parseColor("hsl(0, 100%, 50%)")).toEqual({ r: 255, g: 0, b: 0, a: 1 });
-    expect(parseColor("hsla(120, 100%, 50%, 0.5)")).toEqual({ r: 0, g: 255, b: 0, a: 0.5 });
+    expect(parseColor("hsl(120, 50%, 50%)")).toEqual({ r: 64, g: 191, b: 64, a: 1 });
+    expect(parseColor("hsla(120, 100%, 50%, 0.25)")).toEqual({ r: 0, g: 255, b: 0, a: 0.25 });
+    expect(parseColor("hsl(-120deg, 100%, 50%)")).toEqual({ r: 0, g: 0, b: 255, a: 1 });
     expect(parseColor("hsl(240 100% 50% / 50%)")).toEqual({ r: 0, g: 0, b: 255, a: 0.5 });
+    expect(parseColor("hsl(120.5, 50.5%, 40.5%)")).not.toBeNull();
+    expect(parseColor("x hsl(0, 50%, 50%)")).toBeNull();
+    expect(parseColor("hsl(0, 50%, 50%) x")).toBeNull();
   });
-  it("round-trips hsv <-> hsl and formats hsl", () => {
-    const start = { h: 210, s: 0.67, v: 0.6, a: 1 };
-    const hsl = hsvToHsl(start);
-    const back = hslToHsv(hsl);
-    expect(back.h).toBeCloseTo(start.h, 3);
-    expect(back.s).toBeCloseTo(start.s, 3);
-    expect(back.v).toBeCloseTo(start.v, 3);
+  it("round-trips hsv <-> hsl including black, white, light and dark colors", () => {
+    for (const start of [
+      { h: 210, s: 0.67, v: 0.6, a: 1 },
+      { h: 30, s: 0.5, v: 0.9, a: 1 },
+      { h: 0, s: 0, v: 0, a: 1 },
+      { h: 0, s: 0, v: 1, a: 1 },
+    ]) {
+      const hsl = hsvToHsl(start);
+      const back = hslToHsv(hsl);
+      expect(back.h).toBeCloseTo(start.h, 3);
+      expect(back.s).toBeCloseTo(start.s, 3);
+      expect(back.v).toBeCloseTo(start.v, 3);
+    }
+    expect(hsvToHsl({ h: 0, s: 0, v: 0, a: 1 }).s).toBe(0);
+    expect(hsvToHsl({ h: 0, s: 0, v: 1, a: 1 }).s).toBe(0);
+    expect(hsvToHsl({ h: 120, s: 0.5, v: 0.9, a: 1 }).s).toBeCloseTo(0.6923, 3);
+    expect(hslToHsv({ h: 120, s: 0.5, l: 0.75, a: 1 }).v).toBeCloseTo(0.875, 3);
     expect(formatHsl({ h: 210, s: 0.5, l: 0.4, a: 1 })).toBe("hsl(210, 50%, 40%)");
     expect(formatHsl({ h: 210, s: 0.5, l: 0.4, a: 0.5 })).toBe("hsla(210, 50%, 40%, 0.5)");
   });
-  it("computes WCAG contrast color and color equality", () => {
+  it("computes WCAG contrast color and color equality across valid and invalid pairs", () => {
     expect(getContrastColor("#FFFFFF")).toBe("#000000");
     expect(getContrastColor("#000000")).toBe("#FFFFFF");
     expect(getContrastColor("#FEF3C7")).toBe("#000000");
     expect(getContrastColor("#1E3A8A")).toBe("#FFFFFF");
+    expect(getContrastColor({ r: 255, g: 255, b: 255 })).toBe("#000000");
+    expect(getContrastColor("invalid")).toBe("#FFFFFF");
+    expect(getRelativeLuminance({ r: 5, g: 5, b: 5 })).toBeCloseTo(0.0015176, 5);
     expect(isSameColor("#f00", "#FF0000")).toBe(true);
+    expect(isSameColor("#ff0000", "#fe0000")).toBe(false);
+    expect(isSameColor("#ff0000", "#ff0100")).toBe(false);
+    expect(isSameColor("#ff0000", "#ff0001")).toBe(false);
+    expect(isSameColor("#ff000080", "#FF0000")).toBe(true);
     expect(isSameColor("#ff000080", "#FF0000", true)).toBe(false);
+    expect(isSameColor("#ff000080", "#ff00007f", true)).toBe(false);
+    expect(isSameColor("#ff000080", "rgba(255, 0, 0, 0.502)", true)).toBe(true);
     expect(isSameColor("#ff000080", "#FF0000", false)).toBe(true);
+    expect(isSameColor("  foo  ", "FOO")).toBe(true);
+    expect(isSameColor("foo", "bar")).toBe(false);
+    expect(isSameColor("invalid", "#FF0000")).toBe(false);
   });
   it("rejects invalid input", () => {
     expect(parseColor("#12")).toBeNull();
@@ -82,18 +115,21 @@ describe("convert", () => {
     expect(clamp(150, 0, 100)).toBe(100);
     expect(clamp(-10, 0, 100)).toBe(0);
   });
-  it("round-trips rgb <-> hsv", () => {
-    for (const hex of ["#7CC800", "#123456", "#FFFFFF", "#000000", "#FF00FF"]) {
+  it("round-trips rgb <-> hsv across all hue sectors including negative red wrap", () => {
+    for (const hex of ["#7CC800", "#123456", "#FFFFFF", "#000000", "#FF00FF", "#FF0080", "#FF8000", "#00FF80"]) {
       const rgba = parseColor(hex);
       expect(rgba).not.toBeNull();
       if (!rgba) continue;
       expect(rgbaToHex(hsvToRgb(rgbToHsv(rgba)))).toBe(hex);
     }
+    expect(rgbToHsv({ r: 255, g: 0, b: 128, a: 1 }).h).toBeCloseTo(329.88, 1);
   });
-  it("keeps the hue hint for grays", () => {
+  it("keeps the hue hint for grays and black", () => {
     expect(rgbToHsv({ r: 128, g: 128, b: 128, a: 1 }, 200).h).toBe(200);
+    expect(rgbToHsv({ r: 0, g: 0, b: 0, a: 1 }, 150)).toEqual({ h: 150, s: 0, v: 0, a: 1 });
   });
-  it("emits 8-digit hex only when alpha < 1", () => {
+  it("emits 8-digit hex only when withAlpha is true and alpha < 1", () => {
+    expect(rgbaToHex({ r: 255, g: 0, b: 0, a: 0.5 })).toBe("#FF0000");
     expect(rgbaToHex({ r: 255, g: 0, b: 0, a: 1 }, true)).toBe("#FF0000");
     expect(rgbaToHex({ r: 255, g: 0, b: 0, a: 0.5 }, true)).toBe("#FF000080");
   });
@@ -102,22 +138,34 @@ describe("convert", () => {
     expect(formatRgb({ r: 10, g: 20, b: 30, a: 0.5 })).toBe("rgba(10, 20, 30, 0.5)");
   });
   it("supports OKLCH conversion, formatting, parsing, and transparent keyword", () => {
-    expect(parseColor("transparent")).toEqual({ r: 0, g: 0, b: 0, a: 0 });
+    expect(parseColor("  transparent  ")).toEqual({ r: 0, g: 0, b: 0, a: 0 });
     const blue = parseColor("#3B82F6");
     expect(blue).not.toBeNull();
     if (!blue) return;
     const oklch = rgbToOklch(blue);
+    expect(oklch.l).toBeCloseTo(0.6231, 3);
+    expect(oklch.c).toBeCloseTo(0.188, 2);
+    expect(oklch.h).toBeCloseTo(259.8, 0);
     const back = oklchToRgb(oklch);
     expect(Math.abs(back.r - blue.r)).toBeLessThanOrEqual(2);
     expect(Math.abs(back.g - blue.g)).toBeLessThanOrEqual(2);
     expect(Math.abs(back.b - blue.b)).toBeLessThanOrEqual(2);
-    expect(formatOklch(oklch)).toMatch(/^oklch\(/);
+    expect(rgbToOklch({ r: 128, g: 128, b: 128, a: 1 }, -30).h).toBe(330);
+    expect(oklchToRgb({ l: 0.05, c: 0, h: 0, a: 1 }).r).toBeLessThan(5);
+    expect(oklchToRgb({ l: 0.6, c: 0.15, h: -60, a: 1 }).r).toBeGreaterThan(100);
+    expect(formatOklch({ l: 0.6234, c: 0.1884, h: -10.24, a: 1 })).toBe("oklch(0.623 0.188 349.8)");
     expect(formatOklch({ l: 0.5, c: 0.1, h: 120, a: 0.5 })).toBe("oklch(0.5 0.1 120 / 0.5)");
-    const parsedOklch = parseColor("oklch(62.3% 0.188 259.8 / 50%)");
-    expect(parsedOklch?.a).toBeCloseTo(0.5, 2);
+    const parsedOklchPct = parseColor("oklch(62.3% 0.188 259.8 / 50%)");
+    expect(parsedOklchPct?.a).toBeCloseTo(0.5, 2);
+    expect(parsedOklchPct?.b).toBeGreaterThan(220);
+    expect(parseColor("oklch(0.5 0.1 120 / 0.25)")?.a).toBeCloseTo(0.25, 2);
+    expect(parseColor("oklch(.5 .1 -120deg)")?.a).toBe(1);
+    expect(parseColor("x oklch(0.5 0.1 120)")).toBeNull();
+    expect(parseColor("oklch(0.5 0.1 120) x")).toBeNull();
   });
-  it("computes WCAG contrast ratio and report", () => {
+  it("computes WCAG contrast ratio and report across all levels and object inputs", () => {
     expect(getContrastRatio("#000000", "#FFFFFF")).toBe(21);
+    expect(getContrastRatio({ r: 0, g: 0, b: 0 }, { r: 255, g: 255, b: 255 })).toBe(21);
     expect(getContrastReport("#000000", "#FFFFFF")).toEqual({
       ratio: 21,
       level: "AAA",
@@ -126,67 +174,136 @@ describe("convert", () => {
       aaa: true,
     });
     expect(getContrastReport("#767676", "#FFFFFF")?.level).toBe("AA");
+    expect(getContrastReport("#949494", "#FFFFFF")).toEqual({
+      ratio: 3.03,
+      level: "AA Large",
+      aa: false,
+      aaLarge: true,
+      aaa: false,
+    });
     expect(getContrastReport("#CCCCCC", "#FFFFFF")?.level).toBe("Fail");
     expect(getContrastRatio("invalid", "#FFFFFF")).toBeNull();
     expect(getContrastReport("invalid", "#FFFFFF")).toBeNull();
+    expect(getContrastReport("#000000", "invalid")).toBeNull();
   });
 });
 
 describe("i18n & v0.3.0 helpers", () => {
-  it("returns localized labels with overrides", () => {
-    expect(getLabels("en").hueSlider).toBe("Hue");
-    expect(getLabels("en").formatValue("oklch")).toBe("OKLCH color value");
-    expect(getLabels("en").selectColor("#FF0000")).toBe("Select #FF0000");
-    expect(getLabels("ko").hueSlider).toBe("색상");
-    expect(getLabels("ko").formatValue("oklch")).toBe("OKLCH 색상 값");
-    expect(getLabels("ko").selectColor("#FF0000")).toBe("#FF0000 선택");
+  it("returns localized labels for all keys in EN and KO with overrides", () => {
+    const en = getLabels();
+    const ko = getLabels("ko");
+    const stringKeys = [
+      "colorArea",
+      "hueSlider",
+      "alphaSlider",
+      "colorWheel",
+      "eyedropper",
+      "formatToggle",
+      "copyColor",
+      "copied",
+      "clearColor",
+      "openPicker",
+      "emptyColor",
+      "contrastLabel",
+      "colorPicker",
+      "recentColors",
+      "colorSwatches",
+      "hexValue",
+    ] as const;
+    for (const k of stringKeys) {
+      expect(en[k].length).toBeGreaterThan(0);
+      expect(ko[k].length).toBeGreaterThan(0);
+      expect(en[k]).not.toBe(ko[k]);
+    }
+    expect(en.hueSlider).toBe("Hue");
+    expect(en.formatValue("oklch")).toBe("OKLCH color value");
+    expect(en.selectColor("#FF0000")).toBe("Select #FF0000");
+    expect(ko.hueSlider).toBe("색상");
+    expect(ko.formatValue("oklch")).toBe("OKLCH 색상 값");
+    expect(ko.selectColor("#FF0000")).toBe("#FF0000 선택");
     expect(getLabels("ko", { hueSlider: "커스텀" }).hueSlider).toBe("커스텀");
   });
-  it("describes colors in EN and KO including achromatic and alpha", () => {
-    expect(describeColor({ h: 0, s: 0, v: 0, a: 1 }, "en")).toBe("black");
+  it("describes colors in EN and KO across all 12 hues, boundaries, and alpha", () => {
+    expect(describeColor({ h: 0, s: 0, v: 0, a: 1 })).toBe("black");
     expect(describeColor({ h: 0, s: 0, v: 0, a: 0.5 }, "ko")).toBe("검정, 투명도 50%");
     expect(describeColor({ h: 0, s: 0, v: 1, a: 1 }, "ko")).toBe("흰색");
     expect(describeColor({ h: 0, s: 0, v: 1, a: 1 }, "en")).toBe("white");
     expect(describeColor({ h: 0, s: 0, v: 0.8, a: 1 }, "en")).toBe("light gray");
     expect(describeColor({ h: 0, s: 0, v: 0.8, a: 1 }, "ko")).toBe("밝은 회색");
+    expect(describeColor({ h: 0, s: 0, v: 0.7, a: 1 }, "en")).toBe("gray");
+    expect(describeColor({ h: 0, s: 0, v: 0.35, a: 1 }, "en")).toBe("gray");
     expect(describeColor({ h: 0, s: 0, v: 0.25, a: 1 }, "en")).toBe("dark gray");
     expect(describeColor({ h: 0, s: 0, v: 0.25, a: 1 }, "ko")).toBe("어두운 회색");
-    expect(describeColor({ h: 0, s: 0, v: 0.5, a: 0.5 }, "en")).toContain("50% opacity");
+    expect(describeColor({ h: 0, s: 0, v: 0.5, a: 0.5 }, "en")).toBe("gray, 50% opacity");
     expect(describeColor({ h: 0, s: 0, v: 0.5, a: 1 }, "ko")).toBe("회색");
-    expect(describeColor({ h: 240, s: 0.9, v: 0.9, a: 1 }, "ko")).toContain("파랑");
-    expect(describeColor({ h: 0, s: 0.25, v: 0.9, a: 1 }, "en")).toContain("light muted red");
-    expect(describeColor({ h: 0, s: 0.25, v: 0.9, a: 1 }, "ko")).toContain("밝은 연한 빨강");
-    expect(describeColor({ h: 120, s: 0.9, v: 0.25, a: 1 }, "en")).toContain("dark");
-    expect(describeColor({ h: 120, s: 0.9, v: 0.25, a: 1 }, "ko")).toContain("어두운");
-    expect(describeColor({ h: 120, s: 0.9, v: 0.6, a: 1 }, "en")).toContain("vibrant green");
+    const enHues = [
+      "red",
+      "orange",
+      "yellow",
+      "yellow-green",
+      "green",
+      "teal",
+      "cyan",
+      "sky blue",
+      "blue",
+      "purple",
+      "magenta",
+      "rose",
+    ];
+    const koHues = ["빨강", "주황", "노랑", "연두", "초록", "청록", "시안", "하늘", "파랑", "보라", "자홍", "로즈"];
+    for (let i = 0; i < 12; i++) {
+      expect(describeColor({ h: i * 30, s: 0.6, v: 0.7, a: 1 }, "en")).toBe(enHues[i]);
+      expect(describeColor({ h: i * 30, s: 0.6, v: 0.7, a: 1 }, "ko")).toBe(koHues[i]);
+    }
+    expect(describeColor({ h: -30, s: 0.6, v: 0.7, a: 1 }, "en")).toBe("rose");
+    expect(describeColor({ h: 240, s: 0.9, v: 0.9, a: 1 }, "ko")).toBe("선명한 파랑");
+    expect(describeColor({ h: 0, s: 0.25, v: 0.9, a: 1 }, "en")).toBe("light muted red");
+    expect(describeColor({ h: 0, s: 0.25, v: 0.9, a: 1 }, "ko")).toBe("밝은 연한 빨강");
+    expect(describeColor({ h: 120, s: 0.9, v: 0.25, a: 1 }, "en")).toBe("dark green");
+    expect(describeColor({ h: 120, s: 0.9, v: 0.25, a: 1 }, "ko")).toBe("어두운 초록");
+    expect(describeColor({ h: 120, s: 0.9, v: 0.6, a: 1 }, "en")).toBe("vibrant green");
   });
   it("supports setOklch, formatSnapshot, wheel math, and channel stepping", () => {
     const c = new ColorController("#3B82F6");
+    c.setAlpha(0.5);
     expect(c.snapshot.oklchString).toMatch(/^oklch\(/);
+    expect(formatSnapshot(c.snapshot)).toBe(c.snapshot.hex);
+    expect(formatSnapshot(c.snapshot, "hex", false)).toBe(c.snapshot.hex);
+    expect(formatSnapshot(c.snapshot, "hex", true)).toBe(c.snapshot.hexa);
     expect(formatSnapshot(c.snapshot, "oklch")).toBe(c.snapshot.oklchString);
     expect(formatSnapshot(c.snapshot, "rgb")).toBe(c.snapshot.rgbString);
     expect(formatSnapshot(c.snapshot, "hsl")).toBe(c.snapshot.hslString);
-    expect(formatSnapshot(c.snapshot, "hex", false)).toBe(c.snapshot.hex);
-    c.setOklch(70, 0.15, 150);
-    expect(c.snapshot.oklcha.h).toBeCloseTo(150, 0);
+    c.setOklch(70, 0.15, -30);
+    expect(c.snapshot.oklcha.h).toBeCloseTo(330, 0);
+    expect(c.snapshot.hsva.a).toBe(0.5);
+    c.setOklch(Number.NaN, Number.NaN, Number.NaN);
+    expect(c.snapshot.oklcha.h).toBeCloseTo(330, 0);
 
-    const rect = { left: 0, top: 0, width: 200, height: 200 };
-    expect(pointToWheelHue(100, 10, rect)).toBeCloseTo(0, 1);
-    expect(pointToWheelHue(190, 100, rect)).toBeCloseTo(90, 1);
-    expect(pointToWheelHue(100, 100, rect)).toBe(0);
-    const thumb = wheelHueThumbPosition(0);
-    expect(thumb.left).toBeCloseTo(50, 1);
-    expect(thumb.top).toBeLessThan(15);
+    const rect = { left: 10, top: 20, width: 200, height: 200 };
+    expect(pointToWheelHue(110, 30, rect)).toBeCloseTo(0, 1);
+    expect(pointToWheelHue(200, 120, rect)).toBeCloseTo(90, 1);
+    expect(pointToWheelHue(110, 210, rect)).toBeCloseTo(180, 1);
+    expect(pointToWheelHue(20, 120, rect)).toBeCloseTo(270, 1);
+    expect(pointToWheelHue(110, 120, rect)).toBe(0);
 
-    expect(stepHueFromKey("ArrowRight", 355, true)).toBe(10);
-    expect(stepHueFromKey("ArrowLeft", 5, true)).toBe(350);
+    expect(wheelHueThumbPosition(0).left).toBeCloseTo(50, 1);
+    expect(wheelHueThumbPosition(0).top).toBeCloseTo(5.5, 1);
+    expect(wheelHueThumbPosition(90, 1)).toEqual({ left: 100, top: 50 });
+    expect(wheelHueThumbPosition(-90, 1).left).toBeCloseTo(0, 1);
+    expect(wheelHueThumbPosition(-90, 1).top).toBeCloseTo(50, 1);
+
+    expect(stepHueFromKey("ArrowRight", 359)).toBe(0);
+    expect(stepHueFromKey("ArrowUp", 355, true)).toBe(10);
+    expect(stepHueFromKey("ArrowLeft", 0)).toBe(359);
+    expect(stepHueFromKey("ArrowDown", 5, true)).toBe(350);
     expect(stepHueFromKey("PageUp", 10)).toBe(40);
     expect(stepHueFromKey("PageDown", 10)).toBe(340);
     expect(stepHueFromKey("Home", 123)).toBe(0);
     expect(stepHueFromKey("End", 123)).toBe(359);
     expect(stepHueFromKey("Enter", 10)).toBeNull();
 
-    expect(stepChannelFromKey("ArrowUp", 10, 0, 255, false)).toBe(11);
+    expect(stepChannelFromKey("ArrowUp", 10, 0, 255)).toBe(11);
+    expect(stepChannelFromKey("ArrowDown", 10, 0, 255)).toBe(9);
     expect(stepChannelFromKey("ArrowUp", 10, 0, 255, true)).toBe(20);
     expect(stepChannelFromKey("ArrowDown", 5, 0, 255, true)).toBe(0);
     expect(stepChannelFromKey("Enter", 10, 0, 255)).toBeNull();
@@ -194,7 +311,8 @@ describe("i18n & v0.3.0 helpers", () => {
 });
 
 describe("controller", () => {
-  it("keeps s/v/alpha when hue changes", () => {
+  it("falls back to red on invalid initial color and keeps s/v/alpha when hue changes", () => {
+    expect(new ColorController("invalid").snapshot.hex).toBe("#FF0000");
     const c = new ColorController("#336699");
     const before = c.snapshot.hsva;
     c.setHue(10);
@@ -214,19 +332,23 @@ describe("controller", () => {
   });
   it("supports setHsl and guards NaN channels", () => {
     const c = new ColorController("#FF0000");
+    c.setHsl(120, 50, 50);
+    expect(c.snapshot.hslString).toBe("hsl(120, 50%, 50%)");
     c.setHsl(120, 100, 50);
     expect(c.snapshot.hex).toBe("#00FF00");
     expect(c.snapshot.hslString).toBe("hsl(120, 100%, 50%)");
     c.setHsl(Number.NaN, Number.NaN, 25);
     expect(c.snapshot.hex).toBe("#008000");
   });
-  it("setColor returns false on invalid input and does not notify", () => {
+  it("setColor returns true on valid and false on invalid without notifying", () => {
     const c = new ColorController();
     let calls = 0;
     c.subscribe(() => calls++);
     calls = 0;
     expect(c.setColor("zzz")).toBe(false);
     expect(calls).toBe(0);
+    expect(c.setColor("#00FF00")).toBe(true);
+    expect(calls).toBe(1);
   });
   it("notifies subscribers", () => {
     const c = new ColorController();
@@ -240,37 +362,100 @@ describe("controller", () => {
 });
 
 describe("palettes & popover positioning", () => {
-  it("exports non-empty palettes and 6 slider swatches", () => {
+  it("exports valid hex palettes, swatch groups, and 6 slider swatches", () => {
+    const hexRe = /^#[0-9A-F]{6}$/;
     expect(COMPACT_PALETTE.length).toBe(24);
+    for (const c of COMPACT_PALETTE) expect(c).toMatch(hexRe);
     expect(CIRCLE_PALETTE.length).toBe(14);
+    for (const c of CIRCLE_PALETTE) expect(c).toMatch(hexRe);
     expect(SWATCH_GROUPS.length).toBe(8);
-    expect(getSliderSwatches(210).length).toBe(6);
+    for (const g of SWATCH_GROUPS) {
+      expect(g.name.length).toBeGreaterThan(0);
+      expect(g.colors.length).toBe(5);
+      for (const c of g.colors) expect(c).toMatch(hexRe);
+    }
+    const swatches = getSliderSwatches(210);
+    expect(swatches).toEqual(getSliderSwatches(-150));
+    expect(swatches.map(({ s, v }) => ({ s, v }))).toEqual([
+      { s: 0.2, v: 0.96 },
+      { s: 0.45, v: 0.9 },
+      { s: 0.72, v: 0.8 },
+      { s: 0.88, v: 0.65 },
+      { s: 0.92, v: 0.48 },
+      { s: 0.94, v: 0.3 },
+    ]);
+    for (const sw of swatches) expect(sw.hex).toMatch(hexRe);
   });
-  it("positions below by default, flips to top when tight, and clamps horizontally", () => {
+  it("positions below/above, flips at exact boundaries, aligns, and clamps to viewport", () => {
+    const panel = { width: 256, height: 280 };
+    const viewport = { width: 1024, height: 768 };
+
     const base = computePopoverPosition(
       { top: 100, left: 40, right: 160, bottom: 136, width: 120, height: 36 },
-      { width: 256, height: 280 },
-      { width: 1024, height: 768 },
+      panel,
+      viewport,
     );
     expect(base).toEqual({ top: 142, left: 40, side: "bottom" });
 
-    const flipped = computePopoverPosition(
-      { top: 680, left: 900, right: 1000, bottom: 716, width: 100, height: 36 },
-      { width: 256, height: 280 },
-      { width: 1024, height: 768 },
+    // Exact bottom boundary: 474 + 6 + 280 + 8 = 768 -> still fits bottom
+    const exactBottom = computePopoverPosition(
+      { top: 438, left: 40, right: 160, bottom: 474, width: 120, height: 36 },
+      panel,
+      viewport,
     );
-    expect(flipped.side).toBe("top");
-    expect(flipped.top).toBe(394);
-    expect(flipped.left).toBe(760);
+    expect(exactBottom).toEqual({ top: 480, left: 40, side: "bottom" });
+
+    // 1px past bottom boundary -> flips to top
+    const flippedToTop = computePopoverPosition(
+      { top: 439, left: 900, right: 1000, bottom: 475, width: 100, height: 36 },
+      panel,
+      viewport,
+    );
+    expect(flippedToTop).toEqual({ top: 153, left: 760, side: "top" });
+
+    // Exact top boundary: 294 - 6 - 280 - 8 = 0 -> still fits top
+    const exactTop = computePopoverPosition(
+      { top: 294, left: 200, right: 320, bottom: 330, width: 120, height: 36 },
+      panel,
+      viewport,
+      { side: "top", align: "center" },
+    );
+    expect(exactTop).toEqual({ top: 8, left: 132, side: "top" });
+
+    // 1px past top boundary -> flips to bottom
+    const flippedToBottom = computePopoverPosition(
+      { top: 293, left: 200, right: 320, bottom: 329, width: 120, height: 36 },
+      panel,
+      viewport,
+      { side: "top", align: "end" },
+    );
+    expect(flippedToBottom).toEqual({ top: 335, left: 64, side: "bottom" });
+
+    // Neither top nor bottom fits -> stays on preferred side and clamps top inside maxTop
+    const crampedBottom = computePopoverPosition(
+      { top: 200, left: 40, right: 140, bottom: 230, width: 100, height: 30 },
+      panel,
+      { width: 400, height: 320 },
+    );
+    expect(crampedBottom).toEqual({ top: 32, left: 40, side: "bottom" });
+
+    const crampedTop = computePopoverPosition(
+      { top: 100, left: 40, right: 140, bottom: 130, width: 100, height: 30 },
+      panel,
+      { width: 400, height: 320 },
+      { side: "top" },
+    );
+    expect(crampedTop).toEqual({ top: 8, left: 40, side: "top" });
   });
 });
 
 describe("helpers", () => {
   it("maps pointer to s/v with clamping and guards zero-sized rects", () => {
-    const rect = { left: 0, top: 0, width: 100, height: 100 };
-    expect(pointToSV(50, 25, rect)).toEqual({ s: 0.5, v: 0.75 });
+    const rect = { left: 10, top: 20, width: 100, height: 100 };
+    expect(pointToSV(60, 45, rect)).toEqual({ s: 0.5, v: 0.75 });
     expect(pointToSV(-10, 500, rect)).toEqual({ s: 0, v: 0 });
-    expect(pointToSV(10, 20, { left: 0, top: 0, width: 0, height: 0 })).toEqual({ s: 0, v: 1 });
+    expect(pointToSV(10, 20, { left: 0, top: 0, width: 0, height: 100 })).toEqual({ s: 0, v: 0.8 });
+    expect(pointToSV(50, 20, { left: 0, top: 0, width: 100, height: 0 })).toEqual({ s: 0.5, v: 1 });
   });
   it("computes keyboard steps for SV area", () => {
     const base = { h: 120, s: 0.5, v: 0.5, a: 1 };
@@ -284,9 +469,10 @@ describe("helpers", () => {
     expect(stepSVFromKey("PageDown", base)).toEqual({ s: 0.5, v: 0.4 });
     expect(stepSVFromKey("Enter", base)).toBeNull();
   });
-  it("dedups and caps recent colors", () => {
-    expect(pushRecentColor(["#AAA", "#BBB"], "#bbb", 2)).toEqual(["#BBB", "#AAA"]);
+  it("dedups case-insensitively and caps recent colors", () => {
+    expect(pushRecentColor(["#aaa", "#bbb"], "#BBB", 2)).toEqual(["#BBB", "#aaa"]);
     expect(pushRecentColor(["#1", "#2"], "#3", 2)).toEqual(["#3", "#1"]);
+    expect(pushRecentColor(["#1", "#2", "#3", "#4", "#5", "#6", "#7", "#8", "#9", "#A", "#B"], "#C").length).toBe(11);
   });
   describe("EyeDropper helpers", () => {
     afterEach(() => {

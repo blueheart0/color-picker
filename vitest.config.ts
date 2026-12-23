@@ -15,7 +15,7 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["packages/core/src/**"],
-      exclude: ["**/*.test.ts", "**/*.css"],
+      exclude: ["**/*.test.ts", "**/*.css", "**/*.feature"],
       thresholds: {
         statements: 92,
         branches: 84,

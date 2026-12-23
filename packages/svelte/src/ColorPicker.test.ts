@@ -1,14 +1,17 @@
 import axe from "axe-core";
 import { flushSync, mount, unmount } from "svelte";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   ChromeColorPicker,
   CircleColorPicker,
+  ColorInput,
   ColorPicker,
   ColorPickerPopover,
   CompactColorPicker,
+  ContrastBadge,
   SliderColorPicker,
   SwatchesColorPicker,
+  WheelColorPicker,
 } from "./lib/index";
 
 function mountTemp(Comp: unknown, props: Record<string, unknown>) {
@@ -59,10 +62,29 @@ describe("ColorPicker (Svelte)", () => {
     expect(input.value).toBe("#ABCDEF");
     cleanup();
   });
+
+  it("supports Shift+ArrowUp numeric channel stepping, name hidden input, Korean locale, and onChangeEnd", () => {
+    const onChangeEnd = vi.fn();
+    const { target, cleanup } = mountTemp(ColorPicker, {
+      value: "#336699",
+      name: "brand",
+      locale: "ko",
+      onChangeEnd,
+    });
+    expect(target.querySelector('input[type="hidden"][name="brand"]')?.getAttribute("value")).toBe("#336699");
+    expect(target.querySelector('[data-slot="hue-slider"]')?.getAttribute("aria-label")).toBe("색상");
+
+    const rInput = target.querySelector('[data-slot="channel-r"]') as HTMLInputElement;
+    rInput.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", shiftKey: true, bubbles: true }));
+    flushSync();
+    expect(Number(rInput.value)).toBeGreaterThanOrEqual(60);
+    expect(onChangeEnd).toHaveBeenCalled();
+    cleanup();
+  });
 });
 
 describe("ColorPicker variants & popover (Svelte)", () => {
-  it("ChromeColorPicker toggles HEX -> RGB -> HSL and passes axe", async () => {
+  it("ChromeColorPicker toggles HEX -> RGB -> HSL -> OKLCH and passes axe", async () => {
     const { target, cleanup } = mountTemp(ChromeColorPicker, { value: "#FF0000", enableAlpha: true });
     const toggle = target.querySelector('[data-slot="format-toggle"]') as HTMLButtonElement;
     expect(target.querySelector('[data-slot="hex-input"]')).toBeTruthy();
@@ -75,8 +97,64 @@ describe("ColorPicker variants & popover (Svelte)", () => {
     flushSync();
     expect(target.querySelector('[data-slot="channel-h"]')).toBeTruthy();
 
+    toggle.click();
+    flushSync();
+    expect(target.querySelector('[data-slot="format-bar"]')?.getAttribute("data-format")).toBe("oklch");
+    expect(target.querySelector('[data-slot="channel-l"]')).toBeTruthy();
+    expect(target.querySelector('[data-slot="channel-c"]')).toBeTruthy();
+    expect(target.querySelector('[data-slot="channel-h"]')).toBeTruthy();
+
     expect((await axe.run(target)).violations).toEqual([]);
     cleanup();
+  });
+
+  it("WheelColorPicker, ContrastBadge, and ColorInput render and pass axe checks", async () => {
+    const onChangeEnd = vi.fn();
+    const wheelMount = mountTemp(WheelColorPicker, {
+      value: "#3B82F6",
+      contrastAgainst: "#FFFFFF",
+      onChangeEnd,
+    });
+    expect(wheelMount.target.querySelector('[data-slot="wheel-color-picker"]')).toBeTruthy();
+    expect(wheelMount.target.querySelector('[data-slot="contrast-badge"]')).toBeTruthy();
+
+    const wheel = wheelMount.target.querySelector('[role="slider"][aria-label="Hue wheel"]') as HTMLElement;
+    wheel.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", shiftKey: true, bubbles: true }));
+    flushSync();
+    expect(onChangeEnd).toHaveBeenCalled();
+    expect((await axe.run(wheelMount.target)).violations).toEqual([]);
+    wheelMount.cleanup();
+
+    const badgeMount = mountTemp(ContrastBadge, { foreground: "#111827", background: "#FFFFFF" });
+    expect(badgeMount.target.querySelector(".cp-contrast-pill")?.getAttribute("data-pass")).toBe("true");
+    expect(badgeMount.target.querySelector(".cp-contrast-pill")?.textContent?.trim()).toBe("AAA");
+    expect((await axe.run(badgeMount.target)).violations).toEqual([]);
+    badgeMount.cleanup();
+
+    const inputMount = mountTemp(ColorInput, {
+      value: "#10B981",
+      name: "accent",
+      clearable: true,
+      copyable: true,
+    });
+    expect(inputMount.target.querySelector('input[type="hidden"][name="accent"]')?.getAttribute("value")).toBe(
+      "#10B981",
+    );
+    const trigger = inputMount.target.querySelector('[data-slot="color-input-trigger"]') as HTMLButtonElement;
+    trigger.click();
+    flushSync();
+    expect(inputMount.target.querySelector('[role="dialog"]')).toBeTruthy();
+    expect((await axe.run(inputMount.target)).violations).toEqual([]);
+
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    flushSync();
+    expect(inputMount.target.querySelector('[role="dialog"]')).toBeNull();
+
+    const clearBtn = inputMount.target.querySelector('[data-slot="color-input-clear"]') as HTMLButtonElement;
+    clearBtn.click();
+    flushSync();
+    expect((inputMount.target.querySelector('[data-slot="color-input-field"]') as HTMLInputElement).value).toBe("");
+    inputMount.cleanup();
   });
 
   it("Compact, Circle, Swatches and Slider pickers render and pass axe", async () => {

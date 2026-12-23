@@ -2,6 +2,8 @@ node_modules
 dist
 storybook-static
 coverage
+reports
+.stryker-tmp
 .svelte-kit
 *.log
 .DS_Store

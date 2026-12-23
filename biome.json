@@ -9,6 +9,8 @@
       "!**/.svelte-kit",
       "!**/storybook-static",
       "!**/coverage",
+      "!**/reports",
+      "!**/.stryker-tmp",
       "!**/*.log"
     ]
   },
