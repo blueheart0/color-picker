@@ -36,7 +36,6 @@ export interface ColorPickerProps {
   className?: string;
 }
 
-const CHANNEL_LABELS = { r: "Red", g: "Green", b: "Blue" } as const;
 const CHANNELS = ["r", "g", "b"] as const;
 
 export function ColorPicker({
@@ -180,7 +179,7 @@ export function ColorPicker({
             <input
               type="number"
               data-slot={`channel-${ch}`}
-              aria-label={CHANNEL_LABELS[ch]}
+              aria-label={ch === "r" ? t.red : ch === "g" ? t.green : t.blue}
               min={0}
               max={255}
               disabled={disabled}
@@ -213,7 +212,7 @@ export function ColorPicker({
             <input
               type="number"
               data-slot="channel-a"
-              aria-label="Alpha percentage"
+              aria-label={t.alphaPercentage}
               min={0}
               max={100}
               disabled={disabled}

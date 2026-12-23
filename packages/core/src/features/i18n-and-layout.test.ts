@@ -7,15 +7,21 @@ import { CIRCLE_PALETTE, COMPACT_PALETTE, computePopoverPosition, getSliderSwatc
 const feature = await loadFeature("./i18n-and-layout.feature");
 
 describeFeature(feature, ({ Scenario }) => {
-  Scenario("Resolving EN and KO labels with custom overrides", ({ When, Then }) => {
+  Scenario("Resolving EN, KO, JA, and ZH labels with custom overrides", ({ When, Then }) => {
     let en!: ColorPickerLabels;
     let ko!: ColorPickerLabels;
+    let ja!: ColorPickerLabels;
+    let zh!: ColorPickerLabels;
+    let fallback!: ColorPickerLabels;
     let custom!: ColorPickerLabels;
 
-    When("resolving labels for English, Korean, and partial overrides", () => {
+    When("resolving labels for English, Korean, Japanese, Chinese, unknown fallback, and partial overrides", () => {
       en = getLabels();
       ko = getLabels("ko");
-      custom = getLabels("ko", { hueSlider: "커스텀 색상" });
+      ja = getLabels("ja");
+      zh = getLabels("zh");
+      fallback = getLabels("fr" as never);
+      custom = getLabels("ko", { hueSlider: "커스텀 색상", describeColor: () => "사용자 색상" });
     });
 
     Then("localized labels and formatter helpers match the selected locale", () => {
@@ -36,19 +42,45 @@ describeFeature(feature, ({ Scenario }) => {
         "recentColors",
         "colorSwatches",
         "hexValue",
+        "red",
+        "green",
+        "blue",
+        "alphaPercentage",
+        "hueChannel",
+        "saturationPercentage",
+        "lightnessPercentage",
+        "oklchLightnessPercentage",
+        "oklchChroma",
+        "oklchHue",
       ] as const) {
         expect(en[k].length).toBeGreaterThan(0);
         expect(ko[k].length).toBeGreaterThan(0);
+        expect(ja[k].length).toBeGreaterThan(0);
+        expect(zh[k].length).toBeGreaterThan(0);
+        expect(fallback[k]).toBe(en[k]);
         expect(en[k]).not.toBe(ko[k]);
+        expect(en[k]).not.toBe(ja[k]);
+        expect(en[k]).not.toBe(zh[k]);
       }
       expect(en.hueSlider).toBe("Hue");
       expect(en.formatValue("oklch")).toBe("OKLCH color value");
       expect(en.selectColor("#3B82F6")).toBe("Select #3B82F6");
+      expect(en.describeColor({ h: 0, s: 0.6, v: 0.7, a: 1 })).toBe("red");
       expect(ko.hueSlider).toBe("색상");
       expect(ko.formatValue("hex")).toBe("HEX 색상 값");
       expect(ko.selectColor("#3B82F6")).toBe("#3B82F6 선택");
+      expect(ko.describeColor({ h: 0, s: 0.6, v: 0.7, a: 1 })).toBe("빨강");
+      expect(ja.hueSlider).toBe("色相");
+      expect(ja.formatValue("hex")).toBe("HEXカラー値");
+      expect(ja.selectColor("#3B82F6")).toBe("#3B82F6を選択");
+      expect(ja.describeColor({ h: 0, s: 0.6, v: 0.7, a: 1 })).toBe("赤");
+      expect(zh.hueSlider).toBe("色相");
+      expect(zh.formatValue("hex")).toBe("HEX 颜色值");
+      expect(zh.selectColor("#3B82F6")).toBe("选择 #3B82F6");
+      expect(zh.describeColor({ h: 0, s: 0.6, v: 0.7, a: 1 })).toBe("红色");
       expect(custom.hueSlider).toBe("커스텀 색상");
       expect(custom.alphaSlider).toBe("투명도");
+      expect(custom.describeColor({ h: 0, s: 1, v: 1, a: 1 })).toBe("사용자 색상");
     });
   });
 
@@ -57,64 +89,119 @@ describeFeature(feature, ({ Scenario }) => {
     ({ When, Then }) => {
       let descriptions: Record<string, string> = {};
 
-      When("describing black, white, grays, chromatic modifiers, and translucent colors in English and Korean", () => {
-        descriptions = {
-          blackEn: describeColor({ h: 0, s: 0, v: 0.05, a: 1 }),
-          blackKoAlpha: describeColor({ h: 0, s: 0, v: 0, a: 0.5 }, "ko"),
-          whiteEn: describeColor({ h: 0, s: 0.05, v: 0.95, a: 1 }, "en"),
-          whiteKo: describeColor({ h: 0, s: 0, v: 1, a: 1 }, "ko"),
-          lightGrayEn: describeColor({ h: 0, s: 0, v: 0.8, a: 1 }, "en"),
-          lightGrayKo: describeColor({ h: 0, s: 0, v: 0.8, a: 1 }, "ko"),
-          darkGrayEn: describeColor({ h: 0, s: 0, v: 0.25, a: 1 }, "en"),
-          darkGrayKo: describeColor({ h: 0, s: 0, v: 0.25, a: 1 }, "ko"),
-          midGrayEnAlpha: describeColor({ h: 0, s: 0, v: 0.5, a: 0.4 }, "en"),
-          midGrayKo: describeColor({ h: 0, s: 0, v: 0.5, a: 1 }, "ko"),
-          plainBlueEn: describeColor({ h: 240, s: 0.6, v: 0.7, a: 1 }, "en"),
-          vibrantBlueKo: describeColor({ h: -120, s: 0.9, v: 0.9, a: 1 }, "ko"),
-          lightMutedRedEn: describeColor({ h: 0, s: 0.25, v: 0.9, a: 1 }, "en"),
-          lightMutedRedKo: describeColor({ h: 0, s: 0.25, v: 0.9, a: 1 }, "ko"),
-          darkGreenEn: describeColor({ h: 120, s: 0.9, v: 0.25, a: 1 }, "en"),
-          darkGreenKo: describeColor({ h: 120, s: 0.9, v: 0.25, a: 1 }, "ko"),
-          vibrantGreenEn: describeColor({ h: 120, s: 0.9, v: 0.6, a: 1 }, "en"),
-        };
-      });
+      When(
+        "describing black, white, grays, chromatic modifiers, and translucent colors across all supported locales",
+        () => {
+          descriptions = {
+            blackEn: describeColor({ h: 0, s: 0, v: 0.05, a: 1 }),
+            blackFallback: describeColor({ h: 0, s: 0, v: 0.05, a: 1 }, "fr" as never),
+            blackKoAlpha: describeColor({ h: 0, s: 0, v: 0, a: 0.5 }, "ko"),
+            blackJaAlpha: describeColor({ h: 0, s: 0, v: 0, a: 0.5 }, "ja"),
+            blackZhAlpha: describeColor({ h: 0, s: 0, v: 0, a: 0.5 }, "zh"),
+            whiteEn: describeColor({ h: 0, s: 0.05, v: 0.95, a: 1 }, "en"),
+            whiteKo: describeColor({ h: 0, s: 0, v: 1, a: 1 }, "ko"),
+            whiteJa: describeColor({ h: 0, s: 0, v: 1, a: 1 }, "ja"),
+            whiteZh: describeColor({ h: 0, s: 0, v: 1, a: 1 }, "zh"),
+            lightGrayEn: describeColor({ h: 0, s: 0, v: 0.8, a: 1 }, "en"),
+            lightGrayKo: describeColor({ h: 0, s: 0, v: 0.8, a: 1 }, "ko"),
+            lightGrayJa: describeColor({ h: 0, s: 0, v: 0.8, a: 1 }, "ja"),
+            lightGrayZh: describeColor({ h: 0, s: 0, v: 0.8, a: 1 }, "zh"),
+            darkGrayEn: describeColor({ h: 0, s: 0, v: 0.25, a: 1 }, "en"),
+            darkGrayKo: describeColor({ h: 0, s: 0, v: 0.25, a: 1 }, "ko"),
+            darkGrayJa: describeColor({ h: 0, s: 0, v: 0.25, a: 1 }, "ja"),
+            darkGrayZh: describeColor({ h: 0, s: 0, v: 0.25, a: 1 }, "zh"),
+            midGrayEnAlpha: describeColor({ h: 0, s: 0, v: 0.5, a: 0.4 }, "en"),
+            midGrayKo: describeColor({ h: 0, s: 0, v: 0.5, a: 1 }, "ko"),
+            midGrayJa: describeColor({ h: 0, s: 0, v: 0.5, a: 1 }, "ja"),
+            midGrayZh: describeColor({ h: 0, s: 0, v: 0.5, a: 1 }, "zh"),
+            plainBlueEn: describeColor({ h: 240, s: 0.6, v: 0.7, a: 1 }, "en"),
+            vibrantBlueKo: describeColor({ h: -120, s: 0.9, v: 0.9, a: 1 }, "ko"),
+            lightMutedRedEn: describeColor({ h: 0, s: 0.25, v: 0.9, a: 1 }, "en"),
+            lightMutedRedKo: describeColor({ h: 0, s: 0.25, v: 0.9, a: 1 }, "ko"),
+            lightMutedRedJa: describeColor({ h: 0, s: 0.25, v: 0.9, a: 1 }, "ja"),
+            lightMutedRedZh: describeColor({ h: 0, s: 0.25, v: 0.9, a: 1 }, "zh"),
+            darkGreenEn: describeColor({ h: 120, s: 0.9, v: 0.25, a: 1 }, "en"),
+            darkGreenKo: describeColor({ h: 120, s: 0.9, v: 0.25, a: 1 }, "ko"),
+            darkGreenJa: describeColor({ h: 120, s: 0.9, v: 0.25, a: 1 }, "ja"),
+            darkGreenZh: describeColor({ h: 120, s: 0.9, v: 0.25, a: 1 }, "zh"),
+            vibrantGreenEn: describeColor({ h: 120, s: 0.9, v: 0.6, a: 1 }, "en"),
+            vibrantGreenJa: describeColor({ h: 120, s: 0.9, v: 0.6, a: 1 }, "ja"),
+            vibrantGreenZh: describeColor({ h: 120, s: 0.9, v: 0.6, a: 1 }, "zh"),
+          };
+        },
+      );
 
-      Then("describeColor returns accurate human-readable strings for both locales", () => {
+      Then("describeColor returns accurate human-readable strings for all locales", () => {
         expect(descriptions.blackEn).toBe("black");
+        expect(descriptions.blackFallback).toBe("black");
         expect(descriptions.blackKoAlpha).toBe("검정, 투명도 50%");
+        expect(descriptions.blackJaAlpha).toBe("黒、不透明度50%");
+        expect(descriptions.blackZhAlpha).toBe("黑色，不透明度 50%");
         expect(descriptions.whiteEn).toBe("white");
         expect(descriptions.whiteKo).toBe("흰색");
+        expect(descriptions.whiteJa).toBe("白");
+        expect(descriptions.whiteZh).toBe("白色");
         expect(descriptions.lightGrayEn).toBe("light gray");
         expect(descriptions.lightGrayKo).toBe("밝은 회색");
+        expect(descriptions.lightGrayJa).toBe("明るいグレー");
+        expect(descriptions.lightGrayZh).toBe("浅灰");
         expect(descriptions.darkGrayEn).toBe("dark gray");
         expect(descriptions.darkGrayKo).toBe("어두운 회색");
+        expect(descriptions.darkGrayJa).toBe("暗いグレー");
+        expect(descriptions.darkGrayZh).toBe("深灰");
         expect(descriptions.midGrayEnAlpha).toBe("gray, 40% opacity");
         expect(descriptions.midGrayKo).toBe("회색");
+        expect(descriptions.midGrayJa).toBe("グレー");
+        expect(descriptions.midGrayZh).toBe("灰色");
         expect(descriptions.plainBlueEn).toBe("blue");
         expect(descriptions.vibrantBlueKo).toBe("선명한 파랑");
         expect(descriptions.lightMutedRedEn).toBe("light muted red");
         expect(descriptions.lightMutedRedKo).toBe("밝은 연한 빨강");
+        expect(descriptions.lightMutedRedJa).toBe("明るい淡い赤");
+        expect(descriptions.lightMutedRedZh).toBe("浅柔和红色");
         expect(descriptions.darkGreenEn).toBe("dark green");
         expect(descriptions.darkGreenKo).toBe("어두운 초록");
+        expect(descriptions.darkGreenJa).toBe("暗い緑");
+        expect(descriptions.darkGreenZh).toBe("深绿色");
         expect(descriptions.vibrantGreenEn).toBe("vibrant green");
-        const enHues = [
-          "red",
-          "orange",
-          "yellow",
-          "yellow-green",
-          "green",
-          "teal",
-          "cyan",
-          "sky blue",
-          "blue",
-          "purple",
-          "magenta",
-          "rose",
-        ];
-        const koHues = ["빨강", "주황", "노랑", "연두", "초록", "청록", "시안", "하늘", "파랑", "보라", "자홍", "로즈"];
-        for (let i = 0; i < 12; i++) {
-          expect(describeColor({ h: i * 30, s: 0.6, v: 0.7, a: 1 }, "en")).toBe(enHues[i]);
-          expect(describeColor({ h: i * 30, s: 0.6, v: 0.7, a: 1 }, "ko")).toBe(koHues[i]);
+        expect(descriptions.vibrantGreenJa).toBe("鮮やかな緑");
+        expect(descriptions.vibrantGreenZh).toBe("鲜艳绿色");
+        const huesByLocale = {
+          en: [
+            "red",
+            "orange",
+            "yellow",
+            "yellow-green",
+            "green",
+            "teal",
+            "cyan",
+            "sky blue",
+            "blue",
+            "purple",
+            "magenta",
+            "rose",
+          ],
+          ko: ["빨강", "주황", "노랑", "연두", "초록", "청록", "시안", "하늘", "파랑", "보라", "자홍", "로즈"],
+          ja: ["赤", "オレンジ", "黄", "黄緑", "緑", "青緑", "シアン", "空色", "青", "紫", "マゼンタ", "ローズ"],
+          zh: [
+            "红色",
+            "橙色",
+            "黄色",
+            "黄绿色",
+            "绿色",
+            "青绿色",
+            "青色",
+            "天蓝色",
+            "蓝色",
+            "紫色",
+            "洋红色",
+            "玫红色",
+          ],
+        } as const;
+        for (const locale of ["en", "ko", "ja", "zh"] as const) {
+          for (let i = 0; i < 12; i++) {
+            expect(describeColor({ h: i * 30, s: 0.6, v: 0.7, a: 1 }, locale)).toBe(huesByLocale[locale][i]);
+          }
         }
       });
     },

@@ -35,7 +35,6 @@ const dispatch = createEventDispatcher<{
 
 const FORMAT_ORDER: readonly ColorFormat[] = ["hex", "rgb", "hsl", "oklch"];
 const rgbChannels = ["r", "g", "b"] as const;
-const rgbLabels = { r: "Red", g: "Green", b: "Blue" } as const;
 
 let innerFormat: ColorFormat = defaultFormat;
 let hexInput = enableAlpha ? snapshot.hexa : snapshot.hex;
@@ -202,7 +201,7 @@ function onAlphaKeyDown(e: KeyboardEvent) {
             <input
               type="number"
               data-slot="channel-{ch}"
-              aria-label={rgbLabels[ch]}
+              aria-label={ch === "r" ? text.red : ch === "g" ? text.green : text.blue}
               min="0"
               max="255"
               {disabled}
@@ -220,7 +219,7 @@ function onAlphaKeyDown(e: KeyboardEvent) {
             <input
               type="number"
               data-slot="channel-a"
-              aria-label="Alpha percentage"
+              aria-label={text.alphaPercentage}
               min="0"
               max="100"
               {disabled}
@@ -240,7 +239,7 @@ function onAlphaKeyDown(e: KeyboardEvent) {
           <input
             type="number"
             data-slot="channel-h"
-            aria-label="Hue"
+            aria-label={text.hueChannel}
             min="0"
             max="360"
             {disabled}
@@ -256,7 +255,7 @@ function onAlphaKeyDown(e: KeyboardEvent) {
           <input
             type="number"
             data-slot="channel-s"
-            aria-label="Saturation percentage"
+            aria-label={text.saturationPercentage}
             min="0"
             max="100"
             {disabled}
@@ -272,7 +271,7 @@ function onAlphaKeyDown(e: KeyboardEvent) {
           <input
             type="number"
             data-slot="channel-l"
-            aria-label="Lightness percentage"
+            aria-label={text.lightnessPercentage}
             min="0"
             max="100"
             {disabled}
@@ -289,7 +288,7 @@ function onAlphaKeyDown(e: KeyboardEvent) {
             <input
               type="number"
               data-slot="channel-a"
-              aria-label="Alpha percentage"
+              aria-label={text.alphaPercentage}
               min="0"
               max="100"
               {disabled}
@@ -309,7 +308,7 @@ function onAlphaKeyDown(e: KeyboardEvent) {
           <input
             type="number"
             data-slot="channel-l"
-            aria-label="OKLCH Lightness percentage"
+            aria-label={text.oklchLightnessPercentage}
             min="0"
             max="100"
             {disabled}
@@ -325,7 +324,7 @@ function onAlphaKeyDown(e: KeyboardEvent) {
           <input
             type="number"
             data-slot="channel-c"
-            aria-label="OKLCH Chroma"
+            aria-label={text.oklchChroma}
             min="0"
             max="0.4"
             step="0.005"
@@ -342,7 +341,7 @@ function onAlphaKeyDown(e: KeyboardEvent) {
           <input
             type="number"
             data-slot="channel-h"
-            aria-label="OKLCH Hue"
+            aria-label={text.oklchHue}
             min="0"
             max="360"
             {disabled}
@@ -359,7 +358,7 @@ function onAlphaKeyDown(e: KeyboardEvent) {
             <input
               type="number"
               data-slot="channel-a"
-              aria-label="Alpha percentage"
+              aria-label={text.alphaPercentage}
               min="0"
               max="100"
               {disabled}

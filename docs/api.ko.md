@@ -12,8 +12,8 @@
 | `outputFormat`              | `"hex" │ "rgb" │ "hsl" │ "oklch"`                  | 출력 값(`onChange`, `onChangeEnd`/`changeEnd`, `v-model`, `bind:value`)의 형식입니다. 기본값 `"hex"`. Vue에서는 `output-format` prop을 사용합니다.                                                       |
 | `enableAlpha`               | `boolean`                                          | 편집·슬라이더·출력 값에 알파를 포함합니다.                                                                                                                                                               |
 | `onChangeEnd` / `changeEnd` | `(value: string, snapshot: ColorSnapshot) => void` | 포인터 업, 키보드 커밋, Enter/blur, 프리셋 클릭 등 상호작용이 확정될 때 한 번 호출되며 형식화된 값과 전체 스냅샷을 전달합니다. React/Svelte는 `onChangeEnd` prop, Vue/Svelte는 `changeEnd` 이벤트입니다. |
-| `locale`                    | `"en" │ "ko"`                                      | 내장 영어/한국어 UI 및 스크린리더 라벨입니다. 기본값 `"en"`.                                                                                                                                             |
-| `labels`                    | `Partial<ColorPickerLabels>`                       | `getLabels(locale)` 결과에 덮어쓸 라벨 오버라이드입니다.                                                                                                                                                 |
+| `locale`                    | `"en" │ "ko" │ "ja" │ "zh"`                        | 내장 영어/한국어/일본어/중국어 UI 및 스크린리더 라벨(모든 숫자 채널 포함)입니다. 기본값 `"en"`.                                                                                                          |
+| `labels`                    | `Partial<ColorPickerLabels>`                       | 임의 언어 지원을 위해 `getLabels(locale)` 결과에 덮어쓸 라벨 오버라이드(`describeColor` 포함)입니다.                                                                                                     |
 | `contrastAgainst`           | `string`                                           | 배경색(`parseColor` 지원 형식). `ColorPicker`, `ChromeColorPicker`, `WheelColorPicker`, `ColorPickerPopover`, `ColorInput`에서 실시간 WCAG `ContrastBadge`를 렌더링합니다.                               |
 | `name`                      | `string`                                           | 폼 제출용 숨김 `<input name>`을 렌더링합니다(`ColorPicker`, `ColorInput`).                                                                                                                               |
 | `clearable`                 | `boolean`                                          | `ColorInput` 전용: 빈 값으로 지우는 버튼을 표시합니다.                                                                                                                                                   |
@@ -56,7 +56,7 @@
 - `ColorController`: `setSV`, `setHue`, `setAlpha`, `setRgb`, `setHsl`, `setOklch`, `setColor`, `subscribe`, `snapshot` (`hex`, `hexa`, `rgbString`, `hslString`, `oklchString`, `hsva`, `rgba`, `hsla`, `oklcha`)
 - 변환·포맷·파싱: `parseColor` (HEX/RGB/HSL/OKLCH/`transparent`), `hsvToRgb`, `rgbToHsv`, `hsvToHsl`, `hslToHsv`, `rgbToOklch`, `oklchToRgb`, `rgbaToHex`, `formatRgb`, `formatHsl`, `formatOklch`, `formatSnapshot`, `snapshotFrom`, `clamp`
 - 대비·비교: `getRelativeLuminance`, `getContrastRatio`, `getContrastReport`, `getContrastColor`, `isSameColor`
-- 다국어·설명: `getLabels`, `describeColor` (EN/KO 라벨 및 스크린리더 색상 설명)
+- 다국어·설명: `getLabels`, `describeColor` (EN/KO/JA/ZH 라벨, 숫자 채널 ARIA 라벨, 스크린리더 색상 설명 및 `labels.describeColor` 커스텀 훅)
 - 팔레트·팝오버 배치: `COMPACT_PALETTE`, `CIRCLE_PALETTE`, `SWATCH_GROUPS`, `getSliderSwatches`, `computePopoverPosition`
 - 키보드·브라우저 헬퍼: `pointToSV`, `stepSVFromKey`, `pointToWheelHue`, `wheelHueThumbPosition`, `stepHueFromKey`, `stepChannelFromKey`, `isEyeDropperSupported`, `pickWithEyeDropper`, `pushRecentColor`
 - 타입: `ColorFormat`, `ColorPickerLocale`, `ColorPickerLabels`, `ColorSnapshot`, `ColorPickerTheme`, `ContrastLevel`, `ContrastReport`, `Oklcha`

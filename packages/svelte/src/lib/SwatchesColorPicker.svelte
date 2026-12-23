@@ -8,6 +8,7 @@ import {
   type ColorSnapshot,
   formatSnapshot,
   getContrastColor,
+  getLabels,
   isSameColor,
   SWATCH_GROUPS,
   type SwatchGroup,
@@ -42,9 +43,7 @@ const off = controller.subscribe((s) => {
 
 onDestroy(off);
 
-// Reference locale/labels to keep props typed & reactive if extended.
-$: void locale;
-$: void labels;
+$: text = getLabels(locale, labels);
 $: if (value.toUpperCase() !== emitted.toUpperCase()) controller.setColor(value);
 
 function commit() {
@@ -72,7 +71,7 @@ function commit() {
             type="button"
             data-slot="shade-swatch"
             data-active={active ? "true" : undefined}
-            aria-label="{group.name} {c}"
+            aria-label="{group.name} {text.selectColor(c)}"
             aria-pressed={active}
             title="{group.name} {c}"
             {disabled}

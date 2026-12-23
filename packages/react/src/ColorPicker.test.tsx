@@ -57,8 +57,10 @@ describe("ColorPicker (React)", () => {
     const { container } = render(<ColorPicker defaultValue="#336699" name="brand" locale="ko" onChange={onChange} />);
     expect(container.querySelector('input[type="hidden"][name="brand"]')?.getAttribute("value")).toBe("#336699");
     expect(screen.getByRole("slider", { name: "색상" })).toBeTruthy();
+    expect(screen.getByLabelText("초록")).toHaveProperty("value", "102");
+    expect(screen.getByLabelText("파랑")).toHaveProperty("value", "153");
 
-    const rInput = screen.getByLabelText("Red") as HTMLInputElement;
+    const rInput = screen.getByLabelText("빨강") as HTMLInputElement;
     fireEvent.keyDown(rInput, { key: "ArrowUp", shiftKey: true });
     expect(Number(rInput.value)).toBeGreaterThanOrEqual(60);
     expect(onChange).toHaveBeenCalled();
@@ -97,6 +99,31 @@ describe("ColorPicker (React)", () => {
     expect(root?.getAttribute("data-theme")).toBe("ocean");
     expect(root?.getAttribute("data-disabled")).toBe("true");
     expect((screen.getByLabelText("Hex color value") as HTMLInputElement).disabled).toBe(true);
+  });
+
+  it("localizes channel labels and describeColor for JA, ZH, and custom overrides", () => {
+    const { unmount } = render(
+      <div>
+        <ChromeColorPicker defaultValue="#FF0000" enableAlpha locale="ja" />
+        <SwatchesColorPicker defaultValue="#EF4444" locale="zh" />
+      </div>,
+    );
+    const toggle = screen.getByRole("button", { name: "カラー形式を切り替え" });
+    fireEvent.click(toggle);
+    expect(screen.getByLabelText("赤")).toBeTruthy();
+    expect(screen.getByLabelText("不透明度（%）")).toBeTruthy();
+    fireEvent.click(toggle);
+    expect(screen.getByLabelText("彩度（%）")).toBeTruthy();
+    fireEvent.click(toggle);
+    expect(screen.getByLabelText("OKLCH明度（%）")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /选择 #EF4444/ })).toBeTruthy();
+    unmount();
+
+    render(<ColorPicker defaultValue="#336699" locale="zh" labels={{ describeColor: () => "自定义颜色说明" }} />);
+    expect(screen.getByRole("slider", { name: "饱和度与明度" }).getAttribute("aria-valuetext")).toContain(
+      "自定义颜色说明",
+    );
+    expect(screen.getByLabelText("红")).toBeTruthy();
   });
 });
 

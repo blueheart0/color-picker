@@ -73,6 +73,7 @@ describe("ColorPicker (Svelte)", () => {
     });
     expect(target.querySelector('input[type="hidden"][name="brand"]')?.getAttribute("value")).toBe("#336699");
     expect(target.querySelector('[data-slot="hue-slider"]')?.getAttribute("aria-label")).toBe("색상");
+    expect(target.querySelector('[data-slot="channel-r"]')?.getAttribute("aria-label")).toBe("빨강");
 
     const rInput = target.querySelector('[data-slot="channel-r"]') as HTMLInputElement;
     rInput.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", shiftKey: true, bubbles: true }));
@@ -80,6 +81,38 @@ describe("ColorPicker (Svelte)", () => {
     expect(Number(rInput.value)).toBeGreaterThanOrEqual(60);
     expect(onChangeEnd).toHaveBeenCalled();
     cleanup();
+  });
+
+  it("localizes channel labels, SwatchesColorPicker, and describeColor for JA/ZH and overrides", () => {
+    const chrome = mountTemp(ChromeColorPicker, { value: "#FF0000", enableAlpha: true, locale: "ja" });
+    const toggle = chrome.target.querySelector('[data-slot="format-toggle"]') as HTMLButtonElement;
+    expect(toggle.getAttribute("aria-label")).toBe("カラー形式を切り替え");
+    toggle.click();
+    flushSync();
+    expect(chrome.target.querySelector('[data-slot="channel-r"]')?.getAttribute("aria-label")).toBe("赤");
+    expect(chrome.target.querySelector('[data-slot="channel-a"]')?.getAttribute("aria-label")).toBe("不透明度（%）");
+    toggle.click();
+    flushSync();
+    expect(chrome.target.querySelector('[data-slot="channel-s"]')?.getAttribute("aria-label")).toBe("彩度（%）");
+    toggle.click();
+    flushSync();
+    expect(chrome.target.querySelector('[data-slot="channel-l"]')?.getAttribute("aria-label")).toBe("OKLCH明度（%）");
+    chrome.cleanup();
+
+    const swatches = mountTemp(SwatchesColorPicker, { value: "#EF4444", locale: "zh" });
+    expect(swatches.target.querySelector('button[aria-label*="选择 #EF4444"]')).toBeTruthy();
+    swatches.cleanup();
+
+    const picker = mountTemp(ColorPicker, {
+      value: "#336699",
+      locale: "zh",
+      labels: { describeColor: () => "自定义颜色说明" },
+    });
+    expect(picker.target.querySelector('[data-slot="area"]')?.getAttribute("aria-valuetext")).toContain(
+      "自定义颜色说明",
+    );
+    expect(picker.target.querySelector('[data-slot="channel-r"]')?.getAttribute("aria-label")).toBe("红");
+    picker.cleanup();
   });
 });
 

@@ -4,7 +4,6 @@ import {
   type ColorPickerLocale,
   type ColorSnapshot,
   clamp,
-  describeColor,
   getContrastColor,
   getContrastReport,
   getLabels,
@@ -149,7 +148,7 @@ export function ColorArea({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(hsva.v * 100)}
-      aria-valuetext={`${describeColor(hsva, locale)}, ${Math.round(hsva.s * 100)}%, ${Math.round(hsva.v * 100)}%`}
+      aria-valuetext={`${t.describeColor(hsva)}, ${Math.round(hsva.s * 100)}%, ${Math.round(hsva.v * 100)}%`}
       aria-disabled={disabled || undefined}
       tabIndex={disabled ? -1 : 0}
       className={cn("cp-area", className)}
@@ -592,7 +591,7 @@ export function ColorFormatInput({
                 <input
                   type="number"
                   data-slot={`channel-${ch}`}
-                  aria-label={ch === "r" ? "Red" : ch === "g" ? "Green" : "Blue"}
+                  aria-label={ch === "r" ? t.red : ch === "g" ? t.green : t.blue}
                   min={0}
                   max={255}
                   disabled={disabled}
@@ -621,7 +620,7 @@ export function ColorFormatInput({
                 <input
                   type="number"
                   data-slot="channel-a"
-                  aria-label="Alpha percentage"
+                  aria-label={t.alphaPercentage}
                   min={0}
                   max={100}
                   disabled={disabled}
@@ -650,7 +649,7 @@ export function ColorFormatInput({
               <input
                 type="number"
                 data-slot="channel-h"
-                aria-label="Hue"
+                aria-label={t.hueChannel}
                 min={0}
                 max={360}
                 disabled={disabled}
@@ -673,7 +672,7 @@ export function ColorFormatInput({
               <input
                 type="number"
                 data-slot="channel-s"
-                aria-label="Saturation percentage"
+                aria-label={t.saturationPercentage}
                 min={0}
                 max={100}
                 disabled={disabled}
@@ -696,7 +695,7 @@ export function ColorFormatInput({
               <input
                 type="number"
                 data-slot="channel-l"
-                aria-label="Lightness percentage"
+                aria-label={t.lightnessPercentage}
                 min={0}
                 max={100}
                 disabled={disabled}
@@ -720,7 +719,7 @@ export function ColorFormatInput({
                 <input
                   type="number"
                   data-slot="channel-a"
-                  aria-label="Alpha percentage"
+                  aria-label={t.alphaPercentage}
                   min={0}
                   max={100}
                   disabled={disabled}
@@ -749,7 +748,7 @@ export function ColorFormatInput({
               <input
                 type="number"
                 data-slot="channel-oklch-l"
-                aria-label="OKLCH lightness percentage"
+                aria-label={t.oklchLightnessPercentage}
                 min={0}
                 max={100}
                 disabled={disabled}
@@ -774,7 +773,7 @@ export function ColorFormatInput({
               <input
                 type="number"
                 data-slot="channel-oklch-c"
-                aria-label="OKLCH chroma"
+                aria-label={t.oklchChroma}
                 min={0}
                 max={0.4}
                 step={0.01}
@@ -805,7 +804,7 @@ export function ColorFormatInput({
               <input
                 type="number"
                 data-slot="channel-oklch-h"
-                aria-label="OKLCH hue"
+                aria-label={t.oklchHue}
                 min={0}
                 max={360}
                 disabled={disabled}
@@ -831,7 +830,7 @@ export function ColorFormatInput({
                 <input
                   type="number"
                   data-slot="channel-a"
-                  aria-label="Alpha percentage"
+                  aria-label={t.alphaPercentage}
                   min={0}
                   max={100}
                   disabled={disabled}

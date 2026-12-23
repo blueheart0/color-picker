@@ -2,7 +2,6 @@
 import {
   type ColorPickerLabels,
   type ColorPickerLocale,
-  describeColor,
   getLabels,
   type Hsva,
   pointToSV,
@@ -28,7 +27,7 @@ let area: HTMLDivElement;
 let dragging = false;
 
 $: text = getLabels(locale, labels);
-$: valueText = describeColor(hsva, locale);
+$: valueText = text.describeColor(hsva);
 $: pure = `hsl(${hsva.h} 100% 50%)`;
 $: areaBg = `linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,${pure})`;
 

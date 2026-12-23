@@ -58,6 +58,7 @@ describe("ColorPicker (Vue)", () => {
     });
     expect(wrapper.find('input[type="hidden"][name="brand"]').attributes("value")).toBe("#336699");
     expect(wrapper.find('[data-slot="hue-slider"]').attributes("aria-label")).toBe("색상");
+    expect(wrapper.find('[data-slot="channel-r"]').attributes("aria-label")).toBe("빨강");
 
     const rInput = wrapper.find('[data-slot="channel-r"]');
     await rInput.trigger("keydown", { key: "ArrowUp", shiftKey: true });
@@ -76,6 +77,42 @@ describe("ColorPicker (Vue)", () => {
     await wrapper.find('[data-slot="recent-swatch"]').trigger("click");
     expect(last(wrapper.emitted("change"))).toEqual(["#7CC800"]);
     expect(last(wrapper.emitted("update:recentColors"))).toEqual([["#7CC800"]]);
+  });
+
+  it("localizes channel labels, SwatchesColorPicker, and describeColor for JA/ZH and overrides", async () => {
+    const chrome = mount(ChromeColorPicker, {
+      attachTo: document.body,
+      props: { modelValue: "#FF0000", enableAlpha: true, locale: "ja" },
+    });
+    const toggle = chrome.find('[data-slot="format-toggle"]');
+    expect(toggle.attributes("aria-label")).toBe("カラー形式を切り替え");
+    await toggle.trigger("click");
+    expect(chrome.find('[data-slot="channel-r"]').attributes("aria-label")).toBe("赤");
+    expect(chrome.find('[data-slot="channel-a"]').attributes("aria-label")).toBe("不透明度（%）");
+    await toggle.trigger("click");
+    expect(chrome.find('[data-slot="channel-s"]').attributes("aria-label")).toBe("彩度（%）");
+    await toggle.trigger("click");
+    expect(chrome.find('[data-slot="channel-l"]').attributes("aria-label")).toBe("OKLCH明度（%）");
+    chrome.unmount();
+
+    const swatches = mount(SwatchesColorPicker, {
+      attachTo: document.body,
+      props: { modelValue: "#EF4444", locale: "zh" },
+    });
+    expect(swatches.find('button[aria-label*="选择 #EF4444"]').exists()).toBe(true);
+    swatches.unmount();
+
+    const picker = mount(ColorPicker, {
+      attachTo: document.body,
+      props: {
+        defaultValue: "#336699",
+        locale: "zh",
+        labels: { describeColor: () => "自定义颜色说明" },
+      },
+    });
+    expect(picker.find('[data-slot="area"]').attributes("aria-valuetext")).toContain("自定义颜色说明");
+    expect(picker.find('[data-slot="channel-r"]').attributes("aria-label")).toBe("红");
+    picker.unmount();
   });
 });
 

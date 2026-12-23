@@ -7,7 +7,6 @@ import {
   type ColorPickerTheme,
   type ColorSnapshot,
   clamp,
-  describeColor,
   formatSnapshot,
   getLabels,
   isEyeDropperSupported,
@@ -49,7 +48,7 @@ let dragging = false;
 let hexFocused = false;
 
 $: text = getLabels(locale, labels);
-$: valueText = describeColor(snap.hsva, locale);
+$: valueText = text.describeColor(snap.hsva);
 
 const out = (s: ColorSnapshot) => formatSnapshot(s, outputFormat, enableAlpha);
 let emitted = out(snap);
@@ -72,7 +71,6 @@ $: areaBg = `linear-gradient(to top,#000,transparent),linear-gradient(to right,#
 $: alphaBg = `linear-gradient(to right,transparent,rgb(${rgba.r} ${rgba.g} ${rgba.b}))`;
 
 const channels = ["r", "g", "b"] as const;
-const channelLabels = { r: "Red", g: "Green", b: "Blue" } as const;
 const commitKeys = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"]);
 
 function push() {
@@ -319,7 +317,7 @@ function useRecent(c: string) {
         <input
           type="number"
           data-slot="channel-{ch}"
-          aria-label={channelLabels[ch]}
+          aria-label={ch === "r" ? text.red : ch === "g" ? text.green : text.blue}
           min="0"
           max="255"
           {disabled}
@@ -337,7 +335,7 @@ function useRecent(c: string) {
         <input
           type="number"
           data-slot="channel-a"
-          aria-label="Alpha percentage"
+          aria-label={text.alphaPercentage}
           min="0"
           max="100"
           {disabled}

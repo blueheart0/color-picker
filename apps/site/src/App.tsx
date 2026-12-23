@@ -5,6 +5,7 @@ import {
   ColorController,
   ColorInput,
   ColorPicker,
+  type ColorPickerLocale,
   ColorPickerPopover,
   type ColorPickerTheme,
   type ColorPickerVariant,
@@ -32,6 +33,7 @@ type SnippetTab = "react" | "vue" | "svelte" | "core";
 type ShowcaseVariant = ColorPickerVariant | "color-input" | "popover" | "custom";
 
 const THEMES: readonly ColorPickerTheme[] = ["neutral", "ocean", "emerald", "amber", "rose"];
+const LOCALES: readonly ColorPickerLocale[] = ["en", "ko", "ja", "zh"];
 const VARIANTS: readonly { id: ShowcaseVariant; label: string; story: string }[] = [
   { id: "default", label: "Default", story: "colorpicker--default" },
   { id: "chrome", label: "Chrome", story: "colorpicker--chrome" },
@@ -48,7 +50,7 @@ const SWATCHES = ["#336699", "#7C3AED", "#10B981", "#F59E0B", "#EF4444", "#11182
 
 const COPY = {
   en: {
-    lead: "A shadcn-style color picker toolkit: 8 ready-made layouts including Wheel & ColorInput, 8 composable primitives, OKLCH, WCAG contrast, EN/KO i18n, and Popover across React, Vue 3 and Svelte.",
+    lead: "A shadcn-style color picker toolkit: 8 ready-made layouts including Wheel & ColorInput, 8 composable primitives, OKLCH, WCAG contrast, EN/KO/JA/ZH i18n, and Popover across React, Vue 3 and Svelte.",
     nav: { playground: "Playground", variants: "Variants", api: "API", theming: "Theming" },
     scheme: { light: "Light", system: "System", dark: "Dark" },
     toggleLang: "한국어",
@@ -58,6 +60,7 @@ const COPY = {
       alpha: "Enable alpha",
       disabled: "Disabled",
       theme: "Theme preset",
+      locale: "Locale",
       presets: "Quick presets",
       inspector: "Color values",
       copy: "Copy",
@@ -88,7 +91,7 @@ const COPY = {
     footer: "MIT License © blueheart0",
   },
   ko: {
-    lead: "단일 코어 위에 Wheel·ColorInput 포함 8종 완성형 피커, 8종 조합형 프리미티브, OKLCH, WCAG 대비 배지, EN/KO i18n, 팝오버를 담은 React · Vue 3 · Svelte shadcn 스타일 컬러 피커 툴킷입니다.",
+    lead: "단일 코어 위에 Wheel·ColorInput 포함 8종 완성형 피커, 8종 조합형 프리미티브, OKLCH, WCAG 대비 배지, EN/KO/JA/ZH i18n, 팝오버를 담은 React · Vue 3 · Svelte shadcn 스타일 컬러 피커 툴킷입니다.",
     nav: { playground: "플레이그라운드", variants: "변형 목록", api: "API", theming: "테마" },
     scheme: { light: "라이트", system: "시스템", dark: "다크" },
     toggleLang: "English",
@@ -98,6 +101,7 @@ const COPY = {
       alpha: "알파(투명도) 사용",
       disabled: "비활성화",
       theme: "테마 프리셋",
+      locale: "언어 (locale)",
       presets: "빠른 색상",
       inspector: "색상 값",
       copy: "복사",
@@ -147,11 +151,13 @@ function CustomComposedDemo({
   onChange,
   theme,
   disabled,
+  locale,
 }: {
   value: string;
   onChange: (hex: string) => void;
   theme: ColorPickerTheme;
   disabled: boolean;
+  locale: ColorPickerLocale;
 }) {
   // biome-ignore lint/correctness/useExhaustiveDependencies: initial value read once
   const controller = useMemo(() => new ColorController(value), []);
@@ -167,6 +173,7 @@ function CustomComposedDemo({
         hsva={snap.hsva}
         hex={snap.hex}
         disabled={disabled}
+        locale={locale}
         onChange={(s, v) => {
           controller.setSV(s, v);
           onChange(controller.snapshot.hex);
@@ -177,6 +184,7 @@ function CustomComposedDemo({
         <HueSlider
           hue={snap.hsva.h}
           disabled={disabled}
+          locale={locale}
           onChange={(h) => {
             controller.setHue(h);
             onChange(controller.snapshot.hex);
@@ -216,6 +224,7 @@ export function App() {
   const [enableAlpha, setEnableAlpha] = useState(true);
   const [disabled, setDisabled] = useState(false);
   const [theme, setTheme] = useState<ColorPickerTheme>("neutral");
+  const [pickerLocale, setPickerLocale] = useState<ColorPickerLocale>(lang);
   const [contrastBg, setContrastBg] = useState<"#FFFFFF" | "#09090B">("#FFFFFF");
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
@@ -305,7 +314,7 @@ export function App() {
     const alphaVue = alphaProp ? " enable-alpha" : "";
     const disAttr = disabled ? " disabled" : "";
     const popAttr = variant === "popover" ? ' variant="chrome"' : "";
-    const localeAttr = lang === "ko" ? ' locale="ko"' : "";
+    const localeAttr = pickerLocale === "en" ? "" : ` locale="${pickerLocale}"`;
     const contrastAttr =
       variant === "default" ||
       variant === "chrome" ||
@@ -359,7 +368,7 @@ import "@blueheart0/color-picker-vue/styles.css";
 
 const controller = new ColorController("${parsed.hex}");
 controller.subscribe((snap) => {
-  console.log(snap.oklchString, describeColor(snap.hsva, "${lang}"));
+  console.log(snap.oklchString, describeColor(snap.hsva, "${pickerLocale}"));
   console.log(getContrastReport(snap.hex, "${contrastBg}"));
 });
 controller.setHsl(210, 50, 40);`,
@@ -408,14 +417,14 @@ const color = ref("${parsed.hex}");
 const controller = new ColorController("${parsed.hex}");
 controller.subscribe((snap) => {
   console.log(snap.hex, snap.rgbString, snap.hslString, snap.oklchString);
-  console.log(describeColor(snap.hsva, "${lang}"), getContrastReport(snap.hex, "${contrastBg}"));
+  console.log(describeColor(snap.hsva, "${pickerLocale}"), getContrastReport(snap.hex, "${contrastBg}"));
 });`,
     };
-  }, [parsed, variant, componentName, enableAlpha, disabled, theme, lang, contrastBg]);
+  }, [parsed, variant, componentName, enableAlpha, disabled, theme, pickerLocale, contrastBg]);
 
   const activeVariantMeta = VARIANTS.find((v) => v.id === variant) ?? VARIANTS[0];
   const iframeStory = variant === "default" && enableAlpha ? "colorpicker--with-alpha" : activeVariantMeta.story;
-  const iframeSrc = `${base}storybook/${demoTab}/iframe.html?id=${iframeStory}&viewMode=story&globals=theme:${isDark ? "dark" : "light"}`;
+  const iframeSrc = `${base}storybook/${demoTab}/iframe.html?id=${iframeStory}&viewMode=story&globals=theme:${isDark ? "dark" : "light"}&args=locale:${pickerLocale}`;
 
   const renderReactPicker = () => {
     switch (variant) {
@@ -427,6 +436,8 @@ controller.subscribe((snap) => {
             enableAlpha={enableAlpha}
             disabled={disabled}
             theme={theme}
+            locale={pickerLocale}
+            contrastAgainst={contrastBg}
           />
         );
       case "wheel":
@@ -437,7 +448,7 @@ controller.subscribe((snap) => {
             enableAlpha={enableAlpha}
             disabled={disabled}
             theme={theme}
-            locale={lang}
+            locale={pickerLocale}
             contrastAgainst={contrastBg}
           />
         );
@@ -449,7 +460,7 @@ controller.subscribe((snap) => {
             enableAlpha={enableAlpha}
             disabled={disabled}
             theme={theme}
-            locale={lang}
+            locale={pickerLocale}
             contrastAgainst={contrastBg}
             name="color"
             clearable
@@ -458,15 +469,45 @@ controller.subscribe((snap) => {
           />
         );
       case "compact":
-        return <CompactColorPicker value={color} onChange={setColor} disabled={disabled} theme={theme} locale={lang} />;
+        return (
+          <CompactColorPicker
+            value={color}
+            onChange={setColor}
+            disabled={disabled}
+            theme={theme}
+            locale={pickerLocale}
+          />
+        );
       case "circle":
-        return <CircleColorPicker value={color} onChange={setColor} disabled={disabled} theme={theme} locale={lang} />;
+        return (
+          <CircleColorPicker
+            value={color}
+            onChange={setColor}
+            disabled={disabled}
+            theme={theme}
+            locale={pickerLocale}
+          />
+        );
       case "swatches":
         return (
-          <SwatchesColorPicker value={color} onChange={setColor} disabled={disabled} theme={theme} locale={lang} />
+          <SwatchesColorPicker
+            value={color}
+            onChange={setColor}
+            disabled={disabled}
+            theme={theme}
+            locale={pickerLocale}
+          />
         );
       case "slider":
-        return <SliderColorPicker value={color} onChange={setColor} disabled={disabled} theme={theme} locale={lang} />;
+        return (
+          <SliderColorPicker
+            value={color}
+            onChange={setColor}
+            disabled={disabled}
+            theme={theme}
+            locale={pickerLocale}
+          />
+        );
       case "popover":
         return (
           <ColorPickerPopover
@@ -476,12 +517,20 @@ controller.subscribe((snap) => {
             enableAlpha={enableAlpha}
             disabled={disabled}
             theme={theme}
-            locale={lang}
+            locale={pickerLocale}
             contrastAgainst={contrastBg}
           />
         );
       case "custom":
-        return <CustomComposedDemo value={color} onChange={setColor} theme={theme} disabled={disabled} />;
+        return (
+          <CustomComposedDemo
+            value={color}
+            onChange={setColor}
+            theme={theme}
+            disabled={disabled}
+            locale={pickerLocale}
+          />
+        );
       default:
         return (
           <ColorPicker
@@ -490,7 +539,7 @@ controller.subscribe((snap) => {
             enableAlpha={enableAlpha}
             disabled={disabled}
             theme={theme}
-            locale={lang}
+            locale={pickerLocale}
             contrastAgainst={contrastBg}
             recentColors={recent}
             onRecentColorsChange={setRecent}
@@ -539,7 +588,15 @@ controller.subscribe((snap) => {
                 </button>
               ))}
             </fieldset>
-            <button type="button" className="btn-outline" onClick={() => setLang(lang === "en" ? "ko" : "en")}>
+            <button
+              type="button"
+              className="btn-outline"
+              onClick={() => {
+                const next = lang === "en" ? "ko" : "en";
+                setLang(next);
+                setPickerLocale(next);
+              }}
+            >
               {t.toggleLang}
             </button>
           </div>
@@ -608,7 +665,7 @@ controller.subscribe((snap) => {
               ) : (
                 <div className="iframe-stage">
                   <iframe
-                    key={`${demoTab}-${variant}-${isDark}-${enableAlpha}`}
+                    key={`${demoTab}-${variant}-${isDark}-${enableAlpha}-${pickerLocale}`}
                     src={iframeSrc}
                     title={`${demoTab} ${variant} color picker`}
                   />
@@ -638,6 +695,22 @@ controller.subscribe((snap) => {
                       onClick={() => setTheme(item)}
                     >
                       {item}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="control-row">
+                <span className="control-label">{t.playground.locale}</span>
+                <div className="chip-row">
+                  {LOCALES.map((loc) => (
+                    <button
+                      key={loc}
+                      type="button"
+                      className={`chip ${pickerLocale === loc ? "is-active" : ""}`}
+                      onClick={() => setPickerLocale(loc)}
+                    >
+                      {loc.toUpperCase()}
                     </button>
                   ))}
                 </div>
@@ -697,7 +770,7 @@ controller.subscribe((snap) => {
                       </button>
                     ))}
                   </div>
-                  <ContrastBadge foreground={parsed.hex.slice(0, 7)} background={contrastBg} locale={lang} />
+                  <ContrastBadge foreground={parsed.hex.slice(0, 7)} background={contrastBg} locale={pickerLocale} />
                 </div>
               </div>
 
@@ -973,15 +1046,15 @@ import "@blueheart0/color-picker-react/styles.css";`}</code>
                     <code>locale</code> / <code>labels</code>
                   </td>
                   <td>
-                    <code>"en" | "ko"</code> / <code>Partial&lt;ColorPickerLabels&gt;</code>
+                    <code>"en" | "ko" | "ja" | "zh"</code> / <code>Partial&lt;ColorPickerLabels&gt;</code>
                   </td>
                   <td>
                     <code>"en"</code>
                   </td>
                   <td>
                     {lang === "ko"
-                      ? "내장 영/한 ARIA 라벨 및 스크린 리더 색상 설명"
-                      : "Built-in EN/KO ARIA labels & screen-reader color descriptions."}
+                      ? "내장 영/한/일/중 ARIA 라벨(모든 숫자 채널 포함) 및 스크린 리더 색상 설명"
+                      : "Built-in EN/KO/JA/ZH ARIA labels (all numeric channels) & screen-reader color descriptions."}
                   </td>
                 </tr>
                 <tr>

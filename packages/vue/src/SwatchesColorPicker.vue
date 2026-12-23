@@ -6,10 +6,12 @@ import {
   type ColorPickerTheme,
   type ColorSnapshot,
   getContrastColor,
+  getLabels,
   isSameColor,
   SWATCH_GROUPS,
   type SwatchGroup,
 } from "@blueheart0/color-picker-core";
+import { computed } from "vue";
 import { useColorController } from "./useColorController";
 
 const props = withDefaults(
@@ -40,6 +42,8 @@ const emit = defineEmits<{
   change: [value: string];
   changeEnd: [value: string, snapshot: ColorSnapshot];
 }>();
+
+const l = computed(() => getLabels(props.locale, props.labels));
 
 const { controller, snap, commitColor } = useColorController({
   modelValue: () => props.modelValue,
@@ -76,7 +80,7 @@ function onSelect(c: string) {
           type="button"
           data-slot="shade-swatch"
           :data-active="isSameColor(c, snap.hex) ? 'true' : undefined"
-          :aria-label="`${group.name} ${c}`"
+          :aria-label="`${group.name} ${l.selectColor(c)}`"
           :aria-pressed="isSameColor(c, snap.hex)"
           :title="`${group.name} ${c}`"
           :disabled="disabled"

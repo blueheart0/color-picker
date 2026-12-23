@@ -189,9 +189,12 @@ describe("convert", () => {
 });
 
 describe("i18n & v0.3.0 helpers", () => {
-  it("returns localized labels for all keys in EN and KO with overrides", () => {
+  it("returns localized labels for all keys in EN, KO, JA, and ZH with overrides and fallback", () => {
     const en = getLabels();
     const ko = getLabels("ko");
+    const ja = getLabels("ja");
+    const zh = getLabels("zh");
+    const fallback = getLabels("fr" as never);
     const stringKeys = [
       "colorArea",
       "hueSlider",
@@ -209,59 +212,124 @@ describe("i18n & v0.3.0 helpers", () => {
       "recentColors",
       "colorSwatches",
       "hexValue",
+      "red",
+      "green",
+      "blue",
+      "alphaPercentage",
+      "hueChannel",
+      "saturationPercentage",
+      "lightnessPercentage",
+      "oklchLightnessPercentage",
+      "oklchChroma",
+      "oklchHue",
     ] as const;
     for (const k of stringKeys) {
       expect(en[k].length).toBeGreaterThan(0);
       expect(ko[k].length).toBeGreaterThan(0);
+      expect(ja[k].length).toBeGreaterThan(0);
+      expect(zh[k].length).toBeGreaterThan(0);
+      expect(fallback[k]).toBe(en[k]);
       expect(en[k]).not.toBe(ko[k]);
+      expect(en[k]).not.toBe(ja[k]);
+      expect(en[k]).not.toBe(zh[k]);
     }
     expect(en.hueSlider).toBe("Hue");
+    expect(en.red).toBe("Red");
     expect(en.formatValue("oklch")).toBe("OKLCH color value");
     expect(en.selectColor("#FF0000")).toBe("Select #FF0000");
+    expect(en.describeColor({ h: 0, s: 0.6, v: 0.7, a: 1 })).toBe("red");
+
     expect(ko.hueSlider).toBe("색상");
+    expect(ko.red).toBe("빨강");
     expect(ko.formatValue("oklch")).toBe("OKLCH 색상 값");
     expect(ko.selectColor("#FF0000")).toBe("#FF0000 선택");
-    expect(getLabels("ko", { hueSlider: "커스텀" }).hueSlider).toBe("커스텀");
+    expect(ko.describeColor({ h: 0, s: 0.6, v: 0.7, a: 1 })).toBe("빨강");
+
+    expect(ja.hueSlider).toBe("色相");
+    expect(ja.red).toBe("赤");
+    expect(ja.formatValue("oklch")).toBe("OKLCHカラー値");
+    expect(ja.selectColor("#FF0000")).toBe("#FF0000を選択");
+    expect(ja.describeColor({ h: 0, s: 0.6, v: 0.7, a: 1 })).toBe("赤");
+
+    expect(zh.hueSlider).toBe("色相");
+    expect(zh.red).toBe("红");
+    expect(zh.formatValue("oklch")).toBe("OKLCH 颜色值");
+    expect(zh.selectColor("#FF0000")).toBe("选择 #FF0000");
+    expect(zh.describeColor({ h: 0, s: 0.6, v: 0.7, a: 1 })).toBe("红色");
+
+    const custom = getLabels("ko", {
+      hueSlider: "커스텀",
+      describeColor: () => "custom-color",
+    });
+    expect(custom.hueSlider).toBe("커스텀");
+    expect(custom.describeColor({ h: 0, s: 1, v: 1, a: 1 })).toBe("custom-color");
   });
-  it("describes colors in EN and KO across all 12 hues, boundaries, and alpha", () => {
+  it("describes colors in EN, KO, JA, and ZH across all 12 hues, boundaries, and alpha", () => {
     expect(describeColor({ h: 0, s: 0, v: 0, a: 1 })).toBe("black");
+    expect(describeColor({ h: 0, s: 0, v: 0, a: 1 }, "fr" as never)).toBe("black");
     expect(describeColor({ h: 0, s: 0, v: 0, a: 0.5 }, "ko")).toBe("검정, 투명도 50%");
-    expect(describeColor({ h: 0, s: 0, v: 1, a: 1 }, "ko")).toBe("흰색");
+    expect(describeColor({ h: 0, s: 0, v: 0, a: 0.5 }, "ja")).toBe("黒、不透明度50%");
+    expect(describeColor({ h: 0, s: 0, v: 0, a: 0.5 }, "zh")).toBe("黑色，不透明度 50%");
+
     expect(describeColor({ h: 0, s: 0, v: 1, a: 1 }, "en")).toBe("white");
+    expect(describeColor({ h: 0, s: 0, v: 1, a: 1 }, "ko")).toBe("흰색");
+    expect(describeColor({ h: 0, s: 0, v: 1, a: 1 }, "ja")).toBe("白");
+    expect(describeColor({ h: 0, s: 0, v: 1, a: 1 }, "zh")).toBe("白色");
+
     expect(describeColor({ h: 0, s: 0, v: 0.8, a: 1 }, "en")).toBe("light gray");
     expect(describeColor({ h: 0, s: 0, v: 0.8, a: 1 }, "ko")).toBe("밝은 회색");
+    expect(describeColor({ h: 0, s: 0, v: 0.8, a: 1 }, "ja")).toBe("明るいグレー");
+    expect(describeColor({ h: 0, s: 0, v: 0.8, a: 1 }, "zh")).toBe("浅灰");
+
     expect(describeColor({ h: 0, s: 0, v: 0.7, a: 1 }, "en")).toBe("gray");
     expect(describeColor({ h: 0, s: 0, v: 0.35, a: 1 }, "en")).toBe("gray");
-    expect(describeColor({ h: 0, s: 0, v: 0.25, a: 1 }, "en")).toBe("dark gray");
-    expect(describeColor({ h: 0, s: 0, v: 0.25, a: 1 }, "ko")).toBe("어두운 회색");
     expect(describeColor({ h: 0, s: 0, v: 0.5, a: 0.5 }, "en")).toBe("gray, 50% opacity");
     expect(describeColor({ h: 0, s: 0, v: 0.5, a: 1 }, "ko")).toBe("회색");
-    const enHues = [
-      "red",
-      "orange",
-      "yellow",
-      "yellow-green",
-      "green",
-      "teal",
-      "cyan",
-      "sky blue",
-      "blue",
-      "purple",
-      "magenta",
-      "rose",
-    ];
-    const koHues = ["빨강", "주황", "노랑", "연두", "초록", "청록", "시안", "하늘", "파랑", "보라", "자홍", "로즈"];
-    for (let i = 0; i < 12; i++) {
-      expect(describeColor({ h: i * 30, s: 0.6, v: 0.7, a: 1 }, "en")).toBe(enHues[i]);
-      expect(describeColor({ h: i * 30, s: 0.6, v: 0.7, a: 1 }, "ko")).toBe(koHues[i]);
+    expect(describeColor({ h: 0, s: 0, v: 0.5, a: 1 }, "ja")).toBe("グレー");
+    expect(describeColor({ h: 0, s: 0, v: 0.5, a: 1 }, "zh")).toBe("灰色");
+
+    expect(describeColor({ h: 0, s: 0, v: 0.25, a: 1 }, "en")).toBe("dark gray");
+    expect(describeColor({ h: 0, s: 0, v: 0.25, a: 1 }, "ko")).toBe("어두운 회색");
+    expect(describeColor({ h: 0, s: 0, v: 0.25, a: 1 }, "ja")).toBe("暗いグレー");
+    expect(describeColor({ h: 0, s: 0, v: 0.25, a: 1 }, "zh")).toBe("深灰");
+
+    const huesByLocale = {
+      en: [
+        "red",
+        "orange",
+        "yellow",
+        "yellow-green",
+        "green",
+        "teal",
+        "cyan",
+        "sky blue",
+        "blue",
+        "purple",
+        "magenta",
+        "rose",
+      ],
+      ko: ["빨강", "주황", "노랑", "연두", "초록", "청록", "시안", "하늘", "파랑", "보라", "자홍", "로즈"],
+      ja: ["赤", "オレンジ", "黄", "黄緑", "緑", "青緑", "シアン", "空色", "青", "紫", "マゼンタ", "ローズ"],
+      zh: ["红色", "橙色", "黄色", "黄绿色", "绿色", "青绿色", "青色", "天蓝色", "蓝色", "紫色", "洋红色", "玫红色"],
+    } as const;
+    for (const locale of ["en", "ko", "ja", "zh"] as const) {
+      for (let i = 0; i < 12; i++) {
+        expect(describeColor({ h: i * 30, s: 0.6, v: 0.7, a: 1 }, locale)).toBe(huesByLocale[locale][i]);
+      }
     }
     expect(describeColor({ h: -30, s: 0.6, v: 0.7, a: 1 }, "en")).toBe("rose");
     expect(describeColor({ h: 240, s: 0.9, v: 0.9, a: 1 }, "ko")).toBe("선명한 파랑");
     expect(describeColor({ h: 0, s: 0.25, v: 0.9, a: 1 }, "en")).toBe("light muted red");
     expect(describeColor({ h: 0, s: 0.25, v: 0.9, a: 1 }, "ko")).toBe("밝은 연한 빨강");
+    expect(describeColor({ h: 0, s: 0.25, v: 0.9, a: 1 }, "ja")).toBe("明るい淡い赤");
+    expect(describeColor({ h: 0, s: 0.25, v: 0.9, a: 1 }, "zh")).toBe("浅柔和红色");
     expect(describeColor({ h: 120, s: 0.9, v: 0.25, a: 1 }, "en")).toBe("dark green");
     expect(describeColor({ h: 120, s: 0.9, v: 0.25, a: 1 }, "ko")).toBe("어두운 초록");
+    expect(describeColor({ h: 120, s: 0.9, v: 0.25, a: 1 }, "ja")).toBe("暗い緑");
+    expect(describeColor({ h: 120, s: 0.9, v: 0.25, a: 1 }, "zh")).toBe("深绿色");
     expect(describeColor({ h: 120, s: 0.9, v: 0.6, a: 1 }, "en")).toBe("vibrant green");
+    expect(describeColor({ h: 120, s: 0.9, v: 0.6, a: 1 }, "ja")).toBe("鮮やかな緑");
+    expect(describeColor({ h: 120, s: 0.9, v: 0.6, a: 1 }, "zh")).toBe("鲜艳绿色");
   });
   it("supports setOklch, formatSnapshot, wheel math, and channel stepping", () => {
     const c = new ColorController("#3B82F6");

@@ -7,7 +7,6 @@ import {
   type ColorPickerTheme,
   type ColorSnapshot,
   clamp,
-  describeColor,
   formatSnapshot,
   getLabels,
   isEyeDropperSupported,
@@ -67,7 +66,7 @@ let emitted = "";
 
 const out = (s: ColorSnapshot) => formatSnapshot(s, props.outputFormat, props.enableAlpha);
 const currentOutput = computed(() => out(snap.value));
-const valueText = computed(() => describeColor(snap.value.hsva, props.locale));
+const valueText = computed(() => l.value.describeColor(snap.value.hsva));
 
 const off = controller.subscribe((s) => {
   snap.value = s;
@@ -93,8 +92,8 @@ watch(
 );
 
 const COMMIT_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"]);
-const CHANNEL_LABELS = { r: "Red", g: "Green", b: "Blue" } as const;
 const CHANNELS = ["r", "g", "b"] as const;
+const channelLabel = (ch: "r" | "g" | "b") => (ch === "r" ? l.value.red : ch === "g" ? l.value.green : l.value.blue);
 
 const hsva = computed(() => snap.value.hsva);
 const rgba = computed(() => snap.value.rgba);
@@ -342,7 +341,7 @@ function useRecent(c: string) {
         <input
           type="number"
           :data-slot="`channel-${ch}`"
-          :aria-label="CHANNEL_LABELS[ch]"
+          :aria-label="channelLabel(ch)"
           min="0"
           max="255"
           :disabled="disabled"
@@ -358,7 +357,7 @@ function useRecent(c: string) {
         <input
           type="number"
           data-slot="channel-a"
-          aria-label="Alpha percentage"
+          :aria-label="l.alphaPercentage"
           min="0"
           max="100"
           :disabled="disabled"

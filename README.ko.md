@@ -8,12 +8,12 @@
 
 프레임워크 무관한 단일 코어 위에 **React**, **Vue 3**, **Svelte** 얇은 래퍼를 올린 [shadcn/ui](https://ui.shadcn.com) 스타일 컬러 피커입니다.
 
-| 패키지                                                 | 설명                                                                                                                               |
-| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| [`@blueheart0/color-picker-core`](./packages/core)     | HSV/RGB/HSL/HEX/OKLCH 변환, 색상 파서, `ColorController`, 키보드 헬퍼, WCAG 대비, EN/KO 라벨, 팔레트·EyeDropper 헬퍼 (의존성 없음) |
-| [`@blueheart0/color-picker-react`](./packages/react)   | React용 shadcn/ui 스타일 17종 컴포넌트 (peer: React 18 / 19)                                                                       |
-| [`@blueheart0/color-picker-vue`](./packages/vue)       | Vue 3용 shadcn/ui 스타일 17종 컴포넌트 (peer: Vue ^3.4)                                                                            |
-| [`@blueheart0/color-picker-svelte`](./packages/svelte) | Svelte용 shadcn/ui 스타일 17종 컴포넌트 (peer: Svelte 4 / 5)                                                                       |
+| 패키지                                                 | 설명                                                                                                                                     |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| [`@blueheart0/color-picker-core`](./packages/core)     | HSV/RGB/HSL/HEX/OKLCH 변환, 색상 파서, `ColorController`, 키보드 헬퍼, WCAG 대비, EN/KO/JA/ZH 라벨, 팔레트·EyeDropper 헬퍼 (의존성 없음) |
+| [`@blueheart0/color-picker-react`](./packages/react)   | React용 shadcn/ui 스타일 17종 컴포넌트 (peer: React 18 / 19)                                                                             |
+| [`@blueheart0/color-picker-vue`](./packages/vue)       | Vue 3용 shadcn/ui 스타일 17종 컴포넌트 (peer: Vue ^3.4)                                                                                  |
+| [`@blueheart0/color-picker-svelte`](./packages/svelte) | Svelte용 shadcn/ui 스타일 17종 컴포넌트 (peer: Svelte 4 / 5)                                                                             |
 
 ## 컴포넌트
 
@@ -23,7 +23,7 @@
 - **폼·트리거 (2종)**: `ColorInput` (폼 제출용 `name`, `copyable`, `clearable`, `allowEmpty` 지원), `ColorPickerPopover` (`variant` prop 또는 커스텀 슬롯, `Escape` 닫기·포커스 복원)
 - **프리미티브 (8종)**: `ColorArea`, `HueSlider`, `AlphaSlider`, `ColorWheel`, `ColorSwatch`, `SwatchGrid`, `ColorFormatInput`, `ContrastBadge`
 
-네이티브 **OKLCH** 지원(`outputFormat="oklch"`), 전체 `ColorSnapshot`을 전달하는 `onChangeEnd` 콜백, 실시간 **WCAG 대비** (`contrastAgainst`, `ContrastBadge`, `getContrastRatio`/`getContrastReport`), 내장 **EN/KO `locale`** 및 `labels` 오버라이드를 제공합니다.
+네이티브 **OKLCH** 지원(`outputFormat="oklch"`), 전체 `ColorSnapshot`을 전달하는 `onChangeEnd` 콜백, 실시간 **WCAG 대비** (`contrastAgainst`, `ContrastBadge`, `getContrastRatio`/`getContrastReport`), 내장 **EN/KO/JA/ZH `locale`** 및 `labels` 오버라이드를 제공합니다.
 
 ## 빠른 시작
 

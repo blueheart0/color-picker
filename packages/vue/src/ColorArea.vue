@@ -2,7 +2,6 @@
 import {
   type ColorPickerLabels,
   type ColorPickerLocale,
-  describeColor,
   getLabels,
   type Hsva,
   pointToSV,
@@ -34,7 +33,7 @@ const areaRef = ref<HTMLDivElement>();
 let dragging = false;
 
 const l = computed(() => getLabels(props.locale, props.labels));
-const valueText = computed(() => describeColor(props.hsva, props.locale));
+const valueText = computed(() => l.value.describeColor(props.hsva));
 
 const areaBg = computed(
   () => `linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl(${props.hsva.h} 100% 50%))`,

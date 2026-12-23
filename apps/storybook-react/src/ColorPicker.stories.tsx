@@ -44,8 +44,8 @@ const meta = {
     },
     locale: {
       control: "inline-radio",
-      options: ["en", "ko"],
-      description: "Built-in ARIA labels & screen-reader color descriptions.",
+      options: ["en", "ko", "ja", "zh"],
+      description: "Built-in ARIA labels & screen-reader color descriptions (EN/KO/JA/ZH).",
     },
     contrastAgainst: { control: "color", description: "Renders a real-time WCAG contrast badge against this color." },
     name: { control: "text", description: "Hidden form input name." },

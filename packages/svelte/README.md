@@ -3,7 +3,7 @@
 [![npm](https://img.shields.io/npm/v/@blueheart0/color-picker-svelte?label=npm)](https://www.npmjs.com/package/@blueheart0/color-picker-svelte)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
 
-shadcn/ui-style Svelte color picker (peer: Svelte 4 / 5). Supports OKLCH and `outputFormat` (`"hex" | "rgb" | "hsl" | "oklch"`), WCAG contrast (`getContrastRatio`/`getContrastReport`, `contrastAgainst`, `ContrastBadge`), EN/KO `locale` and `labels` overrides, and `onChangeEnd`/`changeEnd` commit callbacks. Ships a self-contained `styles.css` that automatically bridges shadcn/ui CSS variables (`--popover`, `--background`, `--border`, `--input`, `--ring`, `--radius`) — no Tailwind `@source` setup required.
+shadcn/ui-style Svelte color picker (peer: Svelte 4 / 5). Supports OKLCH and `outputFormat` (`"hex" | "rgb" | "hsl" | "oklch"`), WCAG contrast (`getContrastRatio`/`getContrastReport`, `contrastAgainst`, `ContrastBadge`), EN/KO/JA/ZH `locale` and `labels` overrides, and `onChangeEnd`/`changeEnd` commit callbacks. Ships a self-contained `styles.css` that automatically bridges shadcn/ui CSS variables (`--popover`, `--background`, `--border`, `--input`, `--ring`, `--radius`) — no Tailwind `@source` setup required.
 
 Docs, live playground and Storybook: https://blueheart0.github.io/color-picker/
 

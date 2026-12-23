@@ -39,8 +39,8 @@ const meta: Meta = {
     },
     locale: {
       control: "inline-radio",
-      options: ["en", "ko"],
-      description: "Built-in ARIA labels & screen-reader color descriptions.",
+      options: ["en", "ko", "ja", "zh"],
+      description: "Built-in ARIA labels & screen-reader color descriptions (EN/KO/JA/ZH).",
     },
     contrastAgainst: { control: "color", description: "Renders a real-time WCAG contrast badge against this color." },
     name: { control: "text", description: "Hidden form input name." },
@@ -70,54 +70,54 @@ export const WithRecentColors: Story = {
   render: stateful("#7CC800"),
 };
 export const Chrome: Story = {
-  render: () => ({
+  render: (args) => ({
     components: { ChromeColorPicker },
-    setup: () => ({ color: ref("#336699CC") }),
-    template: `<ChromeColorPicker v-model="color" enable-alpha />`,
+    setup: () => ({ args, color: ref("#336699CC") }),
+    template: `<ChromeColorPicker v-model="color" :locale="args.locale" enable-alpha />`,
   }),
 };
 export const Compact: Story = {
-  render: () => ({
+  render: (args) => ({
     components: { CompactColorPicker },
-    setup: () => ({ color: ref("#3B82F6") }),
-    template: `<CompactColorPicker v-model="color" />`,
+    setup: () => ({ args, color: ref("#3B82F6") }),
+    template: `<CompactColorPicker v-model="color" :locale="args.locale" />`,
   }),
 };
 export const Circle: Story = {
-  render: () => ({
+  render: (args) => ({
     components: { CircleColorPicker },
-    setup: () => ({ color: ref("#10B981") }),
-    template: `<CircleColorPicker v-model="color" />`,
+    setup: () => ({ args, color: ref("#10B981") }),
+    template: `<CircleColorPicker v-model="color" :locale="args.locale" />`,
   }),
 };
 export const Swatches: Story = {
-  render: () => ({
+  render: (args) => ({
     components: { SwatchesColorPicker },
-    setup: () => ({ color: ref("#8B5CF6") }),
-    template: `<SwatchesColorPicker v-model="color" />`,
+    setup: () => ({ args, color: ref("#8B5CF6") }),
+    template: `<SwatchesColorPicker v-model="color" :locale="args.locale" />`,
   }),
 };
 export const Slider: Story = {
-  render: () => ({
+  render: (args) => ({
     components: { SliderColorPicker },
-    setup: () => ({ color: ref("#0EA5E9") }),
-    template: `<SliderColorPicker v-model="color" />`,
+    setup: () => ({ args, color: ref("#0EA5E9") }),
+    template: `<SliderColorPicker v-model="color" :locale="args.locale" />`,
   }),
 };
 export const Popover: Story = {
-  render: () => ({
+  render: (args) => ({
     components: { ColorPickerPopover },
-    setup: () => ({ color: ref("#6366F1") }),
+    setup: () => ({ args, color: ref("#6366F1") }),
     template: `<div class="flex flex-wrap gap-3">
-      <ColorPickerPopover v-model="color" variant="chrome" enable-alpha />
-      <ColorPickerPopover v-model="color" variant="wheel" enable-alpha />
-      <ColorPickerPopover v-model="color" variant="circle" />
-      <ColorPickerPopover v-model="color" variant="swatches" />
+      <ColorPickerPopover v-model="color" :locale="args.locale" variant="chrome" enable-alpha />
+      <ColorPickerPopover v-model="color" :locale="args.locale" variant="wheel" enable-alpha />
+      <ColorPickerPopover v-model="color" :locale="args.locale" variant="circle" />
+      <ColorPickerPopover v-model="color" :locale="args.locale" variant="swatches" />
     </div>`,
   }),
 };
 export const CustomComposed: Story = {
-  render: () => ({
+  render: (args) => ({
     components: { ColorArea, ColorSwatch, HueSlider },
     setup() {
       const controller = new ColorController("#EC4899");
@@ -126,13 +126,13 @@ export const CustomComposed: Story = {
         snap.value = s;
       });
       onBeforeUnmount(off);
-      return { snap, controller };
+      return { args, snap, controller };
     },
     template: `<div class="cp-root">
-      <ColorArea :hsva="snap.hsva" :hex="snap.hex" @change="(s, v) => controller.setSV(s, v)" />
+      <ColorArea :hsva="snap.hsva" :hex="snap.hex" :locale="args.locale" @change="(s, v) => controller.setSV(s, v)" />
       <div class="cp-row">
         <ColorSwatch :color="snap.hex" circle />
-        <HueSlider :hue="snap.hsva.h" @change="(h) => controller.setHue(h)" />
+        <HueSlider :hue="snap.hsva.h" :locale="args.locale" @change="(h) => controller.setHue(h)" />
       </div>
       <div class="text-center font-mono text-xs">{{ snap.hex }}</div>
     </div>`,
@@ -159,18 +159,18 @@ export const Themes: Story = {
 export const Disabled: Story = { args: { modelValue: "#336699", enableAlpha: true, disabled: true } };
 
 export const Wheel: Story = {
-  render: () => ({
+  render: (args) => ({
     components: { WheelColorPicker },
-    setup: () => ({ color: ref("#3B82F6") }),
-    template: `<WheelColorPicker v-model="color" enable-alpha contrast-against="#FFFFFF" />`,
+    setup: () => ({ args, color: ref("#3B82F6") }),
+    template: `<WheelColorPicker v-model="color" :locale="args.locale" enable-alpha contrast-against="#FFFFFF" />`,
   }),
 };
 
 export const ColorInputField: Story = {
-  render: () => ({
+  render: (args) => ({
     components: { ColorInput },
-    setup: () => ({ color: ref("#10B981") }),
-    template: `<ColorInput v-model="color" name="accent" clearable copyable contrast-against="#FFFFFF" />`,
+    setup: () => ({ args, color: ref("#10B981") }),
+    template: `<ColorInput v-model="color" :locale="args.locale" name="accent" clearable copyable contrast-against="#FFFFFF" />`,
   }),
 };
 
