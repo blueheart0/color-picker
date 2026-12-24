@@ -50,9 +50,30 @@ import { ColorPicker } from "@blueheart0/color-picker-react";
   onChange={setColor}
   enableAlpha
   theme="ocean"
+  locale="ko"
   recentColors={recent}
   onRecentColorsChange={setRecent}
 />;
+```
+
+```vue
+<!-- Vue 3 -->
+<script setup lang="ts">
+import "@blueheart0/color-picker-vue/styles.css";
+import { ColorPicker } from "@blueheart0/color-picker-vue";
+</script>
+
+<ColorPicker v-model="color" enable-alpha theme="ocean" locale="ko" v-model:recent-colors="recent" />
+```
+
+```svelte
+<!-- Svelte -->
+<script lang="ts">
+  import "@blueheart0/color-picker-svelte/styles.css";
+  import { ColorPicker } from "@blueheart0/color-picker-svelte";
+</script>
+
+<ColorPicker bind:value={color} enableAlpha theme="ocean" locale="ko" bind:recentColors={recent} />
 ```
 
 ## 문서
@@ -70,10 +91,13 @@ pnpm lint               # Biome (에러 0, 경고 0)
 pnpm build              # 패키지 4종 + styles.css 빌드
 pnpm typecheck          # 전체 타입체크
 pnpm test:coverage      # Core + React + Vue + Svelte + axe-core
+pnpm test:bdd           # vitest-cucumber BDD 명세 (packages/core)
+pnpm test:mutation      # Stryker 뮤테이션 테스트 (유닛)
+pnpm test:mutation:bdd  # Stryker 뮤테이션 테스트 (BDD)
 pnpm test:browser       # Playwright 실제 브라우저 검사
 pnpm build:registry     # shadcn CLI 레지스트리 생성 (apps/site/public/r/*.json)
 pnpm check:packages     # publint --strict + attw --profile esm-only
-pnpm storybook          # React Storybook (:6006)
+pnpm storybook          # React Storybook (:6006, Vue: storybook-vue, Svelte: storybook-svelte)
 pnpm dev                # 인터랙티브 문서 & 플레이그라운드
 ```
 

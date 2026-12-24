@@ -5,6 +5,7 @@ import {
   ColorController,
   ColorInput,
   ColorPicker,
+  type ColorPickerDirection,
   type ColorPickerLocale,
   ColorPickerPopover,
   type ColorPickerTheme,
@@ -32,9 +33,11 @@ type Scheme = "light" | "system" | "dark";
 type DemoTab = "react" | "vue" | "svelte";
 type SnippetTab = "react" | "vue" | "svelte" | "core";
 type ShowcaseVariant = ColorPickerVariant | "color-input" | "popover" | "custom";
+type DirectionChoice = "auto" | ColorPickerDirection;
 
 const THEMES: readonly ColorPickerTheme[] = ["neutral", "ocean", "emerald", "amber", "rose"];
 const LOCALES: readonly ColorPickerLocale[] = ["en", "ko", "ja", "zh", "ar"];
+const DIRECTIONS: readonly DirectionChoice[] = ["auto", "ltr", "rtl"];
 const VARIANTS: readonly { id: ShowcaseVariant; label: string; story: string }[] = [
   { id: "default", label: "Default", story: "colorpicker--default" },
   { id: "chrome", label: "Chrome", story: "colorpicker--chrome" },
@@ -51,7 +54,7 @@ const SWATCHES = ["#336699", "#7C3AED", "#10B981", "#F59E0B", "#EF4444", "#11182
 
 const COPY = {
   en: {
-    lead: "A shadcn-style color picker toolkit: 8 ready-made layouts including Wheel & ColorInput, 8 composable primitives, OKLCH, WCAG contrast, EN/KO/JA/ZH/AR (RTL) i18n, and Popover across React, Vue 3 and Svelte.",
+    lead: "A shadcn-style color picker toolkit: 17 symmetric components (7 presets, ColorInput & Popover, 8 composable primitives) with OKLCH, WCAG contrast, and EN/KO/JA/ZH/AR (RTL) i18n across React, Vue 3, and Svelte.",
     nav: { playground: "Playground", variants: "Variants", api: "API", theming: "Theming" },
     scheme: { light: "Light", system: "System", dark: "Dark" },
     toggleLang: "한국어",
@@ -62,6 +65,8 @@ const COPY = {
       disabled: "Disabled",
       theme: "Theme preset",
       locale: "Locale",
+      dir: "Direction (dir)",
+      dirAuto: "Auto",
       presets: "Quick presets",
       inspector: "Color values",
       copy: "Copy",
@@ -92,7 +97,7 @@ const COPY = {
     footer: "MIT License © blueheart0",
   },
   ko: {
-    lead: "단일 코어 위에 Wheel·ColorInput 포함 8종 완성형 피커, 8종 조합형 프리미티브, OKLCH, WCAG 대비 배지, EN/KO/JA/ZH/AR(RTL) i18n, 팝오버를 담은 React · Vue 3 · Svelte shadcn 스타일 컬러 피커 툴킷입니다.",
+    lead: "단일 코어 위에 17종 대칭 컴포넌트(프리셋 7종, ColorInput · Popover 2종, 조합형 프리미티브 8종), OKLCH, WCAG 대비 배지, EN/KO/JA/ZH/AR(RTL) i18n을 담은 React · Vue 3 · Svelte shadcn 스타일 컬러 피커 툴킷입니다.",
     nav: { playground: "플레이그라운드", variants: "변형 목록", api: "API", theming: "테마" },
     scheme: { light: "라이트", system: "시스템", dark: "다크" },
     toggleLang: "English",
@@ -103,6 +108,8 @@ const COPY = {
       disabled: "비활성화",
       theme: "테마 프리셋",
       locale: "언어 (locale)",
+      dir: "방향 (dir)",
+      dirAuto: "자동",
       presets: "빠른 색상",
       inspector: "색상 값",
       copy: "복사",
@@ -153,12 +160,14 @@ function CustomComposedDemo({
   theme,
   disabled,
   locale,
+  dir,
 }: {
   value: string;
   onChange: (hex: string) => void;
   theme: ColorPickerTheme;
   disabled: boolean;
   locale: ColorPickerLocale;
+  dir?: ColorPickerDirection;
 }) {
   // biome-ignore lint/correctness/useExhaustiveDependencies: initial value read once
   const controller = useMemo(() => new ColorController(value), []);
@@ -168,13 +177,10 @@ function CustomComposedDemo({
     if (value.toUpperCase() !== controller.snapshot.hex.toUpperCase()) controller.setColor(value);
   }, [value, controller]);
 
+  const resolvedDir = dir ?? (getLocaleDirection(locale) === "rtl" ? "rtl" : undefined);
+
   return (
-    <div
-      className="cp-root"
-      data-theme={theme}
-      data-disabled={disabled ? "true" : undefined}
-      dir={getLocaleDirection(locale) === "rtl" ? "rtl" : undefined}
-    >
+    <div className="cp-root" data-theme={theme} data-disabled={disabled ? "true" : undefined} dir={resolvedDir}>
       <ColorArea
         hsva={snap.hsva}
         hex={snap.hex}
@@ -231,8 +237,10 @@ export function App() {
   const [disabled, setDisabled] = useState(false);
   const [theme, setTheme] = useState<ColorPickerTheme>("neutral");
   const [pickerLocale, setPickerLocale] = useState<ColorPickerLocale>(lang);
+  const [pickerDir, setPickerDir] = useState<DirectionChoice>("auto");
   const [contrastBg, setContrastBg] = useState<"#FFFFFF" | "#09090B">("#FFFFFF");
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const resolvedDirProp: ColorPickerDirection | undefined = pickerDir === "auto" ? undefined : pickerDir;
 
   const t = COPY[lang];
   const base = import.meta.env.BASE_URL;
@@ -321,6 +329,8 @@ export function App() {
     const disAttr = disabled ? " disabled" : "";
     const popAttr = variant === "popover" ? ' variant="chrome"' : "";
     const localeAttr = pickerLocale === "en" ? "" : ` locale="${pickerLocale}"`;
+    const dirAttr = pickerDir === "auto" ? "" : ` dir="${pickerDir}"`;
+    const customDir = pickerDir === "auto" ? (getLocaleDirection(pickerLocale) === "rtl" ? ' dir="rtl"' : "") : dirAttr;
     const contrastAttr =
       variant === "default" ||
       variant === "chrome" ||
@@ -337,11 +347,11 @@ export function App() {
 import "@blueheart0/color-picker-react/styles.css";
 
 // Compose your own layout from tree-shakeable primitives:
-<div className="cp-root">
-  <ColorArea hsva={snap.hsva} hex={snap.hex} onChange={(s, v) => controller.setSV(s, v)} />
+<div className="cp-root"${customDir}>
+  <ColorArea hsva={snap.hsva} hex={snap.hex}${localeAttr} onChange={(s, v) => controller.setSV(s, v)} />
   <div className="cp-row">
     <ColorSwatch color={snap.hex} circle />
-    <HueSlider hue={snap.hsva.h} onChange={(h) => controller.setHue(h)} />
+    <HueSlider hue={snap.hsva.h}${localeAttr} onChange={(h) => controller.setHue(h)} />
   </div>
 </div>`,
         vue: `<script setup lang="ts">
@@ -350,11 +360,11 @@ import "@blueheart0/color-picker-vue/styles.css";
 </script>
 
 <template>
-  <div class="cp-root">
-    <ColorArea :hsva="snap.hsva" :hex="snap.hex" @change="(s, v) => controller.setSV(s, v)" />
+  <div class="cp-root"${customDir}>
+    <ColorArea :hsva="snap.hsva" :hex="snap.hex"${localeAttr} @change="(s, v) => controller.setSV(s, v)" />
     <div class="cp-row">
       <ColorSwatch :color="snap.hex" circle />
-      <HueSlider :hue="snap.hsva.h" @change="(h) => controller.setHue(h)" />
+      <HueSlider :hue="snap.hsva.h"${localeAttr} @change="(h) => controller.setHue(h)" />
     </div>
   </div>
 </template>`,
@@ -363,18 +373,18 @@ import "@blueheart0/color-picker-vue/styles.css";
   import "@blueheart0/color-picker-svelte/styles.css";
 </script>
 
-<div class="cp-root">
-  <ColorArea hsva={snap.hsva} hex={snap.hex} on:change={(e) => controller.setSV(e.detail.s, e.detail.v)} />
+<div class="cp-root"${customDir}>
+  <ColorArea hsva={snap.hsva} hex={snap.hex}${localeAttr} on:change={(e) => controller.setSV(e.detail.s, e.detail.v)} />
   <div class="cp-row">
     <ColorSwatch color={snap.hex} circle />
-    <HueSlider hue={snap.hsva.h} on:change={(e) => controller.setHue(e.detail)} />
+    <HueSlider hue={snap.hsva.h}${localeAttr} on:change={(e) => controller.setHue(e.detail)} />
   </div>
 </div>`,
-        core: `import { ColorController, describeColor, getContrastReport } from "@blueheart0/color-picker-core";
+        core: `import { ColorController, describeColor, getContrastReport, getLocaleDirection } from "@blueheart0/color-picker-core";
 
 const controller = new ColorController("${parsed.hex}");
 controller.subscribe((snap) => {
-  console.log(snap.oklchString, describeColor(snap.hsva, "${pickerLocale}"));
+  console.log(snap.oklchString, describeColor(snap.hsva, "${pickerLocale}"), getLocaleDirection("${pickerLocale}"));
   console.log(getContrastReport(snap.hex, "${contrastBg}"));
 });
 controller.setHsl(210, 50, 40);`,
@@ -391,7 +401,7 @@ export function Example() {
   return (
     <${componentName}
       value={color}
-      onChange={setColor}${popAttr}${inputAttr}${alphaAttr}${disAttr}${themeAttr}${localeAttr}${contrastAttr}
+      onChange={setColor}${popAttr}${inputAttr}${alphaAttr}${disAttr}${themeAttr}${localeAttr}${dirAttr}${contrastAttr}
     />
   );
 }`,
@@ -405,7 +415,7 @@ const color = ref("${parsed.hex}");
 
 <template>
   <${componentName}
-    v-model="color"${popAttr}${inputAttr}${alphaVue}${disAttr}${themeAttr}${localeAttr}${contrastVue}
+    v-model="color"${popAttr}${inputAttr}${alphaVue}${disAttr}${themeAttr}${localeAttr}${dirAttr}${contrastVue}
   />
 </template>`,
       svelte: `<script lang="ts">
@@ -416,21 +426,27 @@ const color = ref("${parsed.hex}");
 </script>
 
 <${componentName}
-  bind:value={color}${popAttr}${inputAttr}${alphaAttr}${disAttr}${themeAttr}${localeAttr}${contrastAttr}
+  bind:value={color}${popAttr}${inputAttr}${alphaAttr}${disAttr}${themeAttr}${localeAttr}${dirAttr}${contrastAttr}
 />`,
-      core: `import { ColorController, describeColor, getContrastReport } from "@blueheart0/color-picker-core";
+      core: `import { ColorController, describeColor, getContrastReport, getLocaleDirection } from "@blueheart0/color-picker-core";
 
 const controller = new ColorController("${parsed.hex}");
 controller.subscribe((snap) => {
   console.log(snap.hex, snap.rgbString, snap.hslString, snap.oklchString);
-  console.log(describeColor(snap.hsva, "${pickerLocale}"), getContrastReport(snap.hex, "${contrastBg}"));
+  console.log(describeColor(snap.hsva, "${pickerLocale}"), getLocaleDirection("${pickerLocale}"), getContrastReport(snap.hex, "${contrastBg}"));
 });`,
     };
-  }, [parsed, variant, componentName, enableAlpha, disabled, theme, pickerLocale, contrastBg]);
+  }, [parsed, variant, componentName, enableAlpha, disabled, theme, pickerLocale, pickerDir, contrastBg]);
 
   const activeVariantMeta = VARIANTS.find((v) => v.id === variant) ?? VARIANTS[0];
   const iframeStory = variant === "default" && enableAlpha ? "colorpicker--with-alpha" : activeVariantMeta.story;
-  const iframeSrc = `${base}storybook/${demoTab}/iframe.html?id=${iframeStory}&viewMode=story&globals=theme:${isDark ? "dark" : "light"}&args=locale:${pickerLocale}`;
+  const iframeArgs = [
+    `locale:${pickerLocale}`,
+    `theme:${theme}`,
+    `disabled:${disabled}`,
+    ...(resolvedDirProp ? [`dir:${resolvedDirProp}`] : []),
+  ].join(";");
+  const iframeSrc = `${base}storybook/${demoTab}/iframe.html?id=${iframeStory}&viewMode=story&globals=theme:${isDark ? "dark" : "light"}&args=${iframeArgs}`;
 
   const renderReactPicker = () => {
     switch (variant) {
@@ -443,6 +459,7 @@ controller.subscribe((snap) => {
             disabled={disabled}
             theme={theme}
             locale={pickerLocale}
+            dir={resolvedDirProp}
             contrastAgainst={contrastBg}
           />
         );
@@ -455,6 +472,7 @@ controller.subscribe((snap) => {
             disabled={disabled}
             theme={theme}
             locale={pickerLocale}
+            dir={resolvedDirProp}
             contrastAgainst={contrastBg}
           />
         );
@@ -467,6 +485,7 @@ controller.subscribe((snap) => {
             disabled={disabled}
             theme={theme}
             locale={pickerLocale}
+            dir={resolvedDirProp}
             contrastAgainst={contrastBg}
             name="color"
             clearable
@@ -482,6 +501,7 @@ controller.subscribe((snap) => {
             disabled={disabled}
             theme={theme}
             locale={pickerLocale}
+            dir={resolvedDirProp}
           />
         );
       case "circle":
@@ -492,6 +512,7 @@ controller.subscribe((snap) => {
             disabled={disabled}
             theme={theme}
             locale={pickerLocale}
+            dir={resolvedDirProp}
           />
         );
       case "swatches":
@@ -502,6 +523,7 @@ controller.subscribe((snap) => {
             disabled={disabled}
             theme={theme}
             locale={pickerLocale}
+            dir={resolvedDirProp}
           />
         );
       case "slider":
@@ -512,6 +534,7 @@ controller.subscribe((snap) => {
             disabled={disabled}
             theme={theme}
             locale={pickerLocale}
+            dir={resolvedDirProp}
           />
         );
       case "popover":
@@ -524,6 +547,7 @@ controller.subscribe((snap) => {
             disabled={disabled}
             theme={theme}
             locale={pickerLocale}
+            dir={resolvedDirProp}
             contrastAgainst={contrastBg}
           />
         );
@@ -535,6 +559,7 @@ controller.subscribe((snap) => {
             theme={theme}
             disabled={disabled}
             locale={pickerLocale}
+            dir={resolvedDirProp}
           />
         );
       default:
@@ -546,6 +571,7 @@ controller.subscribe((snap) => {
             disabled={disabled}
             theme={theme}
             locale={pickerLocale}
+            dir={resolvedDirProp}
             contrastAgainst={contrastBg}
             recentColors={recent}
             onRecentColorsChange={setRecent}
@@ -563,7 +589,7 @@ controller.subscribe((snap) => {
               <span className="brand-dot" style={{ background: parsed.rgb }} aria-hidden="true" />
               <span>color-picker</span>
             </a>
-            <span className="version-badge">v0.3.0</span>
+            <span className="version-badge">v0.4.0</span>
           </div>
 
           <nav className="site-nav" aria-label="Primary">
@@ -671,7 +697,7 @@ controller.subscribe((snap) => {
               ) : (
                 <div className="iframe-stage">
                   <iframe
-                    key={`${demoTab}-${variant}-${isDark}-${enableAlpha}-${pickerLocale}`}
+                    key={`${demoTab}-${variant}-${isDark}-${enableAlpha}-${pickerLocale}-${pickerDir}-${theme}-${disabled}`}
                     src={iframeSrc}
                     title={`${demoTab} ${variant} color picker`}
                   />
@@ -717,6 +743,24 @@ controller.subscribe((snap) => {
                       onClick={() => setPickerLocale(loc)}
                     >
                       {loc.toUpperCase()}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="control-row">
+                <span className="control-label">{t.playground.dir}</span>
+                <div className="chip-row">
+                  {DIRECTIONS.map((d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      className={`chip ${pickerDir === d ? "is-active" : ""}`}
+                      onClick={() => setPickerDir(d)}
+                    >
+                      {d === "auto"
+                        ? `${t.playground.dirAuto} (${getLocaleDirection(pickerLocale).toUpperCase()})`
+                        : d.toUpperCase()}
                     </button>
                   ))}
                 </div>
@@ -776,7 +820,12 @@ controller.subscribe((snap) => {
                       </button>
                     ))}
                   </div>
-                  <ContrastBadge foreground={parsed.hex.slice(0, 7)} background={contrastBg} locale={pickerLocale} />
+                  <ContrastBadge
+                    foreground={parsed.hex.slice(0, 7)}
+                    background={contrastBg}
+                    locale={pickerLocale}
+                    dir={resolvedDirProp}
+                  />
                 </div>
               </div>
 
@@ -1132,8 +1181,17 @@ import "@blueheart0/color-picker-react/styles.css";`}</code>
       <footer className="site-footer">
         <span>{t.footer}</span>
         <span>
-          <a href="https://github.com/blueheart0/color-picker/blob/main/docs/api.md">docs/api.md</a> ·{" "}
-          <a href="https://github.com/blueheart0/color-picker/blob/main/docs/theming.md">docs/theming.md</a>
+          <a
+            href={`https://github.com/blueheart0/color-picker/blob/main/docs/${lang === "ko" ? "api.ko.md" : "api.md"}`}
+          >
+            {lang === "ko" ? "docs/api.ko.md" : "docs/api.md"}
+          </a>{" "}
+          ·{" "}
+          <a
+            href={`https://github.com/blueheart0/color-picker/blob/main/docs/${lang === "ko" ? "theming.ko.md" : "theming.md"}`}
+          >
+            {lang === "ko" ? "docs/theming.ko.md" : "docs/theming.md"}
+          </a>
         </span>
       </footer>
     </div>

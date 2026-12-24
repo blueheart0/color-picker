@@ -10,22 +10,27 @@ import "@blueheart0/color-picker-react/styles.css"; // or -core / -vue / -svelte
 
 ## CSS Custom Properties
 
-| Variable            | Default (Light)    | Bridges shadcn token   |
-| ------------------- | ------------------ | ---------------------- |
-| `--cp-width`        | `16rem`            | —                      |
-| `--cp-radius`       | `0.5rem`           | `--radius`             |
-| `--cp-bg`           | `oklch(1 0 0)`     | `--popover`            |
-| `--cp-fg`           | `oklch(0.145 0 0)` | `--popover-foreground` |
-| `--cp-input-bg`     | `oklch(1 0 0)`     | `--background`         |
-| `--cp-input-fg`     | `oklch(0.145 0 0)` | `--foreground`         |
-| `--cp-muted-fg`     | `oklch(0.556 0 0)` | `--muted-foreground`   |
-| `--cp-accent`       | `oklch(0.97 0 0)`  | `--accent`             |
-| `--cp-border`       | `oklch(0.922 0 0)` | `--border`             |
-| `--cp-input-border` | `oklch(0.922 0 0)` | `--input`              |
-| `--cp-ring`         | `oklch(0.708 0 0)` | `--ring`               |
-| `--cp-checker-a`    | `oklch(0.84 0 0)`  | —                      |
-| `--cp-checker-b`    | `oklch(0.97 0 0)`  | —                      |
+| Variable            | Default (Light)                            | Bridges shadcn token   |
+| ------------------- | ------------------------------------------ | ---------------------- |
+| `--cp-width`        | `16rem`                                    | —                      |
+| `--cp-radius`       | `0.5rem`                                   | `--radius`             |
+| `--cp-bg`           | `oklch(1 0 0)`                             | `--popover`            |
+| `--cp-fg`           | `oklch(0.145 0 0)`                         | `--popover-foreground` |
+| `--cp-input-bg`     | `oklch(1 0 0)`                             | `--background`         |
+| `--cp-input-fg`     | `oklch(0.145 0 0)`                         | `--foreground`         |
+| `--cp-muted-fg`     | `oklch(0.556 0 0)`                         | `--muted-foreground`   |
+| `--cp-accent`       | `oklch(0.97 0 0)`                          | `--accent`             |
+| `--cp-border`       | `oklch(0.922 0 0)`                         | `--border`             |
+| `--cp-input-border` | `oklch(0.922 0 0)`                         | `--input`              |
+| `--cp-ring`         | `oklch(0.708 0 0)`                         | `--ring`               |
+| `--cp-checker-a`    | `oklch(0.84 0 0)`                          | —                      |
+| `--cp-checker-b`    | `oklch(0.97 0 0)`                          | —                      |
+| `--cp-gradient-dir` | `to right` (`to left` under `[dir="rtl"]`) | —                      |
+
+## RTL & BiDi Behavior
+
+Passing `locale="ar"` automatically applies `dir="rtl"` on the component root (override with `dir="ltr"` or `dir="rtl"`). Under `[dir="rtl"]`, hue and alpha slider track gradients inherit `--cp-gradient-dir: to left` to match native RTL `<input type="range">` controls, while color codes (`#HEX`, `rgb(...)`, `hsl(...)`, `oklch(...)`), numeric channels, contrast ratios, and 2D SV/wheel coordinates remain BiDi-isolated in LTR.
 
 ## Public `[data-slot]` Selectors
 
-`color-picker`, `area`, `sv-thumb`, `hue-slider`, `alpha-slider`, `hex-row`, `eyedropper`, `swatch`, `hex-input`, `channels`, `channel-r`, `channel-g`, `channel-b`, `channel-a`, `recent`, `recent-swatch`, `wheel-color-picker`, `color-wheel`, `wheel-ring`, `wheel-thumb`, `color-input`, `color-input-trigger`, `color-input-field`, `color-input-copy`, `color-input-clear`, `contrast-badge`, `format-bar`, `format-toggle`.
+`color-picker`, `chrome-color-picker`, `wheel-color-picker`, `compact-color-picker`, `circle-color-picker`, `swatches-color-picker`, `slider-color-picker`, `popover-trigger`, `popover-content`, `color-input`, `color-input-trigger`, `color-input-field`, `color-input-copy`, `color-input-clear`, `area`, `sv-thumb`, `color-wheel`, `wheel-ring`, `wheel-thumb`, `hue-slider`, `alpha-slider`, `hex-row`, `eyedropper`, `swatch`, `hex-input`, `format-bar`, `format-toggle`, `channels`, `channel-r`, `channel-g`, `channel-b`, `channel-h`, `channel-s`, `channel-l`, `channel-a`, `channel-oklch-l`, `channel-oklch-c`, `channel-oklch-h`, `recent`, `recent-swatch`, `swatch-grid`, `swatch-item`, `shade-swatch`, `strip-swatch`, `contrast-badge`.

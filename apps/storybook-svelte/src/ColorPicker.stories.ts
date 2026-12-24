@@ -1,6 +1,7 @@
 import {
   ChromeColorPicker,
   CircleColorPicker,
+  ColorInput,
   ColorPicker,
   CompactColorPicker,
   SliderColorPicker,
@@ -48,11 +49,19 @@ const meta: Meta = {
 
 export default meta;
 type Story = StoryObj;
-type DemoMode = "popover" | "custom" | "controlled" | "themes" | "contrast" | "oklch" | "color-input";
+type DemoMode =
+  "popover" | "custom" | "controlled" | "themes" | "contrast" | "oklch" | "color-input" | "rtl-popover-input";
+
+const sharedProps = (args: Record<string, unknown>) => ({
+  locale: args.locale,
+  dir: args.dir,
+  theme: args.theme,
+  disabled: args.disabled,
+});
 
 const demo = (mode: DemoMode) => (args: Record<string, unknown>) => ({
   Component: StoryDemos as never,
-  props: { mode, locale: args.locale },
+  props: { mode, ...sharedProps(args) },
 });
 
 export const Default: Story = { args: { value: "#336699" } };
@@ -63,20 +72,20 @@ export const WithRecentColors: Story = {
 export const Chrome: Story = {
   render: (args) => ({
     Component: ChromeColorPicker as never,
-    props: { value: "#336699CC", enableAlpha: true, locale: args.locale },
+    props: { value: "#336699CC", enableAlpha: true, ...sharedProps(args) },
   }),
 };
 export const Compact: Story = {
-  render: (args) => ({ Component: CompactColorPicker as never, props: { value: "#3B82F6", locale: args.locale } }),
+  render: (args) => ({ Component: CompactColorPicker as never, props: { value: "#3B82F6", ...sharedProps(args) } }),
 };
 export const Circle: Story = {
-  render: (args) => ({ Component: CircleColorPicker as never, props: { value: "#10B981", locale: args.locale } }),
+  render: (args) => ({ Component: CircleColorPicker as never, props: { value: "#10B981", ...sharedProps(args) } }),
 };
 export const Swatches: Story = {
-  render: (args) => ({ Component: SwatchesColorPicker as never, props: { value: "#8B5CF6", locale: args.locale } }),
+  render: (args) => ({ Component: SwatchesColorPicker as never, props: { value: "#8B5CF6", ...sharedProps(args) } }),
 };
 export const Slider: Story = {
-  render: (args) => ({ Component: SliderColorPicker as never, props: { value: "#0EA5E9", locale: args.locale } }),
+  render: (args) => ({ Component: SliderColorPicker as never, props: { value: "#0EA5E9", ...sharedProps(args) } }),
 };
 export const Popover: Story = { render: demo("popover") };
 export const CustomComposed: Story = { render: demo("custom") };
@@ -86,7 +95,7 @@ export const Disabled: Story = { args: { value: "#336699", enableAlpha: true, di
 export const Wheel: Story = {
   render: (args) => ({
     Component: WheelColorPicker as never,
-    props: { value: "#3B82F6", enableAlpha: true, contrastAgainst: "#FFFFFF", locale: args.locale },
+    props: { value: "#3B82F6", enableAlpha: true, contrastAgainst: "#FFFFFF", ...sharedProps(args) },
   }),
 };
 export const ColorInputField: Story = { render: demo("color-input") };
@@ -98,10 +107,29 @@ export const KoreanLocale: Story = {
     props: { value: "#6366F1", locale: "ko", enableAlpha: true, contrastAgainst: "#FFFFFF" },
   }),
 };
-
+export const JapaneseLocale: Story = {
+  render: () => ({
+    Component: ColorPicker as never,
+    props: { value: "#E11D48", locale: "ja", enableAlpha: true, contrastAgainst: "#FFFFFF" },
+  }),
+};
+export const ChineseLocale: Story = {
+  render: () => ({
+    Component: ColorInput as never,
+    props: {
+      value: "#0EA5E9",
+      locale: "zh",
+      enableAlpha: true,
+      clearable: true,
+      copyable: true,
+      contrastAgainst: "#FFFFFF",
+    },
+  }),
+};
 export const ArabicRtlLocale: Story = {
   render: () => ({
     Component: ChromeColorPicker as never,
     props: { value: "#10B981CC", locale: "ar", enableAlpha: true, contrastAgainst: "#FFFFFF" },
   }),
 };
+export const RtlPopoverAndInput: Story = { render: demo("rtl-popover-input") };

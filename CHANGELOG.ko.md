@@ -7,6 +7,24 @@
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-24
+
+### 추가
+
+- 기존 영어·한국어에 더해 일본어(`"ja"`), 중국어(`"zh"`), 아랍어(`"ar"`) 내장 로케일 추가(`ColorPickerLocale = "en" | "ko" | "ja" | "zh" | "ar"`), 아랍어 후치 형용사 어순을 반영한 스크린 리더 색상 설명(`describeColor`) 포함.
+- 코어·CSS 및 React · Vue 3 · Svelte 전 컴포넌트에 완전한 RTL 지원 추가:
+  - `ColorPickerDirection`(`"ltr" | "rtl"`) 타입 및 `getLocaleDirection(locale)`(`"ar"` → `"rtl"`, 그 외 `"ltr"`) export.
+  - 모든 프레임워크 컴포넌트에 `dir` prop 추가 (`locale="ar"` 시 자동 `dir="rtl"`, 미지정 시 상위 DOM 상속, 명시적 재정의 지원).
+  - `computePopoverPosition(..., { dir })`에서 RTL 시 논리 정렬 `align="start"` / `"end"` 반전 및 `ColorPickerPopover`·`ColorInput`의 실시간 `getComputedStyle` 방향 감지 적용.
+  - `[dir="rtl"]` 하위에서 `--cp-gradient-dir` 상속을 통해 Hue/Alpha 슬라이더 트랙 그라디언트를 `to left`로 자동 반전(Vite/LightningCSS 호환)하고, 색상 코드 입력·숫자 채널·대비율·2D SV/휠 좌표를 LTR로 BiDi 격리.
+- 숫자 채널 ARIA 라벨 10종(`red`, `green`, `blue`, `alphaPercentage`, `hueChannel`, `saturationPercentage`, `lightnessPercentage`, `oklchLightnessPercentage`, `oklchChroma`, `oklchHue`) 전부 다국어화 및 임의 언어 커스터마이징용 `labels.describeColor` 훅 추가.
+- `@blueheart0/color-picker-core`용 `vitest-cucumber` BDD 명세(`pnpm test:bdd`)와 Stryker 뮤테이션 테스트(`pnpm test:mutation`, `pnpm test:mutation:bdd`) 추가, Vue 3·Svelte 컴포넌트 테스트 보강, `scripts/browser-checks.mjs`에 Chromium 실브라우저 RTL 검증 추가.
+- GitHub Pages 플레이그라운드에 EN/KO/JA/ZH/AR 로케일 및 `dir`(`자동`/`LTR`/`RTL`) 컨트롤 추가, React · Vue 3 · Svelte Storybook 3종의 실시간 `args` 전달 동기화 및 `JapaneseLocale`, `ChineseLocale`, `ArabicRtlLocale`, `RtlPopoverAndInput` 스토리 추가.
+
+### 수정
+
+- RTL 트리거 정렬을 위해 `.cp-popover-chevron`의 물리 속성 `margin-left`를 논리 속성 `margin-inline-start`로 교체.
+
 ## [0.3.0] - 2026-12-20
 
 ### 추가

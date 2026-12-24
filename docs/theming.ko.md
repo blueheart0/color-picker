@@ -10,24 +10,29 @@ import "@blueheart0/color-picker-react/styles.css"; // 또는 -core / -vue / -sv
 
 ## CSS 커스텀 프로퍼티
 
-| 변수                | 기본값 (라이트)    | shadcn 토큰 브리지     |
-| ------------------- | ------------------ | ---------------------- |
-| `--cp-width`        | `16rem`            | —                      |
-| `--cp-radius`       | `0.5rem`           | `--radius`             |
-| `--cp-bg`           | `oklch(1 0 0)`     | `--popover`            |
-| `--cp-fg`           | `oklch(0.145 0 0)` | `--popover-foreground` |
-| `--cp-input-bg`     | `oklch(1 0 0)`     | `--background`         |
-| `--cp-input-fg`     | `oklch(0.145 0 0)` | `--foreground`         |
-| `--cp-muted-fg`     | `oklch(0.556 0 0)` | `--muted-foreground`   |
-| `--cp-accent`       | `oklch(0.97 0 0)`  | `--accent`             |
-| `--cp-border`       | `oklch(0.922 0 0)` | `--border`             |
-| `--cp-input-border` | `oklch(0.922 0 0)` | `--input`              |
-| `--cp-ring`         | `oklch(0.708 0 0)` | `--ring`               |
-| `--cp-checker-a`    | `oklch(0.84 0 0)`  | —                      |
-| `--cp-checker-b`    | `oklch(0.97 0 0)`  | —                      |
+| 변수                | 기본값 (라이트)                                 | shadcn 토큰 브리지     |
+| ------------------- | ----------------------------------------------- | ---------------------- |
+| `--cp-width`        | `16rem`                                         | —                      |
+| `--cp-radius`       | `0.5rem`                                        | `--radius`             |
+| `--cp-bg`           | `oklch(1 0 0)`                                  | `--popover`            |
+| `--cp-fg`           | `oklch(0.145 0 0)`                              | `--popover-foreground` |
+| `--cp-input-bg`     | `oklch(1 0 0)`                                  | `--background`         |
+| `--cp-input-fg`     | `oklch(0.145 0 0)`                              | `--foreground`         |
+| `--cp-muted-fg`     | `oklch(0.556 0 0)`                              | `--muted-foreground`   |
+| `--cp-accent`       | `oklch(0.97 0 0)`                               | `--accent`             |
+| `--cp-border`       | `oklch(0.922 0 0)`                              | `--border`             |
+| `--cp-input-border` | `oklch(0.922 0 0)`                              | `--input`              |
+| `--cp-ring`         | `oklch(0.708 0 0)`                              | `--ring`               |
+| `--cp-checker-a`    | `oklch(0.84 0 0)`                               | —                      |
+| `--cp-checker-b`    | `oklch(0.97 0 0)`                               | —                      |
+| `--cp-gradient-dir` | `to right` (`[dir="rtl"]` 하위에서는 `to left`) | —                      |
 
 `--cp-bg`, `--cp-fg`, `--cp-input-bg`, `--cp-input-fg`, `--cp-muted-fg`, `--cp-accent`, `--cp-border`, `--cp-input-border`, `--cp-ring`, `--cp-radius` 변수는 shadcn/ui 토큰이 있으면 자동으로 이어받고, 없으면 라이트/다크(`.dark`) 기본값으로 폴백합니다.
 
+## RTL 및 양방향(BiDi) 동작
+
+`locale="ar"`를 지정하면 컴포넌트 루트에 `dir="rtl"`이 자동 적용됩니다(`dir="ltr"` / `dir="rtl"`로 명시적 재정의 가능). `[dir="rtl"]` 하위에서는 Hue/Alpha 슬라이더 트랙 그라디언트가 `--cp-gradient-dir: to left`를 상속해 네이티브 RTL `<input type="range">` 방향과 일치하며, 색상 코드(`#HEX`, `rgb(...)`, `hsl(...)`, `oklch(...)`), 숫자 채널, 대비율, 2D 채도/명도 보드 및 색상환 좌표는 LTR로 BiDi 격리됩니다.
+
 ## 공개 `[data-slot]` 선택자
 
-`color-picker`, `area`, `sv-thumb`, `hue-slider`, `alpha-slider`, `hex-row`, `eyedropper`, `swatch`, `hex-input`, `channels`, `channel-r`, `channel-g`, `channel-b`, `channel-a`, `recent`, `recent-swatch`, `wheel-color-picker`, `color-wheel`, `wheel-ring`, `wheel-thumb`, `color-input`, `color-input-trigger`, `color-input-field`, `color-input-copy`, `color-input-clear`, `contrast-badge`, `format-bar`, `format-toggle`.
+`color-picker`, `chrome-color-picker`, `wheel-color-picker`, `compact-color-picker`, `circle-color-picker`, `swatches-color-picker`, `slider-color-picker`, `popover-trigger`, `popover-content`, `color-input`, `color-input-trigger`, `color-input-field`, `color-input-copy`, `color-input-clear`, `area`, `sv-thumb`, `color-wheel`, `wheel-ring`, `wheel-thumb`, `hue-slider`, `alpha-slider`, `hex-row`, `eyedropper`, `swatch`, `hex-input`, `format-bar`, `format-toggle`, `channels`, `channel-r`, `channel-g`, `channel-b`, `channel-h`, `channel-s`, `channel-l`, `channel-a`, `channel-oklch-l`, `channel-oklch-c`, `channel-oklch-h`, `recent`, `recent-swatch`, `swatch-grid`, `swatch-item`, `shade-swatch`, `strip-swatch`, `contrast-badge`.

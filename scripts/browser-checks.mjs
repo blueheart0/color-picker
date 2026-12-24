@@ -192,7 +192,10 @@ async function main() {
       "colorpicker--custom-composed",
       "colorpicker--oklch-output",
       "colorpicker--korean-locale",
+      "colorpicker--japanese-locale",
+      "colorpicker--chinese-locale",
       "colorpicker--arabic-rtl-locale",
+      "colorpicker--rtl-popover-and-input",
     ];
     for (const [fw, dir] of Object.entries(SB_DIRS)) {
       if (!fs.existsSync(dir)) {

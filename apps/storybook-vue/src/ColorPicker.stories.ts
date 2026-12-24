@@ -5,10 +5,12 @@ import {
   ColorController,
   ColorInput,
   ColorPicker,
+  type ColorPickerLocale,
   ColorPickerPopover,
   ColorSwatch,
   CompactColorPicker,
   ContrastBadge,
+  getLocaleDirection,
   HueSlider,
   SliderColorPicker,
   SwatchesColorPicker,
@@ -78,35 +80,35 @@ export const Chrome: Story = {
   render: (args) => ({
     components: { ChromeColorPicker },
     setup: () => ({ args, color: ref("#336699CC") }),
-    template: `<ChromeColorPicker v-model="color" :locale="args.locale" enable-alpha />`,
+    template: `<ChromeColorPicker v-model="color" :locale="args.locale" :dir="args.dir" :theme="args.theme" :disabled="args.disabled" enable-alpha />`,
   }),
 };
 export const Compact: Story = {
   render: (args) => ({
     components: { CompactColorPicker },
     setup: () => ({ args, color: ref("#3B82F6") }),
-    template: `<CompactColorPicker v-model="color" :locale="args.locale" />`,
+    template: `<CompactColorPicker v-model="color" :locale="args.locale" :dir="args.dir" :theme="args.theme" :disabled="args.disabled" />`,
   }),
 };
 export const Circle: Story = {
   render: (args) => ({
     components: { CircleColorPicker },
     setup: () => ({ args, color: ref("#10B981") }),
-    template: `<CircleColorPicker v-model="color" :locale="args.locale" />`,
+    template: `<CircleColorPicker v-model="color" :locale="args.locale" :dir="args.dir" :theme="args.theme" :disabled="args.disabled" />`,
   }),
 };
 export const Swatches: Story = {
   render: (args) => ({
     components: { SwatchesColorPicker },
     setup: () => ({ args, color: ref("#8B5CF6") }),
-    template: `<SwatchesColorPicker v-model="color" :locale="args.locale" />`,
+    template: `<SwatchesColorPicker v-model="color" :locale="args.locale" :dir="args.dir" :theme="args.theme" :disabled="args.disabled" />`,
   }),
 };
 export const Slider: Story = {
   render: (args) => ({
     components: { SliderColorPicker },
     setup: () => ({ args, color: ref("#0EA5E9") }),
-    template: `<SliderColorPicker v-model="color" :locale="args.locale" />`,
+    template: `<SliderColorPicker v-model="color" :locale="args.locale" :dir="args.dir" :theme="args.theme" :disabled="args.disabled" />`,
   }),
 };
 export const Popover: Story = {
@@ -114,15 +116,15 @@ export const Popover: Story = {
     components: { ColorPickerPopover },
     setup: () => ({ args, color: ref("#6366F1") }),
     template: `<div class="flex flex-wrap gap-3">
-      <ColorPickerPopover v-model="color" :locale="args.locale" variant="chrome" enable-alpha />
-      <ColorPickerPopover v-model="color" :locale="args.locale" variant="wheel" enable-alpha />
-      <ColorPickerPopover v-model="color" :locale="args.locale" variant="circle" />
-      <ColorPickerPopover v-model="color" :locale="args.locale" variant="swatches" />
+      <ColorPickerPopover v-model="color" :locale="args.locale" :dir="args.dir" :theme="args.theme" :disabled="args.disabled" variant="chrome" enable-alpha />
+      <ColorPickerPopover v-model="color" :locale="args.locale" :dir="args.dir" :theme="args.theme" :disabled="args.disabled" variant="wheel" enable-alpha />
+      <ColorPickerPopover v-model="color" :locale="args.locale" :dir="args.dir" :theme="args.theme" :disabled="args.disabled" variant="circle" />
+      <ColorPickerPopover v-model="color" :locale="args.locale" :dir="args.dir" :theme="args.theme" :disabled="args.disabled" variant="swatches" />
     </div>`,
   }),
 };
 export const CustomComposed: Story = {
-  render: (args) => ({
+  render: (args: Record<string, unknown>) => ({
     components: { ColorArea, ColorSwatch, HueSlider },
     setup() {
       const controller = new ColorController("#EC4899");
@@ -131,13 +133,15 @@ export const CustomComposed: Story = {
         snap.value = s;
       });
       onBeforeUnmount(off);
-      return { args, snap, controller };
+      const resolvedDir =
+        args.dir ?? (getLocaleDirection(args.locale as ColorPickerLocale | undefined) === "rtl" ? "rtl" : undefined);
+      return { args, snap, controller, resolvedDir };
     },
-    template: `<div class="cp-root">
-      <ColorArea :hsva="snap.hsva" :hex="snap.hex" :locale="args.locale" @change="(s, v) => controller.setSV(s, v)" />
+    template: `<div class="cp-root" :data-theme="args.theme ?? 'neutral'" :data-disabled="args.disabled ? 'true' : undefined" :dir="resolvedDir">
+      <ColorArea :hsva="snap.hsva" :hex="snap.hex" :locale="args.locale" :disabled="args.disabled" @change="(s, v) => controller.setSV(s, v)" />
       <div class="cp-row">
         <ColorSwatch :color="snap.hex" circle />
-        <HueSlider :hue="snap.hsva.h" :locale="args.locale" @change="(h) => controller.setHue(h)" />
+        <HueSlider :hue="snap.hsva.h" :locale="args.locale" :disabled="args.disabled" @change="(h) => controller.setHue(h)" />
       </div>
       <div class="text-center font-mono text-xs">{{ snap.hex }}</div>
     </div>`,
@@ -148,15 +152,15 @@ export const Controlled: Story = {
   render: stateful("#7C3AED"),
 };
 export const Themes: Story = {
-  render: () => ({
+  render: (args) => ({
     components: { ColorPicker },
     setup() {
-      return { themes: ["neutral", "ocean", "emerald", "amber", "rose"] as const };
+      return { args, themes: ["neutral", "ocean", "emerald", "amber", "rose"] as const };
     },
     template: `<div class="flex flex-wrap justify-center gap-4">
       <div v-for="t in themes" :key="t" class="space-y-1.5">
         <p class="text-center text-xs font-medium capitalize text-muted-foreground">{{ t }}</p>
-        <ColorPicker default-value="#336699" :theme="t" />
+        <ColorPicker default-value="#336699" :theme="t" :locale="args.locale" :dir="args.dir" />
       </div>
     </div>`,
   }),
@@ -167,7 +171,7 @@ export const Wheel: Story = {
   render: (args) => ({
     components: { WheelColorPicker },
     setup: () => ({ args, color: ref("#3B82F6") }),
-    template: `<WheelColorPicker v-model="color" :locale="args.locale" enable-alpha contrast-against="#FFFFFF" />`,
+    template: `<WheelColorPicker v-model="color" :locale="args.locale" :dir="args.dir" :theme="args.theme" :disabled="args.disabled" enable-alpha contrast-against="#FFFFFF" />`,
   }),
 };
 
@@ -175,27 +179,30 @@ export const ColorInputField: Story = {
   render: (args) => ({
     components: { ColorInput },
     setup: () => ({ args, color: ref("#10B981") }),
-    template: `<ColorInput v-model="color" :locale="args.locale" name="accent" clearable copyable contrast-against="#FFFFFF" />`,
+    template: `<div class="space-y-3">
+      <ColorInput v-model="color" :locale="args.locale" :dir="args.dir" :theme="args.theme" :disabled="args.disabled" name="accent" clearable copyable contrast-against="#FFFFFF" />
+      <p class="font-mono text-xs text-muted-foreground">Form value: {{ color || "(empty)" }}</p>
+    </div>`,
   }),
 };
 
 export const ContrastChecker: Story = {
-  render: () => ({
+  render: (args) => ({
     components: { ColorPicker, ContrastBadge },
-    setup: () => ({ color: ref("#1D4ED8") }),
+    setup: () => ({ args, color: ref("#1D4ED8") }),
     template: `<div class="space-y-2">
-      <ColorPicker v-model="color" contrast-against="#FFFFFF" />
-      <ContrastBadge :foreground="color" background="#09090B" />
+      <ColorPicker v-model="color" :locale="args.locale" :dir="args.dir" :theme="args.theme" contrast-against="#FFFFFF" />
+      <ContrastBadge :foreground="color" background="#09090B" :locale="args.locale" :dir="args.dir" />
     </div>`,
   }),
 };
 
 export const OklchOutput: Story = {
-  render: () => ({
+  render: (args) => ({
     components: { ChromeColorPicker },
-    setup: () => ({ color: ref("oklch(0.623 0.188 259.8)") }),
+    setup: () => ({ args, color: ref("oklch(0.623 0.188 259.8)") }),
     template: `<div class="space-y-3">
-      <ChromeColorPicker v-model="color" output-format="oklch" default-format="oklch" enable-alpha />
+      <ChromeColorPicker v-model="color" :locale="args.locale" :dir="args.dir" :theme="args.theme" output-format="oklch" default-format="oklch" enable-alpha />
       <p class="text-center font-mono text-xs">{{ color }}</p>
     </div>`,
   }),
@@ -209,10 +216,40 @@ export const KoreanLocale: Story = {
   }),
 };
 
+export const JapaneseLocale: Story = {
+  render: () => ({
+    components: { ColorPicker },
+    setup: () => ({ color: ref("#E11D48") }),
+    template: `<ColorPicker v-model="color" locale="ja" enable-alpha contrast-against="#FFFFFF" />`,
+  }),
+};
+
+export const ChineseLocale: Story = {
+  render: () => ({
+    components: { ColorInput },
+    setup: () => ({ color: ref("#0EA5E9") }),
+    template: `<ColorInput v-model="color" locale="zh" enable-alpha clearable copyable contrast-against="#FFFFFF" />`,
+  }),
+};
+
 export const ArabicRtlLocale: Story = {
   render: () => ({
     components: { ChromeColorPicker },
     setup: () => ({ color: ref("#10B981CC") }),
     template: `<ChromeColorPicker v-model="color" locale="ar" enable-alpha contrast-against="#FFFFFF" />`,
+  }),
+};
+
+export const RtlPopoverAndInput: Story = {
+  render: () => ({
+    components: { ColorInput, ColorPickerPopover },
+    setup: () => ({ color: ref("#0F766E") }),
+    template: `<div class="flex flex-col items-end gap-4">
+      <ColorInput v-model="color" locale="ar" enable-alpha clearable copyable contrast-against="#FFFFFF" />
+      <div class="flex flex-wrap gap-3">
+        <ColorPickerPopover v-model="color" locale="ar" variant="chrome" enable-alpha />
+        <ColorPickerPopover v-model="color" locale="ar" dir="ltr" variant="wheel" enable-alpha />
+      </div>
+    </div>`,
   }),
 };

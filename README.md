@@ -90,6 +90,9 @@ pnpm lint               # Biome (0 errors, 0 warnings)
 pnpm build              # Build all 4 packages + styles.css
 pnpm typecheck          # Type-check packages & apps
 pnpm test:coverage      # Core + React + Vue + Svelte + axe-core
+pnpm test:bdd           # vitest-cucumber BDD specs (packages/core)
+pnpm test:mutation      # Stryker mutation tests (unit)
+pnpm test:mutation:bdd  # Stryker mutation tests (BDD)
 pnpm test:browser       # Playwright real-browser checks
 pnpm build:registry     # Generate shadcn CLI registry (apps/site/public/r/*.json)
 pnpm check:packages     # publint --strict + attw --profile esm-only

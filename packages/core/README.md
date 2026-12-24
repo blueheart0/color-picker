@@ -18,6 +18,7 @@ import {
   describeColor,
   getContrastReport,
   getLabels,
+  getLocaleDirection,
   stepSVFromKey,
 } from "@blueheart0/color-picker-core";
 
@@ -26,8 +27,9 @@ c.subscribe((s) => console.log(s.hex, s.rgbString, s.hslString, s.oklchString, s
 c.setHue(200);
 const next = stepSVFromKey("ArrowRight", c.snapshot.hsva, false);
 getContrastReport("#336699", "#FFFFFF");
-describeColor(c.snapshot.hsva, "ko");
-getLabels("ko");
+describeColor(c.snapshot.hsva, "ar");
+getLabels("ar");
+getLocaleDirection("ar"); // "rtl"
 ```
 
 MIT

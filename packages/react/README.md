@@ -32,6 +32,6 @@ Exports **17 components**:
 - **Form & trigger (2)**: `ColorInput`, `ColorPickerPopover`
 - **Primitives (8)**: `ColorArea`, `HueSlider`, `AlphaSlider`, `ColorWheel`, `ColorSwatch`, `SwatchGrid`, `ColorFormatInput`, `ContrastBadge`
 
-Also re-exports core helpers including `getContrastRatio`, `getContrastReport`, `describeColor`, and `getLabels`.
+Also re-exports core helpers including `getContrastRatio`, `getContrastReport`, `describeColor`, `getLabels`, and `getLocaleDirection`.
 
 MIT

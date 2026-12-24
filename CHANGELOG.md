@@ -8,6 +8,24 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-24
+
+### Added
+
+- Built-in Japanese (`"ja"`), Chinese (`"zh"`), and Arabic (`"ar"`) locales alongside English and Korean (`ColorPickerLocale = "en" | "ko" | "ja" | "zh" | "ar"`), including screen-reader color descriptions (`describeColor`) with Arabic post-nominal adjective order.
+- Full RTL support across core, CSS, and all React, Vue 3, and Svelte components:
+  - Exported `ColorPickerDirection` (`"ltr" | "rtl"`) and `getLocaleDirection(locale)` (`"ar"` → `"rtl"`, others → `"ltr"`).
+  - Optional `dir` prop across all framework components with automatic `dir="rtl"` for `locale="ar"`, DOM inheritance otherwise, and explicit override support.
+  - RTL-aware `computePopoverPosition(..., { dir })` flipping logical `align="start"` / `"end"`, plus runtime computed direction detection in `ColorPickerPopover` and `ColorInput`.
+  - Automatic `to left` Hue and Alpha slider track gradient reversal under `[dir="rtl"]` (via `--cp-gradient-dir` inheritance, safe with Vite/LightningCSS) and LTR BiDi isolation (`direction: ltr; unicode-bidi: isolate`) on color code inputs, numeric channels, contrast ratios, and 2D SV/wheel coordinates.
+- Localized all 10 numeric channel ARIA labels (`red`, `green`, `blue`, `alphaPercentage`, `hueChannel`, `saturationPercentage`, `lightnessPercentage`, `oklchLightnessPercentage`, `oklchChroma`, `oklchHue`) and added an overridable `labels.describeColor` hook for custom languages.
+- Added `vitest-cucumber` BDD specs (`pnpm test:bdd`) and Stryker mutation testing suites (`pnpm test:mutation`, `pnpm test:mutation:bdd`) for `@blueheart0/color-picker-core`, expanded Vue 3 & Svelte component tests, and added real-browser Chromium RTL assertions in `scripts/browser-checks.mjs`.
+- Updated the GitHub Pages playground with EN/KO/JA/ZH/AR locale + `dir` (`Auto`/`LTR`/`RTL`) controls and synchronized React, Vue 3, and Svelte Storybooks with live args forwarding plus `JapaneseLocale`, `ChineseLocale`, `ArabicRtlLocale`, and `RtlPopoverAndInput` stories.
+
+### Fixed
+
+- Replaced physical `margin-left` with logical `margin-inline-start` on `.cp-popover-chevron` for clean RTL trigger alignment.
+
 ## [0.3.0] - 2026-12-20
 
 ### Added

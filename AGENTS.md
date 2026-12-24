@@ -5,12 +5,12 @@
 ## 프로젝트 개요
 
 - **목적**: 프레임워크 무관한 단일 코어 위에 React, Vue 3, Svelte 얇은 래퍼를 올린 shadcn/ui 스타일 컬러 피커 라이브러리.
-- **현재 버전**: `0.3.0`.
+- **현재 버전**: `0.4.0`.
 - **런타임**: Node `>=22` (CI 기준 Node 22/24/26), `pnpm@12.29.0`, ESM 전용.
 
 ## 저장소 구조
 
-- `packages/core` (`@blueheart0/color-picker-core`): 의존성 없는 색상 변환·파싱(HEX/RGB/HSL), `ColorController`, `stepSVFromKey`, `getContrastColor`, `isSameColor`, 팔레트(`COMPACT_PALETTE`, `CIRCLE_PALETTE`, `SWATCH_GROUPS`, `getSliderSwatches`), `computePopoverPosition`, EyeDropper/최근 색상 헬퍼 및 공통 자체 완결형 `src/styles.css`.
+- `packages/core` (`@blueheart0/color-picker-core`): 의존성 없는 색상 변환·파싱(HEX/RGB/HSL/OKLCH/`transparent`), `ColorController`, `stepSVFromKey`, `getContrastColor`/`getContrastRatio`/`getContrastReport`, `isSameColor`, 다국어·RTL(`getLabels`, `describeColor`, `getLocaleDirection` — EN/KO/JA/ZH/AR), 팔레트(`COMPACT_PALETTE`, `CIRCLE_PALETTE`, `SWATCH_GROUPS`, `getSliderSwatches`), `computePopoverPosition`(RTL `dir` 지원), EyeDropper/최근 색상 헬퍼 및 공통 자체 완결형 `src/styles.css`.
 - `packages/react` (`@blueheart0/color-picker-react`): React 18/19 래퍼 (peer: `react >=18`, `react-dom >=18`).
 - `packages/vue` (`@blueheart0/color-picker-vue`): Vue 3 래퍼 (peer: `vue ^3.4`).
 - `packages/svelte` (`@blueheart0/color-picker-svelte`): Svelte 4/5 호환 래퍼 (peer: `svelte ^4.0.0 || ^5.0.0`).
@@ -36,6 +36,9 @@ pnpm check:release                             # 4개 패키지 버전 일치 �
 pnpm build                                     # packages/* 빌드 (타입체크보다 먼저 실행)
 pnpm typecheck                                 # 전체 8개 워크스페이스 타입 검사
 pnpm test:coverage                             # Core + React + Vue + Svelte + axe-core 테스트 및 커버리지
+pnpm test:bdd                                  # vitest-cucumber BDD 명세 (packages/core)
+pnpm test:mutation                             # Stryker 뮤테이션 테스트 (유닛)
+pnpm test:mutation:bdd                         # Stryker 뮤테이션 테스트 (BDD)
 pnpm test:browser                              # Playwright 실제 브라우저 검사
 pnpm build:registry                            # shadcn CLI 레지스트리 생성 (apps/site/public/r/*.json)
 node scripts/build-registry.mjs --check        # 레지스트리 최신 상태 검증
