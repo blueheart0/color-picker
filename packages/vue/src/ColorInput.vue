@@ -96,8 +96,22 @@ const textDraft = ref(currentValue.value);
 let textFocused = false;
 
 const isOpen = ref(false);
+const rendered = ref(false);
+const closing = ref(false);
+let closeTimer: ReturnType<typeof setTimeout> | undefined;
+let closeCleanup: (() => void) | undefined;
 const copied = ref(false);
 let copiedTimer: ReturnType<typeof setTimeout> | undefined;
+
+function cancelClose() {
+  if (closeTimer !== undefined) {
+    clearTimeout(closeTimer);
+    closeTimer = undefined;
+  }
+  closeCleanup?.();
+  closeCleanup = undefined;
+  closing.value = false;
+}
 
 const coords = ref<{ top: number; left: number; side: PopoverSide }>({
   top: 0,
@@ -264,9 +278,34 @@ function hidePanelPopover(el: HTMLDivElement | undefined) {
 watch(isOpen, async (open, _prev, onCleanup) => {
   if (!open) {
     detachListeners();
-    hidePanelPopover(panelRef.value);
+    if (!rendered.value) return;
+    const panelEl = panelRef.value;
+    if (!panelEl || typeof panelEl.getAnimations !== "function") {
+      cancelClose();
+      rendered.value = false;
+      hidePanelPopover(panelEl);
+      return;
+    }
+    cancelClose();
+    closing.value = true;
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      cancelClose();
+      rendered.value = false;
+      hidePanelPopover(panelEl);
+    };
+    const onAnimationEnd = (e: AnimationEvent) => {
+      if (e.target === panelEl) finish();
+    };
+    panelEl.addEventListener("animationend", onAnimationEnd);
+    closeTimer = setTimeout(finish, 200);
+    closeCleanup = () => panelEl.removeEventListener("animationend", onAnimationEnd);
     return;
   }
+  cancelClose();
+  rendered.value = true;
   await nextTick();
   if (!isOpen.value) return;
   const panelEl = panelRef.value;
@@ -282,7 +321,6 @@ watch(isOpen, async (open, _prev, onCleanup) => {
   attachListeners();
   onCleanup(() => {
     detachListeners();
-    hidePanelPopover(panelEl);
   });
 });
 
@@ -292,6 +330,7 @@ watch([() => props.side, () => props.align, resolvedDir], () => {
 
 onBeforeUnmount(() => {
   if (copiedTimer) clearTimeout(copiedTimer);
+  cancelClose();
   detachListeners();
   hidePanelPopover(panelRef.value);
 });
@@ -343,6 +382,7 @@ onBeforeUnmount(() => {
         v-if="copyable && currentValue"
         type="button"
         data-slot="color-input-copy"
+        :data-copied="copied ? 'true' : undefined"
         class="cp-input-icon-btn"
         :aria-label="copied ? l.copied : l.copyColor"
         :title="copied ? l.copied : l.copyColor"
@@ -408,7 +448,7 @@ onBeforeUnmount(() => {
     </div>
 
     <div
-      v-if="isOpen"
+      v-if="rendered"
       ref="panelRef"
       :id="dialogId"
       role="dialog"
@@ -416,6 +456,7 @@ onBeforeUnmount(() => {
       :aria-label="l.colorPicker"
       data-slot="popover-content"
       :data-side="coords.side"
+      :data-closing="closing ? 'true' : undefined"
       class="cp-popover-content"
       :style="{ top: `${coords.top}px`, left: `${coords.left}px` }"
     >

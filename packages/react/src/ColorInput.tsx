@@ -84,6 +84,9 @@ export function ColorInput({
   const [innerValue, setInnerValue] = useState(defaultValue);
   const [draft, setDraft] = useState(controlledValue ?? defaultValue);
   const [isOpen, setIsOpen] = useState(false);
+  const [rendered, setRendered] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const closeTimerRef = useRef<number | undefined>(undefined);
   const [copied, setCopied] = useState(false);
   const [coords, setCoords] = useState({ top: 0, left: 0, side });
   const focused = useRef(false);
@@ -121,9 +124,52 @@ export function ColorInput({
     setCoords(pos);
   }, [side, align, resolvedDir]);
 
+  useEffect(() => {
+    if (isOpen) {
+      if (closeTimerRef.current !== undefined) {
+        window.clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = undefined;
+      }
+      setClosing(false);
+      setRendered(true);
+      return;
+    }
+    if (!rendered) return;
+    const panelEl = panelRef.current;
+    if (!panelEl || typeof panelEl.getAnimations !== "function") {
+      setClosing(false);
+      setRendered(false);
+      return;
+    }
+    setClosing(true);
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      if (closeTimerRef.current !== undefined) {
+        window.clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = undefined;
+      }
+      setClosing(false);
+      setRendered(false);
+    };
+    const onAnimationEnd = (e: AnimationEvent) => {
+      if (e.target === panelEl) finish();
+    };
+    panelEl.addEventListener("animationend", onAnimationEnd);
+    closeTimerRef.current = window.setTimeout(finish, 200);
+    return () => {
+      panelEl.removeEventListener("animationend", onAnimationEnd);
+      if (closeTimerRef.current !== undefined) {
+        window.clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = undefined;
+      }
+    };
+  }, [isOpen, rendered]);
+
   useLayoutEffect(() => {
     const panelEl = panelRef.current;
-    if (!isOpen || !panelEl) return;
+    if (!rendered || !panelEl) return;
     if (typeof panelEl.showPopover === "function") {
       panelEl.setAttribute("popover", "manual");
       try {
@@ -142,7 +188,7 @@ export function ColorInput({
         }
       }
     };
-  }, [isOpen, updatePosition]);
+  }, [rendered, updatePosition]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -305,6 +351,7 @@ export function ColorInput({
           <button
             type="button"
             data-slot="color-input-copy"
+            data-copied={copied ? "true" : undefined}
             aria-label={copied ? t.copied : t.copyColor}
             title={copied ? t.copied : t.copyColor}
             disabled={disabled}
@@ -333,7 +380,7 @@ export function ColorInput({
         )}
       </div>
 
-      {isOpen && (
+      {rendered && (
         <div
           ref={panelRef}
           id={dialogId}
@@ -342,6 +389,7 @@ export function ColorInput({
           aria-label={t.colorPicker}
           data-slot="popover-content"
           data-side={coords.side}
+          data-closing={closing ? "true" : undefined}
           className="cp-popover-content"
           style={{ top: `${coords.top}px`, left: `${coords.left}px` }}
         >

@@ -32,9 +32,10 @@ import "@blueheart0/color-picker-react/styles.css"; // or -core / -vue / -svelte
 
 ## Motion & Reduced Motion
 
-- **Directional popover entry**: `ColorPickerPopover` and `ColorInput` animate in from the edge touching their trigger (`cp-popover-in-bottom` / `cp-popover-in-top`) with `transform-origin` synced to `data-side`, while the trigger chevron rotates `180deg` when expanded.
-- **Tactile controls**: `.cp-sv-thumb`, `.cp-wheel-thumb`, and range slider thumbs scale subtly with a soft ring halo on hover/active/focus without transitioning `left`/`top`, keeping drag tracking instant. Buttons, chips, swatches, and active checkmarks use subtle compositor-only `transform`/`opacity` feedback, and `ContrastBadge` smoothly transitions colors.
-- **Reduced motion**: Spatial movement, rotation, and scaling are opt-in inside `@media (prefers-reduced-motion: no-preference)`. Users with `prefers-reduced-motion: reduce` still see instant color/background transitions and a short `100ms` fade (`cp-fade-in`) when popovers open.
+- **Directional popover entry & exit**: `ColorPickerPopover` and `ColorInput` animate in from the edge touching their trigger (`cp-popover-in-bottom` / `cp-popover-in-top`) with `transform-origin` synced to `data-side`, and animate out with `data-closing="true"` (`cp-popover-out-bottom` / `cp-popover-out-top`, `140ms ease-in`) before unmounting. The trigger chevron rotates `180deg` when expanded.
+- **Drag-aware tactile controls**: `.cp-sv-thumb` and `.cp-wheel-thumb` smoothly slide (`90ms`) on preset clicks and keyboard steps, while `data-dragging="true"` immediately disables `left`/`top` transitions during pointer drags for zero lag. All thumbs show a soft ring halo and subtle scale on hover/active/focus.
+- **Micro-interactions**: Buttons, chips, swatches, active checkmarks, format switches (`HEX ↔ RGB ↔ HSL ↔ OKLCH`, `cp-format-in`), copy confirmation (`data-copied="true"`, `cp-check-pop`), and `ContrastBadge` color updates use subtle compositor-only `transform`/`opacity` and color transitions.
+- **Reduced motion**: Spatial movement, rotation, and scaling are opt-in inside `@media (prefers-reduced-motion: no-preference)`. Users with `prefers-reduced-motion: reduce` still see color/background transitions and short opacity fades (`cp-fade-in` `100ms` / `cp-fade-out` `90ms`) on popovers.
 
 ## RTL & BiDi Behavior
 

@@ -189,7 +189,7 @@ function onAlphaKeyDown(e: KeyboardEvent) {
 <template>
   <div data-slot="format-bar" :data-format="activeFormat" class="cp-format-bar">
     <div class="cp-format-fields">
-      <label v-if="activeFormat === 'hex'" class="cp-format-hex-wrap">
+      <label v-if="activeFormat === 'hex'" key="hex" class="cp-format-hex-wrap">
         <input
           data-slot="hex-input"
           :aria-label="l.hexValue"
@@ -207,6 +207,7 @@ function onAlphaKeyDown(e: KeyboardEvent) {
 
       <div
         v-else-if="activeFormat === 'rgb'"
+        key="rgb"
         data-slot="channels"
         :data-alpha="enableAlpha ? 'true' : undefined"
         class="cp-channels"
@@ -247,6 +248,7 @@ function onAlphaKeyDown(e: KeyboardEvent) {
 
       <div
         v-else-if="activeFormat === 'hsl'"
+        key="hsl"
         data-slot="channels"
         :data-alpha="enableAlpha ? 'true' : undefined"
         class="cp-channels"
@@ -319,6 +321,7 @@ function onAlphaKeyDown(e: KeyboardEvent) {
 
       <div
         v-else
+        key="oklch"
         data-slot="channels"
         :data-alpha="enableAlpha ? 'true' : undefined"
         class="cp-channels"

@@ -94,6 +94,20 @@ const resolvedDir = computed(() => props.dir ?? (getLocaleDirection(props.locale
 const resolvedLabel = computed(() => props.triggerLabel ?? l.value.colorPicker);
 const currentValue = computed(() => props.modelValue ?? innerValue.value);
 const isOpen = computed(() => props.open ?? innerOpen.value);
+const rendered = ref(isOpen.value);
+const closing = ref(false);
+let closeTimer: ReturnType<typeof setTimeout> | undefined;
+let closeCleanup: (() => void) | undefined;
+
+function cancelClose() {
+  if (closeTimer !== undefined) {
+    clearTimeout(closeTimer);
+    closeTimer = undefined;
+  }
+  closeCleanup?.();
+  closeCleanup = undefined;
+  closing.value = false;
+}
 
 function setOpen(next: boolean, restoreFocus = false) {
   if (props.open === undefined) innerOpen.value = next;
@@ -177,9 +191,34 @@ watch(
   async (open, _prev, onCleanup) => {
     if (!open) {
       detachListeners();
-      hidePanelPopover(panelRef.value);
+      if (!rendered.value) return;
+      const panelEl = panelRef.value;
+      if (!panelEl || typeof panelEl.getAnimations !== "function") {
+        cancelClose();
+        rendered.value = false;
+        hidePanelPopover(panelEl);
+        return;
+      }
+      cancelClose();
+      closing.value = true;
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        cancelClose();
+        rendered.value = false;
+        hidePanelPopover(panelEl);
+      };
+      const onAnimationEnd = (e: AnimationEvent) => {
+        if (e.target === panelEl) finish();
+      };
+      panelEl.addEventListener("animationend", onAnimationEnd);
+      closeTimer = setTimeout(finish, 200);
+      closeCleanup = () => panelEl.removeEventListener("animationend", onAnimationEnd);
       return;
     }
+    cancelClose();
+    rendered.value = true;
     await nextTick();
     if (!isOpen.value) return;
     const panelEl = panelRef.value;
@@ -195,7 +234,6 @@ watch(
     attachListeners();
     onCleanup(() => {
       detachListeners();
-      hidePanelPopover(panelEl);
     });
   },
   { immediate: true },
@@ -206,6 +244,7 @@ watch([() => props.side, () => props.align, resolvedDir], () => {
 });
 
 onBeforeUnmount(() => {
+  cancelClose();
   detachListeners();
   hidePanelPopover(panelRef.value);
 });
@@ -246,7 +285,7 @@ onBeforeUnmount(() => {
     </button>
 
     <div
-      v-if="isOpen"
+      v-if="rendered"
       ref="panelRef"
       :id="dialogId"
       role="dialog"
@@ -254,6 +293,7 @@ onBeforeUnmount(() => {
       :aria-label="resolvedLabel"
       data-slot="popover-content"
       :data-side="coords.side"
+      :data-closing="closing ? 'true' : undefined"
       class="cp-popover-content"
       :style="{ top: `${coords.top}px`, left: `${coords.left}px` }"
     >

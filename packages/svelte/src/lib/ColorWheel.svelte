@@ -72,7 +72,7 @@ function onKey(e: KeyboardEvent) {
 }
 </script>
 
-<div data-slot="color-wheel" class="cp-wheel {className}">
+<div data-slot="color-wheel" data-dragging={dragging ? "true" : undefined} class="cp-wheel {className}">
   <!-- svelte-ignore a11y-no-noninteractive-tabindex -->
   <div
     bind:this={ringEl}

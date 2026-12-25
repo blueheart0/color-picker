@@ -30,7 +30,7 @@ const emit = defineEmits<{
 }>();
 
 const areaRef = ref<HTMLDivElement>();
-let dragging = false;
+const dragging = ref(false);
 
 const l = computed(() => getLabels(props.locale, props.labels));
 const valueText = computed(() => l.value.describeColor(props.hsva));
@@ -48,7 +48,7 @@ function moveTo(e: PointerEvent) {
 
 function onPointerDown(e: PointerEvent) {
   if (props.disabled) return;
-  dragging = true;
+  dragging.value = true;
   const el = e.currentTarget as HTMLElement;
   if (typeof el.setPointerCapture === "function") {
     try {
@@ -61,17 +61,17 @@ function onPointerDown(e: PointerEvent) {
 }
 
 function onPointerMove(e: PointerEvent) {
-  if (dragging && !props.disabled) moveTo(e);
+  if (dragging.value && !props.disabled) moveTo(e);
 }
 
 function endDrag() {
-  if (!dragging) return;
-  dragging = false;
+  if (!dragging.value) return;
+  dragging.value = false;
   emit("commit");
 }
 
 function cancelDrag() {
-  dragging = false;
+  dragging.value = false;
 }
 
 function onKeyDown(e: KeyboardEvent) {
@@ -88,6 +88,7 @@ function onKeyDown(e: KeyboardEvent) {
   <div
     ref="areaRef"
     data-slot="area"
+    :data-dragging="dragging ? 'true' : undefined"
     role="slider"
     :aria-label="l.colorArea"
     :aria-valuemin="0"

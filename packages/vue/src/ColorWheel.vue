@@ -29,7 +29,7 @@ const emit = defineEmits<{
 }>();
 
 const wheelRef = ref<HTMLDivElement>();
-let dragging = false;
+const dragging = ref(false);
 
 const l = computed(() => getLabels(props.locale, props.labels));
 const thumbPos = computed(() => wheelHueThumbPosition(props.hue));
@@ -43,7 +43,7 @@ function moveTo(e: PointerEvent) {
 
 function onPointerDown(e: PointerEvent) {
   if (props.disabled) return;
-  dragging = true;
+  dragging.value = true;
   const el = e.currentTarget as HTMLElement;
   if (typeof el.setPointerCapture === "function") {
     try {
@@ -56,17 +56,17 @@ function onPointerDown(e: PointerEvent) {
 }
 
 function onPointerMove(e: PointerEvent) {
-  if (dragging && !props.disabled) moveTo(e);
+  if (dragging.value && !props.disabled) moveTo(e);
 }
 
 function endDrag() {
-  if (!dragging) return;
-  dragging = false;
+  if (!dragging.value) return;
+  dragging.value = false;
   emit("commit");
 }
 
 function cancelDrag() {
-  dragging = false;
+  dragging.value = false;
 }
 
 function onKeyDown(e: KeyboardEvent) {
@@ -80,7 +80,7 @@ function onKeyDown(e: KeyboardEvent) {
 </script>
 
 <template>
-  <div ref="wheelRef" data-slot="color-wheel" class="cp-wheel">
+  <div ref="wheelRef" data-slot="color-wheel" :data-dragging="dragging ? 'true' : undefined" class="cp-wheel">
     <div
       data-slot="wheel-ring"
       role="slider"

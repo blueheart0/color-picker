@@ -178,6 +178,7 @@ function onAlphaKeyDown(e: KeyboardEvent) {
 
 <div data-slot="format-bar" data-format={activeFormat} class="cp-format-bar {className}">
   <div class="cp-format-fields">
+    {#key activeFormat}
     {#if activeFormat === "hex"}
       <label class="cp-format-hex-wrap">
         <input
@@ -373,6 +374,7 @@ function onAlphaKeyDown(e: KeyboardEvent) {
         {/if}
       </div>
     {/if}
+    {/key}
   </div>
 
   {#if allowFormatToggle}

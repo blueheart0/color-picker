@@ -125,6 +125,7 @@ export function ColorArea({
 }: ColorAreaProps) {
   const areaRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
+  const [isDragging, setIsDragging] = useState(false);
   const pure = `hsl(${hsva.h} 100% 50%)`;
   const t = getLabels(locale, labels);
 
@@ -138,6 +139,7 @@ export function ColorArea({
   const endDrag = () => {
     if (!dragging.current) return;
     dragging.current = false;
+    setIsDragging(false);
     onCommit?.();
   };
 
@@ -145,6 +147,7 @@ export function ColorArea({
     <div
       ref={areaRef}
       data-slot="area"
+      data-dragging={isDragging ? "true" : undefined}
       role="slider"
       aria-label={t.colorArea}
       aria-valuemin={0}
@@ -158,6 +161,7 @@ export function ColorArea({
       onPointerDown={(e) => {
         if (disabled) return;
         dragging.current = true;
+        setIsDragging(true);
         if (typeof e.currentTarget.setPointerCapture === "function") {
           try {
             e.currentTarget.setPointerCapture(e.pointerId);
@@ -173,9 +177,11 @@ export function ColorArea({
       onPointerUp={endDrag}
       onPointerCancel={() => {
         dragging.current = false;
+        setIsDragging(false);
       }}
       onLostPointerCapture={() => {
         dragging.current = false;
+        setIsDragging(false);
       }}
       onKeyDown={(e) => {
         if (disabled) return;
@@ -308,6 +314,7 @@ export function ColorWheel({
 }: ColorWheelProps) {
   const wheelRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
+  const [isDragging, setIsDragging] = useState(false);
   const t = getLabels(locale, labels);
   const pure = `hsl(${hue} 100% 50%)`;
   const thumb = wheelHueThumbPosition(hue, 0.88);
@@ -322,11 +329,17 @@ export function ColorWheel({
   const endDrag = () => {
     if (!dragging.current) return;
     dragging.current = false;
+    setIsDragging(false);
     onCommit?.();
   };
 
   return (
-    <div ref={wheelRef} data-slot="color-wheel" className={cn("cp-wheel", className)}>
+    <div
+      ref={wheelRef}
+      data-slot="color-wheel"
+      data-dragging={isDragging ? "true" : undefined}
+      className={cn("cp-wheel", className)}
+    >
       <div
         data-slot="wheel-ring"
         role="slider"
@@ -341,6 +354,7 @@ export function ColorWheel({
         onPointerDown={(e) => {
           if (disabled) return;
           dragging.current = true;
+          setIsDragging(true);
           if (typeof e.currentTarget.setPointerCapture === "function") {
             try {
               e.currentTarget.setPointerCapture(e.pointerId);
@@ -356,9 +370,11 @@ export function ColorWheel({
         onPointerUp={endDrag}
         onPointerCancel={() => {
           dragging.current = false;
+          setIsDragging(false);
         }}
         onLostPointerCapture={() => {
           dragging.current = false;
+          setIsDragging(false);
         }}
         onKeyDown={(e) => {
           if (disabled) return;
@@ -557,7 +573,7 @@ export function ColorFormatInput({
     <div data-slot="format-bar" data-format={format} className={cn("cp-format-bar", className)}>
       <div className="cp-format-fields">
         {format === "hex" && (
-          <label className="cp-format-hex-wrap">
+          <label key="hex" className="cp-format-hex-wrap">
             <input
               data-slot="hex-input"
               aria-label={t.hexValue}
@@ -590,7 +606,7 @@ export function ColorFormatInput({
         )}
 
         {format === "rgb" && (
-          <div data-slot="channels" data-alpha={enableAlpha ? "true" : undefined} className="cp-channels">
+          <div key="rgb" data-slot="channels" data-alpha={enableAlpha ? "true" : undefined} className="cp-channels">
             {(["r", "g", "b"] as const).map((ch) => (
               <label key={ch} className="cp-channel">
                 <input
@@ -649,7 +665,7 @@ export function ColorFormatInput({
         )}
 
         {format === "hsl" && (
-          <div data-slot="channels" data-alpha={enableAlpha ? "true" : undefined} className="cp-channels">
+          <div key="hsl" data-slot="channels" data-alpha={enableAlpha ? "true" : undefined} className="cp-channels">
             <label className="cp-channel">
               <input
                 type="number"
@@ -748,7 +764,7 @@ export function ColorFormatInput({
         )}
 
         {format === "oklch" && (
-          <div data-slot="channels" data-alpha={enableAlpha ? "true" : undefined} className="cp-channels">
+          <div key="oklch" data-slot="channels" data-alpha={enableAlpha ? "true" : undefined} className="cp-channels">
             <label className="cp-channel">
               <input
                 type="number"

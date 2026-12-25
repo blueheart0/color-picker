@@ -65,7 +65,7 @@ const snap = shallowRef<ColorSnapshot>(controller.snapshot);
 const hexInput = ref("");
 const area = ref<HTMLDivElement>();
 const eyeDropper = ref(false);
-let dragging = false;
+const dragging = ref(false);
 let hexFocused = false;
 let emitted = "";
 
@@ -131,7 +131,7 @@ function moveTo(e: PointerEvent) {
 }
 function onDown(e: PointerEvent) {
   if (props.disabled) return;
-  dragging = true;
+  dragging.value = true;
   const el = e.currentTarget as HTMLElement;
   if (typeof el.setPointerCapture === "function") {
     try {
@@ -143,15 +143,15 @@ function onDown(e: PointerEvent) {
   moveTo(e);
 }
 function onMove(e: PointerEvent) {
-  if (dragging && !props.disabled) moveTo(e);
+  if (dragging.value && !props.disabled) moveTo(e);
 }
 function onUp() {
-  if (!dragging) return;
-  dragging = false;
+  if (!dragging.value) return;
+  dragging.value = false;
   commit();
 }
 function cancelDrag() {
-  dragging = false;
+  dragging.value = false;
 }
 function onKey(e: KeyboardEvent) {
   if (props.disabled) return;
@@ -245,6 +245,7 @@ function useRecent(c: string) {
     <div
       ref="area"
       data-slot="area"
+      :data-dragging="dragging ? 'true' : undefined"
       role="slider"
       :aria-label="l.colorArea"
       :aria-valuemin="0"

@@ -71,6 +71,20 @@ let focused = false;
 let draft = value;
 let copied = false;
 let copyTimer: ReturnType<typeof setTimeout> | undefined;
+let rendered = open;
+let closing = false;
+let closeTimer: ReturnType<typeof setTimeout> | undefined;
+let closeCleanup: (() => void) | undefined;
+
+function cancelClose() {
+  if (closeTimer !== undefined) {
+    clearTimeout(closeTimer);
+    closeTimer = undefined;
+  }
+  closeCleanup?.();
+  closeCleanup = undefined;
+  closing = false;
+}
 
 $: text = getLabels(locale, labels);
 $: resolvedDir = dir ?? (getLocaleDirection(locale) === "rtl" ? "rtl" : undefined);
@@ -260,17 +274,42 @@ async function syncOpenState(
   _dir: ColorPickerDirection | undefined,
 ) {
   if (isOpen) {
+    cancelClose();
+    rendered = true;
     attachListeners();
     await tick();
     updatePosition();
   } else {
     detachListeners();
+    if (!rendered) return;
+    const node = panelEl;
+    if (!node || typeof node.getAnimations !== "function") {
+      cancelClose();
+      rendered = false;
+      return;
+    }
+    cancelClose();
+    closing = true;
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      cancelClose();
+      rendered = false;
+    };
+    const onAnimationEnd = (e: AnimationEvent) => {
+      if (e.target === node) finish();
+    };
+    node.addEventListener("animationend", onAnimationEnd);
+    closeTimer = setTimeout(finish, 200);
+    closeCleanup = () => node.removeEventListener("animationend", onAnimationEnd);
   }
 }
 
 $: void syncOpenState(open, side, align, resolvedDir);
 
 onDestroy(() => {
+  cancelClose();
   detachListeners();
   if (copyTimer) clearTimeout(copyTimer);
 });
@@ -394,7 +433,7 @@ onDestroy(() => {
     {/if}
   </div>
 
-  {#if open}
+  {#if rendered}
     <div
       bind:this={panelEl}
       id={dialogId}
@@ -403,6 +442,7 @@ onDestroy(() => {
       aria-label={text.colorPicker}
       data-slot="popover-content"
       data-side={coords.side}
+      data-closing={closing ? "true" : undefined}
       use:popoverManual
       class="cp-popover-content"
       style:top="{coords.top}px"

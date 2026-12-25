@@ -34,9 +34,10 @@ import "@blueheart0/color-picker-react/styles.css"; // 또는 -core / -vue / -sv
 
 ## 모션 및 동작 줄이기 (`prefers-reduced-motion`)
 
-- **방향성 팝오버 등장**: `ColorPickerPopover`와 `ColorInput`은 트리거와 맞닿은 방향(`data-side`)을 `transform-origin`으로 삼아 `cp-popover-in-bottom` / `cp-popover-in-top` 애니메이션으로 열리며, 열림 상태에서 트리거 셰브론이 `180deg` 회전합니다.
-- **촉각적 컨트롤 피드백**: `.cp-sv-thumb`, `.cp-wheel-thumb`, 레인지 슬라이더 썸은 `left`/`top` 전환 없이 즉시 드래그를 추종하면서도 hover/active/focus 시 은은한 링 헤일로와 스케일을 표시합니다. 버튼·스와치·체크 아이콘은 compositor 친화적인 `transform`/`opacity` 피드백을, `ContrastBadge`는 부드러운 색상 전환을 제공합니다.
-- **동작 줄이기 존중**: 이동·회전·스케일 애니메이션은 모두 `@media (prefers-reduced-motion: no-preference)` 내부에 한정되어 있어, `prefers-reduced-motion: reduce` 환경에서는 공간 이동 없이 짧은 `100ms` 페이드(`cp-fade-in`)와 색상/배경 전환만 적용됩니다.
+- **방향성 팝오버 등장·퇴장**: `ColorPickerPopover`와 `ColorInput`은 트리거와 맞닿은 방향(`data-side`)을 `transform-origin`으로 삼아 `cp-popover-in-bottom` / `cp-popover-in-top`으로 열리고, 닫힐 때는 언마운트 전에 `data-closing="true"`(`cp-popover-out-bottom` / `cp-popover-out-top`, `140ms ease-in`) 퇴장 애니메이션을 재생합니다. 열림 상태에서 트리거 셰브론이 `180deg` 회전합니다.
+- **드래그 인식 썸 & 촉각 피드백**: `.cp-sv-thumb`와 `.cp-wheel-thumb`는 프리셋 클릭·키보드 이동 시 `90ms` 동안 부드럽게 미끄러지다가, 포인터 드래그 중에는 `data-dragging="true"`로 `left`/`top` 전환을 즉시 꺼서 지연 없이 추종합니다. hover/active/focus 시 은은한 링 헤일로와 스케일을 표시합니다.
+- **마이크로 인터랙션**: 버튼·스와치·체크마크·포맷 전환(`HEX ↔ RGB ↔ HSL ↔ OKLCH`, `cp-format-in`)·복사 완료 체크(`data-copied="true"`, `cp-check-pop`)·`ContrastBadge`가 compositor 친화적인 `transform`/`opacity` 및 색상 전환을 제공합니다.
+- **동작 줄이기 존중**: 이동·회전·스케일 애니메이션은 모두 `@media (prefers-reduced-motion: no-preference)` 내부에 한정되어 있어, `prefers-reduced-motion: reduce` 환경에서는 공간 이동 없이 짧은 페이드(`cp-fade-in` `100ms` / `cp-fade-out` `90ms`)와 색상/배경 전환만 적용됩니다.
 
 ## RTL 및 양방향(BiDi) 동작
 

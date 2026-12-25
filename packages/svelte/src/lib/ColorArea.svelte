@@ -79,6 +79,7 @@ function onKey(e: KeyboardEvent) {
 <div
   bind:this={area}
   data-slot="area"
+  data-dragging={dragging ? "true" : undefined}
   role="slider"
   aria-label={text.colorArea}
   aria-valuemin="0"

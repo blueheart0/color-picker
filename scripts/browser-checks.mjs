@@ -157,8 +157,16 @@ async function main() {
       if (!box) throw new Error("area boundingBox is null");
       await page.mouse.move(box.x + box.width * 0.25, box.y + box.height * 0.25);
       await page.mouse.down();
+      const draggingDuring = await area.getAttribute("data-dragging");
+      if (draggingDuring !== "true") {
+        throw new Error(`Expected ColorArea data-dragging="true" while dragging, got "${draggingDuring}"`);
+      }
       await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.6);
       await page.mouse.up();
+      const draggingAfter = await area.getAttribute("data-dragging");
+      if (draggingAfter !== null) {
+        throw new Error(`Expected ColorArea data-dragging to clear after pointerup, got "${draggingAfter}"`);
+      }
     }
 
     // 2. Popover auto-flip + animation + reduced-motion checks in short viewport
@@ -207,6 +215,7 @@ async function main() {
         `Popover motion OK (side=${motionInfo.side}, anim=${motionInfo.animationName}, origin=${motionInfo.transformOrigin}, expectedEdge=${originPrefix})`,
       );
       await page.keyboard.press("Escape");
+      await page.waitForSelector('[data-slot="popover-content"]', { state: "detached", timeout: 1000 });
 
       // Reduced motion check
       await page.emulateMedia({ reducedMotion: "reduce" });
@@ -227,6 +236,7 @@ async function main() {
         throw new Error(`Expected reduced-motion popover final opacity "1", got "${reducedInfo.opacity}"`);
       }
       await page.keyboard.press("Escape");
+      await page.waitForSelector('[data-slot="popover-content"]', { state: "detached", timeout: 1000 });
       await page.emulateMedia({ reducedMotion: "no-preference" });
     }
 

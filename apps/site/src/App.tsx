@@ -693,7 +693,11 @@ controller.subscribe((snap) => {
           <div className="playground-grid">
             <div className="card preview-card">
               {demoTab === "react" ? (
-                <div className="picker-stage">{renderReactPicker()}</div>
+                <div className="picker-stage">
+                  <div key={variant} className="picker-stage-inner">
+                    {renderReactPicker()}
+                  </div>
+                </div>
               ) : (
                 <div className="iframe-stage">
                   <iframe
