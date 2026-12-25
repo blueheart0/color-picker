@@ -161,7 +161,7 @@ async function main() {
       await page.mouse.up();
     }
 
-    // 2. Popover auto-flip check in short viewport
+    // 2. Popover auto-flip + animation + reduced-motion checks in short viewport
     await page.setViewportSize({ width: 1024, height: 340 });
     const popoverTab = page.getByRole("button", { name: /^Popover$/i });
     if ((await popoverTab.count()) > 0) {
@@ -169,11 +169,65 @@ async function main() {
       await page.waitForSelector('[data-slot="popover-trigger"]');
       const trigger = page.locator('[data-slot="popover-trigger"]').first();
       await trigger.scrollIntoViewIfNeeded();
+
+      // Default (prefers-reduced-motion: no-preference)
+      await page.emulateMedia({ reducedMotion: "no-preference" });
       await trigger.click();
       await page.waitForSelector('[data-slot="popover-content"]');
-      const side = await page.locator('[data-slot="popover-content"]').first().getAttribute("data-side");
-      console.log(`Popover short-viewport data-side: ${side}`);
+      const motionInfo = await page.evaluate(() => {
+        const trig = document.querySelector('[data-slot="popover-trigger"]');
+        const chev = trig?.querySelector(".cp-popover-chevron");
+        const pop = document.querySelector('[data-slot="popover-content"]');
+        return {
+          expanded: trig?.getAttribute("aria-expanded"),
+          chevronTransform: chev ? getComputedStyle(chev).transform : "",
+          side: pop?.getAttribute("data-side"),
+          animationName: pop ? getComputedStyle(pop).animationName : "",
+          transformOrigin: pop ? getComputedStyle(pop).transformOrigin : "",
+        };
+      });
+      console.log(`Popover short-viewport data-side: ${motionInfo.side}`);
+      if (motionInfo.expanded !== "true") {
+        throw new Error(`Expected popover trigger aria-expanded="true", got "${motionInfo.expanded}"`);
+      }
+      if (!motionInfo.chevronTransform || motionInfo.chevronTransform === "none") {
+        throw new Error(
+          `Expected rotated chevron transform while popover is open, got "${motionInfo.chevronTransform}"`,
+        );
+      }
+      const expectedAnim = motionInfo.side === "top" ? "cp-popover-in-top" : "cp-popover-in-bottom";
+      if (!motionInfo.animationName.includes(expectedAnim)) {
+        throw new Error(`Expected popover animation "${expectedAnim}", got "${motionInfo.animationName}"`);
+      }
+      const originPrefix = motionInfo.side === "top" ? "bottom" : "top";
+      if (!motionInfo.transformOrigin) {
+        throw new Error("Expected popover transformOrigin to be set.");
+      }
+      console.log(
+        `Popover motion OK (side=${motionInfo.side}, anim=${motionInfo.animationName}, origin=${motionInfo.transformOrigin}, expectedEdge=${originPrefix})`,
+      );
       await page.keyboard.press("Escape");
+
+      // Reduced motion check
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await trigger.click();
+      await page.waitForSelector('[data-slot="popover-content"]');
+      await page.waitForTimeout(160);
+      const reducedInfo = await page.evaluate(() => {
+        const pop = document.querySelector('[data-slot="popover-content"]');
+        return {
+          animationName: pop ? getComputedStyle(pop).animationName : "",
+          opacity: pop ? getComputedStyle(pop).opacity : "",
+        };
+      });
+      if (!reducedInfo.animationName.includes("cp-fade-in")) {
+        throw new Error(`Expected reduced-motion popover animation "cp-fade-in", got "${reducedInfo.animationName}"`);
+      }
+      if (reducedInfo.opacity !== "1") {
+        throw new Error(`Expected reduced-motion popover final opacity "1", got "${reducedInfo.opacity}"`);
+      }
+      await page.keyboard.press("Escape");
+      await page.emulateMedia({ reducedMotion: "no-preference" });
     }
 
     // 3. Korean locale check

@@ -99,6 +99,9 @@ a:hover {
   height: 14px;
   border-radius: 9999px;
   border: 1px solid var(--border);
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
 }
 
 .version-badge {
@@ -147,6 +150,17 @@ a:hover {
   padding: 4px 9px;
   border-radius: 6px;
   cursor: pointer;
+  transition:
+    color 140ms ease,
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .segmented button:active {
+    transform: scale(0.96);
+  }
 }
 
 .segmented button.is-active {
@@ -165,6 +179,19 @@ a:hover {
   font: inherit;
   cursor: pointer;
   white-space: nowrap;
+  transition:
+    color 140ms ease,
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn-primary:active,
+  .btn-outline:active,
+  .btn-xs:active {
+    transform: scale(0.96);
+  }
 }
 
 .btn-primary {
@@ -269,6 +296,17 @@ a:hover {
   padding: 5px 12px;
   border-radius: 7px;
   cursor: pointer;
+  transition:
+    color 140ms ease,
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tabs button:active {
+    transform: scale(0.96);
+  }
 }
 
 .tabs button.is-active {
@@ -366,6 +404,17 @@ a:hover {
   color: var(--muted-foreground);
   cursor: pointer;
   text-transform: capitalize;
+  transition:
+    color 140ms ease,
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chip:active {
+    transform: scale(0.96);
+  }
 }
 
 .chip.is-active {
@@ -386,6 +435,22 @@ a:hover {
   border-radius: 6px;
   border: 1px solid var(--border);
   cursor: pointer;
+  transition:
+    color 140ms ease,
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease,
+    transform 140ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .preset-dot:hover {
+    transform: scale(1.1);
+  }
+
+  .preset-dot:active {
+    transform: scale(0.96);
+  }
 }
 
 .side-stack {
