@@ -8,6 +8,16 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-25
+
+### Added
+
+- Motion custom properties (`--cp-duration-fast`, `--cp-duration-normal`, `--cp-ease-out`) in `@blueheart0/color-picker-core/styles.css`.
+- Directional popover entry and exit animations (`cp-popover-in-bottom`/`top`, `cp-popover-out-bottom`/`top`, `data-closing="true"`) with `180deg` trigger chevron rotation across React, Vue 3, and Svelte (`ColorPickerPopover`, `ColorInput`).
+- Drag-aware thumb sliding: `.cp-sv-thumb` and `.cp-wheel-thumb` smoothly slide (`90ms`) on preset clicks and keyboard steps, while `data-dragging="true"` disables `left`/`top` transitions during pointer drags for instant tracking.
+- Micro-interactions for buttons, range slider thumbs (hover/active halo & scale), inputs, swatches, active checkmarks (`cp-check-pop`), format switches (`cp-format-in`), copy confirmation (`data-copied="true"`), and `ContrastBadge` color transitions, all respecting `prefers-reduced-motion`.
+- Smooth variant transitions and button/chip/preset press feedback in the GitHub Pages playground, plus Playwright browser assertions for popover motion, exit detachment, `data-dragging`, and reduced-motion fade fallback.
+
 ## [0.4.0] - 2026-12-24
 
 ### Added

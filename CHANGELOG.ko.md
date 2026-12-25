@@ -7,6 +7,16 @@
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-25
+
+### 추가
+
+- `@blueheart0/color-picker-core/styles.css`에 모션 커스텀 프로퍼티(`--cp-duration-fast`, `--cp-duration-normal`, `--cp-ease-out`) 추가.
+- React · Vue 3 · Svelte의 `ColorPickerPopover`, `ColorInput`에 방향성 팝오버 등장·퇴장 애니메이션(`cp-popover-in-bottom`/`top`, `cp-popover-out-bottom`/`top`, `data-closing="true"`) 및 열림 시 트리거 셰브론 `180deg` 회전 추가.
+- 드래그 인식 썸 슬라이딩: `.cp-sv-thumb`, `.cp-wheel-thumb`가 프리셋 클릭·키보드 이동 시 `90ms` 동안 부드럽게 미끄러지고, 포인터 드래그 중에는 `data-dragging="true"`로 `left`/`top` 전환을 즉시 해제.
+- 버튼·슬라이더 썸(hover/active 헤일로·스케일)·입력창·스와치·활성 체크마크(`cp-check-pop`)·포맷 전환(`cp-format-in`)·복사 완료 체크(`data-copied="true"`)·`ContrastBadge` 색상 전환 마이크로 인터랙션 추가 (`prefers-reduced-motion` 준수).
+- GitHub Pages 플레이그라운드 피커 변형 전환 및 버튼/칩/프리셋 인터랙션 보강, Playwright 실브라우저 모션·퇴장(`detached`)·`data-dragging`·동작 줄이기 검증 추가.
+
 ## [0.4.0] - 2026-12-24
 
 ### 추가

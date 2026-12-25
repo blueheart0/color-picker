@@ -3,8 +3,8 @@
   "name": "color-picker",
   "type": "registry:ui",
   "title": "Color Picker (React)",
-  "description": "Accessible shadcn-ready color picker suite with OKLCH, Wheel, ColorInput, Popover, ContrastBadge, and EN/KO i18n (v0.4.0).",
-  "dependencies": ["@blueheart0/color-picker-react@^0.4.0"],
+  "description": "Accessible shadcn-ready color picker suite with OKLCH, Wheel, ColorInput, Popover, ContrastBadge, and EN/KO i18n (v0.4.1).",
+  "dependencies": ["@blueheart0/color-picker-react@^0.4.1"],
   "files": [
     {
       "path": "components/ui/color-picker.tsx",
