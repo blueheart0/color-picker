@@ -37,6 +37,12 @@ import "@blueheart0/color-picker-react/styles.css"; // or -core / -vue / -svelte
 - **Micro-interactions**: Buttons, chips, swatches, active checkmarks, format switches (`HEX ↔ RGB ↔ HSL ↔ OKLCH`, `cp-format-in`), copy confirmation (`data-copied="true"`, `cp-check-pop`), and `ContrastBadge` color updates use subtle compositor-only `transform`/`opacity` and color transitions.
 - **Reduced motion**: Spatial movement, rotation, and scaling are opt-in inside `@media (prefers-reduced-motion: no-preference)`. Users with `prefers-reduced-motion: reduce` still see color/background transitions and short opacity fades (`cp-fade-in` `100ms` / `cp-fade-out` `90ms`) on popovers.
 
+## Accessibility & Media Queries
+
+- **Forced Colors** (`@media (forced-colors: active)`): preserves color-bearing tracks and swatches with `forced-color-adjust: none`, and applies system `Highlight` / `Canvas` borders and focus rings.
+- **Coarse pointer** (`@media (pointer: coarse)`): enforces ≥24px minimum target sizes for small swatch buttons (WCAG 2.5.8).
+- **Screen-reader-only** (`.cp-sr-only`): utility class for visually hidden live announcements.
+
 ## RTL & BiDi Behavior
 
 Passing `locale="ar"` automatically applies `dir="rtl"` on the component root (override with `dir="ltr"` or `dir="rtl"`). Under `[dir="rtl"]`, hue and alpha slider track gradients inherit `--cp-gradient-dir: to left` to match native RTL `<input type="range">` controls, while color codes (`#HEX`, `rgb(...)`, `hsl(...)`, `oklch(...)`), numeric channels, contrast ratios, and 2D SV/wheel coordinates remain BiDi-isolated in LTR.

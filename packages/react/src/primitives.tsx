@@ -227,6 +227,7 @@ export function HueSlider({
       type="range"
       data-slot="hue-slider"
       aria-label={t.hueSlider}
+      aria-valuetext={`${Math.round(hue)}°`}
       min={0}
       max={360}
       disabled={disabled}
@@ -271,6 +272,7 @@ export function AlphaSlider({
       type="range"
       data-slot="alpha-slider"
       aria-label={t.alphaSlider}
+      aria-valuetext={`${Math.round(alpha * 100)}%`}
       min={0}
       max={100}
       disabled={disabled}
@@ -424,9 +426,10 @@ export function ContrastBadge({ foreground, background, locale = "en", dir, labe
   const t = getLabels(locale, labels);
   const resolvedDir = dir ?? (getLocaleDirection(locale) === "rtl" ? "rtl" : undefined);
   return (
+    // biome-ignore lint/a11y/useSemanticElements: non-form ARIA group for contrast readout
     <div
       data-slot="contrast-badge"
-      role="status"
+      role="group"
       dir={resolvedDir}
       aria-label={`${t.contrastLabel}: ${report.ratio}:1 (${report.level})`}
       className={cn("cp-contrast-badge", className)}
@@ -468,9 +471,12 @@ export function SwatchGrid({
   const cols = columns ?? (variant === "circle" ? 7 : 12);
   const t = getLabels(locale, labels);
   return (
+    // biome-ignore lint/a11y/useSemanticElements: non-form ARIA group for color swatch grid
     <div
       data-slot="swatch-grid"
       data-variant={variant}
+      role="group"
+      aria-label={t.colorSwatches}
       className={cn("cp-swatch-grid", className)}
       style={{ "--cp-cols": String(cols) } as React.CSSProperties}
     >

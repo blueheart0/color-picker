@@ -52,6 +52,14 @@
 - `ColorFormatInput`: 선택적 형식 전환 버튼(`HEX ↔ RGB ↔ HSL ↔ OKLCH`)이 있는 `HEX` / `RGB(A)` / `HSL(A)` / `OKLCH(A)` 입력 바.
 - `ContrastBadge`: 전경/배경 색상 쌍의 실시간 WCAG 2.1 대비율 및 `AAA` / `AA` / `AA Large` / `Fail` 배지.
 
+## 접근성
+
+- `HueSlider`, `AlphaSlider`, `ColorWheel`은 단위 형식의 `aria-valuetext`(`°`, `%`)를 노출합니다.
+- `ColorInput`은 시각적으로 숨긴 `aria-live="polite"` 영역(`.cp-sr-only`)으로 복사 완료를 알립니다.
+- `ContrastBadge`는 드래그 중 과도한 라이브 알림을 피하도록 `role="group"`과 `aria-label`을 사용합니다.
+- 최근 색상(`.cp-recent`)과 스와치 컨테이너(`.cp-swatch-grid`, `.cp-swatches-matrix`, `.cp-slider-strip`)는 지역화된 `aria-label`(`recentColors` / `colorSwatches`)과 함께 `role="group"`을 사용합니다.
+- `ColorPickerPopover`는 열릴 때 첫 번째 포커스 가능한 컨트롤(없으면 다이얼로그 폴백)로 포커스를 이동하고, `Escape`/닫기 시 트리거로 포커스를 복원합니다.
+
 ## 코어 유틸리티 (`@blueheart0/color-picker-core`)
 
 - `ColorController`: `setSV`, `setHue`, `setAlpha`, `setRgb`, `setHsl`, `setOklch`, `setColor`, `subscribe`, `snapshot` (`hex`, `hexa`, `rgbString`, `hslString`, `oklchString`, `hsva`, `rgba`, `hsla`, `oklcha`)

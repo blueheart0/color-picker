@@ -39,6 +39,7 @@ function onKeyUp(e: KeyboardEvent) {
   type="range"
   data-slot="alpha-slider"
   aria-label={text.alphaSlider}
+  aria-valuetext={`${Math.round(alpha * 100)}%`}
   min="0"
   max="100"
   {disabled}

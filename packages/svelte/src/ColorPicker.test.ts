@@ -1,14 +1,17 @@
 import axe from "axe-core";
-import { flushSync, mount, unmount } from "svelte";
+import { flushSync, mount, tick, unmount } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 import {
+  AlphaSlider,
   ChromeColorPicker,
   CircleColorPicker,
   ColorInput,
   ColorPicker,
   ColorPickerPopover,
+  ColorWheel,
   CompactColorPicker,
   ContrastBadge,
+  HueSlider,
   SliderColorPicker,
   SwatchesColorPicker,
   WheelColorPicker,
@@ -229,6 +232,93 @@ describe("ColorPicker variants & popover (Svelte)", () => {
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
     flushSync();
     expect(target.querySelector('[role="dialog"]')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+    cleanup();
+  });
+});
+
+describe("ColorPicker accessibility (Svelte)", () => {
+  it("exposes aria-valuetext on ColorWheel, HueSlider, and AlphaSlider", () => {
+    const wheel = mountTemp(ColorWheel, { hue: 210 });
+    expect(wheel.target.querySelector('[data-slot="wheel-ring"]')?.getAttribute("aria-valuetext")).toBe("210°");
+    wheel.cleanup();
+
+    const hue = mountTemp(HueSlider, { hue: 210 });
+    expect(hue.target.querySelector('[data-slot="hue-slider"]')?.getAttribute("aria-valuetext")).toBe("210°");
+    hue.cleanup();
+
+    const alpha = mountTemp(AlphaSlider, {
+      alpha: 0.42,
+      rgba: { r: 255, g: 0, b: 0, a: 0.42 },
+      rgbString: "rgb(255 0 0)",
+    });
+    expect(alpha.target.querySelector('[data-slot="alpha-slider"]')?.getAttribute("aria-valuetext")).toBe("42%");
+    alpha.cleanup();
+  });
+
+  it("uses format-specific ColorInput aria-label and polite copy live region", () => {
+    const { target, cleanup } = mountTemp(ColorInput, {
+      value: "#10B981",
+      outputFormat: "oklch",
+      copyable: true,
+    });
+    expect(target.querySelector('[data-slot="color-input-field"]')?.getAttribute("aria-label")).toBe(
+      "OKLCH color value",
+    );
+    const live = target.querySelector(".cp-sr-only");
+    expect(live?.getAttribute("aria-live")).toBe("polite");
+    expect(live?.getAttribute("aria-atomic")).toBe("true");
+    expect(live?.textContent).toBe("");
+    cleanup();
+  });
+
+  it("renders ContrastBadge as a labeled group without status role", () => {
+    const { target, cleanup } = mountTemp(ContrastBadge, { foreground: "#111827", background: "#FFFFFF" });
+    const badge = target.querySelector('[data-slot="contrast-badge"]');
+    expect(badge?.getAttribute("role")).toBe("group");
+    expect(badge?.getAttribute("aria-label")).toMatch(/^Contrast:/);
+    expect(target.querySelector('[role="status"]')).toBeNull();
+    cleanup();
+  });
+
+  it("labels recent colors and swatch containers as groups", () => {
+    const picker = mountTemp(ColorPicker, { value: "#336699", recentColors: ["#336699"] });
+    expect(picker.target.querySelector(".cp-recent")?.getAttribute("role")).toBe("group");
+    expect(picker.target.querySelector(".cp-recent")?.getAttribute("aria-label")).toBe("Recent colors");
+    picker.cleanup();
+
+    const swatches = mountTemp(SwatchesColorPicker, { value: "#EF4444" });
+    expect(swatches.target.querySelector(".cp-swatches-matrix")?.getAttribute("role")).toBe("group");
+    expect(swatches.target.querySelector(".cp-swatches-matrix")?.getAttribute("aria-label")).toBe("Color swatches");
+    swatches.cleanup();
+
+    for (const [Comp, selector] of [
+      [CompactColorPicker, ".cp-swatch-grid"],
+      [CircleColorPicker, ".cp-swatch-grid"],
+      [SliderColorPicker, ".cp-slider-strip"],
+    ] as const) {
+      const { target, cleanup } = mountTemp(Comp, { value: "#3B82F6" });
+      expect(target.querySelector(selector)?.getAttribute("role")).toBe("group");
+      expect(target.querySelector(selector)?.getAttribute("aria-label")).toBe("Color swatches");
+      cleanup();
+    }
+  });
+
+  it("moves focus into ColorPickerPopover on open and restores it on Escape", async () => {
+    const { target, cleanup } = mountTemp(ColorPickerPopover, { value: "#3B82F6", variant: "circle" });
+    const trigger = target.querySelector('[data-slot="popover-trigger"]') as HTMLButtonElement;
+    trigger.click();
+    flushSync();
+    await tick();
+    await tick();
+    const dialog = target.querySelector('[role="dialog"]') as HTMLElement;
+    expect(dialog.getAttribute("tabindex")).toBe("-1");
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    expect(document.activeElement).toBe(dialog.querySelector('[data-slot="swatch-item"]'));
+
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    flushSync();
+    await tick();
     expect(document.activeElement).toBe(trigger);
     cleanup();
   });

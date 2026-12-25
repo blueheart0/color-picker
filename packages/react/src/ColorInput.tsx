@@ -380,6 +380,10 @@ export function ColorInput({
         )}
       </div>
 
+      <span className="cp-sr-only" aria-live="polite" aria-atomic="true">
+        {copied ? t.copied : ""}
+      </span>
+
       {rendered && (
         <div
           ref={panelRef}

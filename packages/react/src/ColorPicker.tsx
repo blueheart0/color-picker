@@ -251,7 +251,8 @@ export function ColorPicker({
       )}
 
       {recentColors.length > 0 && (
-        <div data-slot="recent" className="cp-recent">
+        // biome-ignore lint/a11y/useSemanticElements: non-form ARIA group for recent color swatches
+        <div data-slot="recent" role="group" aria-label={t.recentColors} className="cp-recent">
           {recentColors.map((c) => (
             <button
               key={c}

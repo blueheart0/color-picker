@@ -91,7 +91,7 @@ function onSelectChip(s: number, v: number) {
       @change="onHueChange"
       @commit="commitColor"
     />
-    <div class="cp-slider-strip">
+    <div class="cp-slider-strip" role="group" :aria-label="l.colorSwatches">
       <button
         v-for="chip in swatches"
         :key="chip.hex"

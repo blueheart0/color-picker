@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -141,6 +141,51 @@ describe("ColorPicker (React)", () => {
   });
 });
 
+describe("ColorPicker accessibility (React)", () => {
+  it("exposes aria-valuetext on HueSlider and AlphaSlider", () => {
+    render(<ColorPicker defaultValue="#336699" enableAlpha />);
+    expect(screen.getByRole("slider", { name: "Hue" }).getAttribute("aria-valuetext")).toMatch(/^\d+°$/);
+    expect(screen.getByRole("slider", { name: "Opacity" }).getAttribute("aria-valuetext")).toBe("100%");
+  });
+
+  it("renders ContrastBadge with role group", () => {
+    const { container } = render(<ContrastBadge foreground="#111827" background="#FFFFFF" />);
+    const badge = container.querySelector('[data-slot="contrast-badge"]');
+    expect(badge?.getAttribute("role")).toBe("group");
+    expect(screen.getByRole("group", { name: /^Contrast:/ })).toBeTruthy();
+  });
+
+  it("renders a polite live region announcing copied state in ColorInput", async () => {
+    const { container } = render(<ColorInput defaultValue="#10B981" copyable />);
+    const live = container.querySelector('[aria-live="polite"][aria-atomic="true"]');
+    expect(live?.classList.contains("cp-sr-only")).toBe(true);
+    expect(live?.textContent).toBe("");
+    fireEvent.click(screen.getByRole("button", { name: "Copy color" }));
+    await waitFor(() => expect(live?.textContent).toBe("Copied"));
+  });
+
+  it("labels recent and swatch containers as groups with localized names", () => {
+    render(<ColorPicker defaultValue="#336699" locale="ko" recentColors={["#336699"]} />);
+    expect(screen.getByRole("group", { name: "최근 색상" }).className).toBe("cp-recent");
+    cleanup();
+
+    render(<SwatchesColorPicker defaultValue="#10B981" locale="ko" />);
+    expect(screen.getByRole("group", { name: "색상 팔레트" }).className).toBe("cp-swatches-matrix");
+    cleanup();
+
+    render(<CompactColorPicker defaultValue="#3B82F6" locale="ko" />);
+    expect(screen.getByRole("group", { name: "색상 팔레트" }).className).toBe("cp-swatch-grid");
+    cleanup();
+
+    render(<CircleColorPicker defaultValue="#3B82F6" locale="ko" />);
+    expect(screen.getByRole("group", { name: "색상 팔레트" }).className).toBe("cp-swatch-grid");
+    cleanup();
+
+    render(<SliderColorPicker defaultValue="#8B5CF6" locale="ko" />);
+    expect(screen.getByRole("group", { name: "색상 팔레트" }).className).toBe("cp-slider-strip");
+  });
+});
+
 describe("ColorPicker variants & popover (React)", () => {
   it("ChromeColorPicker toggles HEX -> RGB -> HSL -> OKLCH formats cleanly", async () => {
     const { container } = render(<ChromeColorPicker defaultValue="#FF0000" enableAlpha />);
@@ -215,7 +260,9 @@ describe("ColorPicker variants & popover (React)", () => {
 
     fireEvent.click(trigger);
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
-    expect(screen.getByRole("dialog")).toBeTruthy();
+    const dialog = screen.getByRole("dialog");
+    expect(dialog.getAttribute("tabindex")).toBe("-1");
+    expect(dialog.contains(document.activeElement)).toBe(true);
 
     const results = await axe.run(container);
     expect(results.violations).toEqual([]);

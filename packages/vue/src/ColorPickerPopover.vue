@@ -23,6 +23,8 @@ import SliderColorPicker from "./SliderColorPicker.vue";
 import SwatchesColorPicker from "./SwatchesColorPicker.vue";
 import WheelColorPicker from "./WheelColorPicker.vue";
 
+const FOCUSABLE_SELECTOR =
+  'input:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"]), [role="slider"]:not([aria-disabled="true"])';
 let popoverSeq = 0;
 
 const props = withDefaults(
@@ -231,6 +233,10 @@ watch(
       }
     }
     updatePosition();
+    if (panelEl) {
+      const firstFocusable = panelEl.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
+      (firstFocusable ?? panelEl).focus();
+    }
     attachListeners();
     onCleanup(() => {
       detachListeners();
@@ -289,6 +295,7 @@ onBeforeUnmount(() => {
       ref="panelRef"
       :id="dialogId"
       role="dialog"
+      tabindex="-1"
       :dir="resolvedDir"
       :aria-label="resolvedLabel"
       data-slot="popover-content"

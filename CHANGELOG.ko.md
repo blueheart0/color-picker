@@ -7,6 +7,23 @@
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-26
+
+### 추가
+
+- `@blueheart0/color-picker-core/styles.css`에 Windows 고대비 / Forced Colors 모드(`@media (forced-colors: active)`) 지원 추가: 색상 트랙·스와치는 `forced-color-adjust: none`으로 색상을 보존하고 썸·포커스 링·선택 상태에 `Highlight`/`Canvas` 시스템 테두리 보장.
+- 터치 환경(`@media (pointer: coarse)`)에서 소형 스와치 타깃을 WCAG 2.5.8 기준(≥ 24px)으로 보강하고 스크린리더 전용 `.cp-sr-only` 유틸리티 클래스 추가.
+- 팝오버 열림 시 포커스 이동(WCAG 2.4.3): React · Vue 3 · Svelte `ColorPickerPopover`가 열릴 때 내부 첫 포커스 가능 요소(없으면 `tabindex="-1"` 다이얼로그)로 포커스를 이동하며 Escape/닫기 시 트리거 복귀 유지.
+- React · Vue 3 · Svelte 전반에 `HueSlider`(`°`), `AlphaSlider`(`%`), `ColorWheel`(`°`, Svelte 패리티 포함)의 단위 포함 `aria-valuetext` 및 `ColorInput` 복사 완료 `aria-live="polite"` 스크린리더 알림 추가.
+- `.cp-recent`, `.cp-swatch-grid`, `.cp-swatches-matrix`, `.cp-slider-strip`에 `role="group"` 및 다국어 `aria-label`(`recentColors` / `colorSwatches`) 연결.
+- GitHub Pages 문서 사이트(`apps/site`)에 Skip link(`#main-content`), API/변형 테이블 `th[scope="col"]`, `role="tablist"` 좌/우/`Home`/`End` 키보드 이동 및 roving `tabIndex` 추가.
+- `scripts/check-release.mjs`에 `apps/site/src/App.tsx` 버전 배지(`vX.Y.Z`) 일치 자동 검증 추가.
+
+### 변경
+
+- 연속 드래그 중 과도한 스크린리더 발화를 방지하기 위해 React · Vue 3 · Svelte `ContrastBadge`의 역할을 `role="status"`에서 `role="group"`(`aria-label` 유지)으로 변경.
+- Svelte `ColorInput` 입력 필드의 `aria-label`을 React · Vue 3와 동일하게 `formatValue(outputFormat)`으로 통일.
+
 ## [0.4.1] - 2026-12-25
 
 ### 추가

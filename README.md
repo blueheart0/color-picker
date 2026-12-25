@@ -20,10 +20,10 @@ A [shadcn/ui](https://ui.shadcn.com)-style color picker built on a single framew
 Each framework package symmetrically exports **17 components**:
 
 - **Presets (7)**: `ColorPicker`, `ChromeColorPicker` (`HEX ↔ RGB ↔ HSL ↔ OKLCH`), `WheelColorPicker` (hue wheel + 2D SV area), `CompactColorPicker`, `CircleColorPicker`, `SwatchesColorPicker`, `SliderColorPicker`
-- **Form & trigger (2)**: `ColorInput` (form-ready input with `name`, `copyable`, `clearable`, `allowEmpty`), `ColorPickerPopover` (`variant` prop or custom children/slot, `Escape` closes & restores focus)
+- **Form & trigger (2)**: `ColorInput` (form-ready input with `name`, `copyable`, `clearable`, `allowEmpty`), `ColorPickerPopover` (`variant` prop or custom children/slot, focus moves into the first control on open, `Escape` closes & restores focus)
 - **Primitives (8)**: `ColorArea`, `HueSlider`, `AlphaSlider`, `ColorWheel`, `ColorSwatch`, `SwatchGrid`, `ColorFormatInput`, `ContrastBadge`
 
-Highlights include native **OKLCH** support (`outputFormat="oklch"`), `onChangeEnd` commit callbacks with a full `ColorSnapshot`, real-time **WCAG contrast** (`contrastAgainst`, `ContrastBadge`, `getContrastRatio`/`getContrastReport`), and built-in **EN/KO/JA/ZH/AR `locale`** (with automatic **RTL** support & `dir` override) and `labels` overrides.
+Highlights include native **OKLCH** support (`outputFormat="oklch"`), `onChangeEnd` commit callbacks with a full `ColorSnapshot`, real-time **WCAG contrast** (`contrastAgainst`, `ContrastBadge`, `getContrastRatio`/`getContrastReport`), and built-in **EN/KO/JA/ZH/AR `locale`** (with automatic **RTL** support & `dir` override) and `labels` overrides. Accessibility includes unit-formatted `aria-valuetext` (`°`, `%`) on Hue/Alpha/Wheel sliders, polite `aria-live` copy confirmation in `ColorInput`, `role="group"` labels on contrast/recent/swatch groups, Windows Forced Colors (`forced-colors: active`) support, and `pointer: coarse` ≥24px touch targets.
 
 ## Quick start
 

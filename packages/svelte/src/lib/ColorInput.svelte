@@ -349,7 +349,7 @@ onDestroy(() => {
     <input
       type="text"
       data-slot="color-input-field"
-      aria-label={text.colorPicker}
+      aria-label={text.formatValue(outputFormat)}
       value={draft}
       {placeholder}
       {disabled}
@@ -432,6 +432,8 @@ onDestroy(() => {
       </button>
     {/if}
   </div>
+
+  <span class="cp-sr-only" aria-live="polite" aria-atomic="true">{copied ? text.copied : ""}</span>
 
   {#if rendered}
     <div

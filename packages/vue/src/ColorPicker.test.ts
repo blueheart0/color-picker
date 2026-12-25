@@ -2,6 +2,7 @@ import { mount } from "@vue/test-utils";
 import axe from "axe-core";
 import { describe, expect, it } from "vitest";
 import {
+  AlphaSlider,
   ChromeColorPicker,
   CircleColorPicker,
   ColorInput,
@@ -9,6 +10,7 @@ import {
   ColorPickerPopover,
   CompactColorPicker,
   ContrastBadge,
+  HueSlider,
   SliderColorPicker,
   SwatchesColorPicker,
   WheelColorPicker,
@@ -178,6 +180,8 @@ describe("ColorPicker variants & popover (Vue)", () => {
     });
     expect(badgeWrapper.find(".cp-contrast-pill").attributes("data-pass")).toBe("true");
     expect(badgeWrapper.find(".cp-contrast-pill").text().trim()).toBe("AAA");
+    expect(badgeWrapper.find('[data-slot="contrast-badge"]').attributes("role")).toBe("group");
+    expect(badgeWrapper.find('[role="status"]').exists()).toBe(false);
     expect((await axe.run(badgeWrapper.element)).violations).toEqual([]);
     badgeWrapper.unmount();
 
@@ -186,6 +190,8 @@ describe("ColorPicker variants & popover (Vue)", () => {
       props: { defaultValue: "#10B981", name: "accent", clearable: true, copyable: true },
     });
     expect(inputWrapper.find('input[type="hidden"][name="accent"]').attributes("value")).toBe("#10B981");
+    expect(inputWrapper.find(".cp-sr-only").attributes("aria-live")).toBe("polite");
+    expect(inputWrapper.find(".cp-sr-only").attributes("aria-atomic")).toBe("true");
     const trigger = inputWrapper.find('[data-slot="color-input-trigger"]');
     expect(trigger.exists()).toBe(true);
     await trigger.trigger("click");
@@ -223,7 +229,11 @@ describe("ColorPicker variants & popover (Vue)", () => {
     });
     const trigger = wrapper.find('[data-slot="popover-trigger"]');
     await trigger.trigger("click");
-    expect(wrapper.find('[role="dialog"]').exists()).toBe(true);
+    await wrapper.vm.$nextTick();
+    const dialog = wrapper.find('[role="dialog"]');
+    expect(dialog.exists()).toBe(true);
+    expect(dialog.attributes("tabindex")).toBe("-1");
+    expect(dialog.element.contains(document.activeElement)).toBe(true);
 
     const results = await axe.run(wrapper.element);
     expect(results.violations).toEqual([]);
@@ -234,6 +244,41 @@ describe("ColorPicker variants & popover (Vue)", () => {
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
     await wrapper.vm.$nextTick();
     expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
+    expect(document.activeElement).toBe(trigger.element);
     wrapper.unmount();
+  });
+
+  it("exposes slider value text and labeled group semantics", async () => {
+    const hue = mount(HueSlider, { props: { hue: 210 } });
+    expect(hue.find('[data-slot="hue-slider"]').attributes("aria-valuetext")).toBe("210°");
+    hue.unmount();
+
+    const alpha = mount(AlphaSlider, {
+      props: { alpha: 0.42, rgba: { r: 255, g: 0, b: 0, a: 0.42 }, rgbString: "rgb(255 0 0)" },
+    });
+    expect(alpha.find('[data-slot="alpha-slider"]').attributes("aria-valuetext")).toBe("42%");
+    alpha.unmount();
+
+    const picker = mount(ColorPicker, {
+      props: { modelValue: "#336699", recentColors: ["#336699"] },
+    });
+    expect(picker.find(".cp-recent").attributes("role")).toBe("group");
+    expect(picker.find(".cp-recent").attributes("aria-label")).toBe("Recent colors");
+    picker.unmount();
+
+    const swatches = mount(SwatchesColorPicker, { props: { modelValue: "#EF4444" } });
+    expect(swatches.find(".cp-swatches-matrix").attributes("role")).toBe("group");
+    expect(swatches.find(".cp-swatches-matrix").attributes("aria-label")).toBe("Color swatches");
+    swatches.unmount();
+
+    const circle = mount(CircleColorPicker, { props: { modelValue: "#3B82F6" } });
+    expect(circle.find(".cp-swatch-grid").attributes("role")).toBe("group");
+    expect(circle.find(".cp-swatch-grid").attributes("aria-label")).toBe("Color swatches");
+    circle.unmount();
+
+    const slider = mount(SliderColorPicker, { props: { modelValue: "#3B82F6" } });
+    expect(slider.find(".cp-slider-strip").attributes("role")).toBe("group");
+    expect(slider.find(".cp-slider-strip").attributes("aria-label")).toBe("Color swatches");
+    slider.unmount();
   });
 });

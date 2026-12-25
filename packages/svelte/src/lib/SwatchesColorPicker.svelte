@@ -67,7 +67,7 @@ function commit() {
   dir={resolvedDir}
   class="cp-root cp-swatches {className}"
 >
-  <div class="cp-swatches-matrix" style="--cp-group-cols: {groups.length}">
+  <div class="cp-swatches-matrix" role="group" aria-label={text.colorSwatches} style="--cp-group-cols: {groups.length}">
     {#each groups as group (group.name)}
       <div class="cp-swatch-col">
         {#each group.colors as c (c)}

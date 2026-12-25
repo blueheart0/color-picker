@@ -25,7 +25,7 @@ $: report = getContrastReport(foreground, background);
 {#if report}
   <div
     data-slot="contrast-badge"
-    role="status"
+    role="group"
     dir={resolvedDir}
     aria-label="{text.contrastLabel}: {report.ratio}:1 ({report.level})"
     class="cp-contrast-badge {className}"

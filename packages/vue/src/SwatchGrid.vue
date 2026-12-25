@@ -39,6 +39,8 @@ const l = computed(() => getLabels(props.locale, props.labels));
 <template>
   <div
     data-slot="swatch-grid"
+    role="group"
+    :aria-label="l.colorSwatches"
     :data-variant="variant"
     class="cp-swatch-grid"
     :style="{ '--cp-cols': String(cols) }"

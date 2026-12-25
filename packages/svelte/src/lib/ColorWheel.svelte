@@ -82,6 +82,7 @@ function onKey(e: KeyboardEvent) {
     aria-valuemin="0"
     aria-valuemax="360"
     aria-valuenow={Math.round(hue)}
+    aria-valuetext={`${Math.round(hue)}°`}
     aria-disabled={disabled || undefined}
     tabindex={disabled ? -1 : 0}
     class="cp-wheel-ring"

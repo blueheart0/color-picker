@@ -39,6 +39,12 @@ import "@blueheart0/color-picker-react/styles.css"; // 또는 -core / -vue / -sv
 - **마이크로 인터랙션**: 버튼·스와치·체크마크·포맷 전환(`HEX ↔ RGB ↔ HSL ↔ OKLCH`, `cp-format-in`)·복사 완료 체크(`data-copied="true"`, `cp-check-pop`)·`ContrastBadge`가 compositor 친화적인 `transform`/`opacity` 및 색상 전환을 제공합니다.
 - **동작 줄이기 존중**: 이동·회전·스케일 애니메이션은 모두 `@media (prefers-reduced-motion: no-preference)` 내부에 한정되어 있어, `prefers-reduced-motion: reduce` 환경에서는 공간 이동 없이 짧은 페이드(`cp-fade-in` `100ms` / `cp-fade-out` `90ms`)와 색상/배경 전환만 적용됩니다.
 
+## 접근성 및 미디어 쿼리
+
+- **강제 색상(Forced Colors)** (`@media (forced-colors: active)`): 색상을 담은 트랙과 스와치를 `forced-color-adjust: none`으로 보존하고, 시스템 `Highlight` / `Canvas` 테두리와 포커스 링을 적용합니다.
+- **거친 포인터(Coarse pointer)** (`@media (pointer: coarse)`): 작은 스와치 버튼에 ≥24px 최소 타깃 크기를 강제합니다 (WCAG 2.5.8).
+- **스크린리더 전용** (`.cp-sr-only`): 시각적으로 숨긴 라이브 알림용 유틸리티 클래스입니다.
+
 ## RTL 및 양방향(BiDi) 동작
 
 `locale="ar"`를 지정하면 컴포넌트 루트에 `dir="rtl"`이 자동 적용됩니다(`dir="ltr"` / `dir="rtl"`로 명시적 재정의 가능). `[dir="rtl"]` 하위에서는 Hue/Alpha 슬라이더 트랙 그라디언트가 `--cp-gradient-dir: to left`를 상속해 네이티브 RTL `<input type="range">` 방향과 일치하며, 색상 코드(`#HEX`, `rgb(...)`, `hsl(...)`, `oklch(...)`), 숫자 채널, 대비율, 2D 채도/명도 보드 및 색상환 좌표는 LTR로 BiDi 격리됩니다.

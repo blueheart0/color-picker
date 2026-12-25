@@ -447,6 +447,8 @@ onBeforeUnmount(() => {
       </button>
     </div>
 
+    <span class="cp-sr-only" aria-live="polite" aria-atomic="true">{{ copied ? l.copied : "" }}</span>
+
     <div
       v-if="rendered"
       ref="panelRef"

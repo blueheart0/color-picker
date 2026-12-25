@@ -245,6 +245,7 @@ function useRecent(c: string) {
     type="range"
     data-slot="hue-slider"
     aria-label={text.hueSlider}
+    aria-valuetext={`${Math.round(hsva.h)}°`}
     min="0"
     max="360"
     {disabled}
@@ -261,6 +262,7 @@ function useRecent(c: string) {
       type="range"
       data-slot="alpha-slider"
       aria-label={text.alphaSlider}
+      aria-valuetext={`${Math.round(hsva.a * 100)}%`}
       min="0"
       max="100"
       {disabled}
@@ -361,7 +363,7 @@ function useRecent(c: string) {
   {/if}
 
   {#if recentColors.length}
-    <div data-slot="recent" class="cp-recent">
+    <div data-slot="recent" role="group" aria-label={text.recentColors} class="cp-recent">
       {#each recentColors as c (c)}
         <button
           type="button"

@@ -33,7 +33,7 @@ const report = computed(() => getContrastReport(props.foreground, props.backgrou
   <div
     v-if="report"
     data-slot="contrast-badge"
-    role="status"
+    role="group"
     :dir="resolvedDir"
     class="cp-contrast-badge"
     :aria-label="`${l.contrastLabel}: ${report.ratio.toFixed(2)}:1 (${report.level})`"

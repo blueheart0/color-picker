@@ -193,6 +193,17 @@ export function ColorPickerPopover({
   }, [rendered, updatePosition]);
 
   useEffect(() => {
+    if (!isOpen || !rendered || closing) return;
+    const panelEl = panelRef.current;
+    if (!panelEl) return;
+    const firstFocusable = panelEl.querySelector<HTMLElement>(
+      'input:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"]), [role="slider"]:not([aria-disabled="true"])',
+    );
+    if (firstFocusable) firstFocusable.focus();
+    else panelEl.focus();
+  }, [isOpen, rendered, closing]);
+
+  useEffect(() => {
     if (!isOpen) return;
     const onPointerDown = (e: PointerEvent) => {
       const target = e.target as Node | null;
@@ -296,6 +307,7 @@ export function ColorPickerPopover({
           ref={panelRef}
           id={dialogId}
           role="dialog"
+          tabIndex={-1}
           dir={resolvedDir}
           aria-label={label}
           data-slot="popover-content"

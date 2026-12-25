@@ -30,6 +30,8 @@ $: cols = columns ?? (variant === "circle" ? 7 : 12);
 <div
   data-slot="swatch-grid"
   data-variant={variant}
+  role="group"
+  aria-label={text.colorSwatches}
   class="cp-swatch-grid {className}"
   style="--cp-cols: {cols}"
 >

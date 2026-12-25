@@ -533,7 +533,13 @@ export function SwatchesColorPicker({
       dir={resolvedDir}
       className={cn("cp-root cp-swatches", className)}
     >
-      <div className="cp-swatches-matrix" style={{ "--cp-group-cols": String(groups.length) } as React.CSSProperties}>
+      {/* biome-ignore lint/a11y/useSemanticElements: non-form ARIA group for color swatch matrix */}
+      <div
+        className="cp-swatches-matrix"
+        role="group"
+        aria-label={t.colorSwatches}
+        style={{ "--cp-group-cols": String(groups.length) } as React.CSSProperties}
+      >
         {groups.map((group) => (
           <div key={group.name} className="cp-swatch-col">
             {group.colors.map((c) => {
@@ -624,7 +630,8 @@ export function SliderColorPicker({
         }}
         onCommit={commit}
       />
-      <div className="cp-slider-strip">
+      {/* biome-ignore lint/a11y/useSemanticElements: non-form ARIA group for color swatch strip */}
+      <div className="cp-slider-strip" role="group" aria-label={t.colorSwatches}>
         {swatches.map((chip) => {
           const active = isSameColor(chip.hex, snap.hex);
           return (

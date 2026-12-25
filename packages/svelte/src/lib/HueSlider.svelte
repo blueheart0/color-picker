@@ -37,6 +37,7 @@ function onKeyUp(e: KeyboardEvent) {
   type="range"
   data-slot="hue-slider"
   aria-label={text.hueSlider}
+  aria-valuetext={`${Math.round(hue)}°`}
   min="0"
   max="360"
   {disabled}

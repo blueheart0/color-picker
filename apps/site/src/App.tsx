@@ -26,7 +26,7 @@ import {
   SwatchesColorPicker,
   WheelColorPicker,
 } from "@blueheart0/color-picker-react";
-import { useEffect, useMemo, useState } from "react";
+import { type KeyboardEvent, useEffect, useMemo, useState } from "react";
 
 type Lang = "en" | "ko";
 type Scheme = "light" | "system" | "dark";
@@ -51,6 +51,30 @@ const VARIANTS: readonly { id: ShowcaseVariant; label: string; story: string }[]
   { id: "custom", label: "Custom", story: "colorpicker--custom-composed" },
 ];
 const SWATCHES = ["#336699", "#7C3AED", "#10B981", "#F59E0B", "#EF4444", "#111827"];
+const DEMO_TABS: readonly DemoTab[] = ["react", "vue", "svelte"];
+const SNIPPET_TABS: readonly SnippetTab[] = ["react", "vue", "svelte", "core"];
+
+function handleTabListKeyDown<T extends string>(
+  event: KeyboardEvent<HTMLDivElement>,
+  tabs: readonly T[],
+  current: T,
+  onSelect: (tab: T) => void,
+) {
+  const { key } = event;
+  if (key !== "ArrowLeft" && key !== "ArrowRight" && key !== "Home" && key !== "End") return;
+  event.preventDefault();
+  const currentIndex = Math.max(0, tabs.indexOf(current));
+  let nextIndex = currentIndex;
+  if (key === "ArrowLeft") nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+  else if (key === "ArrowRight") nextIndex = (currentIndex + 1) % tabs.length;
+  else if (key === "Home") nextIndex = 0;
+  else nextIndex = tabs.length - 1;
+  const nextTab = tabs[nextIndex];
+  if (nextTab === undefined) return;
+  onSelect(nextTab);
+  const tabButtons = event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+  tabButtons[nextIndex]?.focus();
+}
 
 const COPY = {
   en: {
@@ -582,14 +606,17 @@ controller.subscribe((snap) => {
 
   return (
     <div className="site-shell">
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
       <header className="site-header">
         <div className="site-header-inner">
           <div className="brand-group">
-            <a className="brand" href="#top">
+            <a className="brand" href="#main-content">
               <span className="brand-dot" style={{ background: parsed.rgb }} aria-hidden="true" />
               <span>color-picker</span>
             </a>
-            <span className="version-badge">v0.4.1</span>
+            <span className="version-badge">v0.4.2</span>
           </div>
 
           <nav className="site-nav" aria-label="Primary">
@@ -635,7 +662,7 @@ controller.subscribe((snap) => {
         </div>
       </header>
 
-      <main id="top" className="site-main">
+      <main id="main-content" className="site-main">
         <section className="hero">
           <h1>color-picker</h1>
           <p className="hero-lead">{t.lead}</p>
@@ -658,13 +685,24 @@ controller.subscribe((snap) => {
         <section id="playground" className="section">
           <div className="section-head">
             <h2>{t.playground.title}</h2>
-            <div className="tabs" role="tablist" aria-label="Framework preview">
-              {(["react", "vue", "svelte"] as const).map((fw) => (
+            <div
+              className="tabs"
+              role="tablist"
+              aria-label="Framework preview"
+              onKeyDown={(e) =>
+                handleTabListKeyDown(e, DEMO_TABS, demoTab, (fw) => {
+                  setDemoTab(fw);
+                  setSnippetTab(fw);
+                })
+              }
+            >
+              {DEMO_TABS.map((fw) => (
                 <button
                   key={fw}
                   type="button"
                   role="tab"
                   aria-selected={demoTab === fw}
+                  tabIndex={demoTab === fw ? 0 : -1}
                   className={demoTab === fw ? "is-active" : ""}
                   onClick={() => {
                     setDemoTab(fw);
@@ -835,13 +873,19 @@ controller.subscribe((snap) => {
 
               <div className="card code-card">
                 <div className="code-head">
-                  <div className="tabs tabs-sm" role="tablist" aria-label="Code snippet">
-                    {(["react", "vue", "svelte", "core"] as const).map((fw) => (
+                  <div
+                    className="tabs tabs-sm"
+                    role="tablist"
+                    aria-label="Code snippet"
+                    onKeyDown={(e) => handleTabListKeyDown(e, SNIPPET_TABS, snippetTab, setSnippetTab)}
+                  >
+                    {SNIPPET_TABS.map((fw) => (
                       <button
                         key={fw}
                         type="button"
                         role="tab"
                         aria-selected={snippetTab === fw}
+                        tabIndex={snippetTab === fw ? 0 : -1}
                         className={snippetTab === fw ? "is-active" : ""}
                         onClick={() => setSnippetTab(fw)}
                       >
@@ -870,9 +914,9 @@ controller.subscribe((snap) => {
             <table className="api-table">
               <thead>
                 <tr>
-                  <th>Component</th>
-                  <th>{lang === "ko" ? "유형" : "Kind"}</th>
-                  <th>{lang === "ko" ? "설명" : "Use case"}</th>
+                  <th scope="col">Component</th>
+                  <th scope="col">{lang === "ko" ? "유형" : "Kind"}</th>
+                  <th scope="col">{lang === "ko" ? "설명" : "Use case"}</th>
                 </tr>
               </thead>
               <tbody>
@@ -995,10 +1039,10 @@ import "@blueheart0/color-picker-react/styles.css";`}</code>
             <table className="api-table">
               <thead>
                 <tr>
-                  <th>{t.api.propCol}</th>
-                  <th>{t.api.typeCol}</th>
-                  <th>{t.api.defaultCol}</th>
-                  <th>{t.api.descCol}</th>
+                  <th scope="col">{t.api.propCol}</th>
+                  <th scope="col">{t.api.typeCol}</th>
+                  <th scope="col">{t.api.defaultCol}</th>
+                  <th scope="col">{t.api.descCol}</th>
                 </tr>
               </thead>
               <tbody>

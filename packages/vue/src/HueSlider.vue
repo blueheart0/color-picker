@@ -38,6 +38,7 @@ function onKeyUp(e: KeyboardEvent) {
     type="range"
     data-slot="hue-slider"
     :aria-label="l.hueSlider"
+    :aria-valuetext="`${Math.round(props.hue)}°`"
     min="0"
     max="360"
     :disabled="props.disabled"

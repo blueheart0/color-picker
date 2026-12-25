@@ -52,6 +52,14 @@ All **17 components** (7 presets, 2 form/trigger components, and 8 primitives) a
 - `ColorFormatInput`: `HEX` / `RGB(A)` / `HSL(A)` / `OKLCH(A)` input bar with optional format switcher (`HEX ↔ RGB ↔ HSL ↔ OKLCH`).
 - `ContrastBadge`: live WCAG 2.1 contrast ratio and `AAA` / `AA` / `AA Large` / `Fail` badge for a foreground/background pair.
 
+## Accessibility
+
+- `HueSlider`, `AlphaSlider`, and `ColorWheel` expose unit-formatted `aria-valuetext` (`°`, `%`).
+- `ColorInput` announces copy confirmation via a visually-hidden `aria-live="polite"` region (`.cp-sr-only`).
+- `ContrastBadge` uses `role="group"` with `aria-label` (avoiding noisy live announcements while dragging).
+- Recent colors (`.cp-recent`) and swatch containers (`.cp-swatch-grid`, `.cp-swatches-matrix`, `.cp-slider-strip`) use `role="group"` with localized `aria-label` (`recentColors` / `colorSwatches`).
+- `ColorPickerPopover` moves focus into the first focusable control (or dialog fallback) on open and restores focus to the trigger on `Escape`/close.
+
 ## Core Exports (`@blueheart0/color-picker-core`)
 
 - `ColorController`: `setSV`, `setHue`, `setAlpha`, `setRgb`, `setHsl`, `setOklch`, `setColor`, `subscribe`, `snapshot` (`hex`, `hexa`, `rgbString`, `hslString`, `oklchString`, `hsva`, `rgba`, `hsla`, `oklcha`).

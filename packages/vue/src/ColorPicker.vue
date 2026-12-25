@@ -387,7 +387,13 @@ function useRecent(c: string) {
       :labels="labels"
     />
 
-    <div v-if="recentColors.length" data-slot="recent" class="cp-recent">
+    <div
+      v-if="recentColors.length"
+      data-slot="recent"
+      role="group"
+      :aria-label="l.recentColors"
+      class="cp-recent"
+    >
       <button
         v-for="c in recentColors"
         :key="c"

@@ -5,7 +5,7 @@
 ## 프로젝트 개요
 
 - **목적**: 프레임워크 무관한 단일 코어 위에 React, Vue 3, Svelte 얇은 래퍼를 올린 shadcn/ui 스타일 컬러 피커 라이브러리.
-- **현재 버전**: `0.4.1`.
+- **현재 버전**: `0.4.2`.
 - **런타임**: Node `>=22` (CI 기준 Node 22/24/26), `pnpm@12.29.0`, ESM 전용.
 
 ## 저장소 구조
@@ -66,9 +66,11 @@ pnpm build-storybook
 5. **Biome 및 문서 동시 관리**:
    - `pnpm lint`는 항상 **0 errors, 0 warnings**를 유지합니다.
    - 공개 API·컴포넌트·테마·릴리스 변경 시 `README.md`/`README.ko.md`, 4개 `packages/*/README.md`, `CHANGELOG.md`/`CHANGELOG.ko.md`, `docs/*.md`/`docs/*.ko.md`를 함께 갱신합니다.
+   - 버전 범프·릴리스 시 위 문서 외에도 Storybook 3종(`apps/storybook-{react,vue,svelte}`), `apps/site`(버전 배지·라이브 예제 포함), `apps/site/public/r/*.json` 레지스트리까지 전체 외부 공개 산출물을 점검·동기화합니다.
 6. **Git / 릴리스 워크플로**:
    - `blueheart0/color-picker` 저장소는 squash-only 병합과 병합 시 브랜치 자동 삭제를 사용합니다.
    - `packages/*/package.json` 4곳의 버전은 항상 동일하게 유지하고, 릴리스 시 `CHANGELOG(.ko).md` 날짜(`YYYY-MM-DD`) 확정 후 **Actions → Release → Run workflow**(`publish=true`)로 배포합니다.
+   - 버전 범프·릴리스 시 모든 외부 공개 문서(`README*.md`, `packages/*/README.md`, `docs/*.md`), Storybook 3종(`apps/storybook-{react,vue,svelte}`), GitHub Pages 예제 사이트(`apps/site`, 버전 배지 및 라이브 예제 포함), shadcn 레지스트리(`apps/site/public/r/*.json`)를 반드시 함께 점검하고 최신 상태로 동기화합니다.
 
 ## 개인 위키(`llm-wiki`) 양방향 연동 규칙 (로컬 공용)
 

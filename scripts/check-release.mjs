@@ -25,6 +25,10 @@ for (const p of pkgs) {
   }
 }
 
+const badge = `>v${version}<`;
+if (!read("apps/site/src/App.tsx").includes(badge)) {
+  errors.push(`apps/site/src/App.tsx: version badge must contain "${badge}"`);
+}
 const heading = new RegExp(`^## \\[${version.replaceAll(".", "\\.")}\\] - (.+)$`, "m");
 for (const file of ["CHANGELOG.md", "CHANGELOG.ko.md"]) {
   const match = read(file).match(heading);

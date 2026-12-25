@@ -78,7 +78,12 @@ function onSelect(c: string) {
     :dir="resolvedDir"
     class="cp-root cp-swatches"
   >
-    <div class="cp-swatches-matrix" :style="{ '--cp-group-cols': String(groups.length) }">
+    <div
+      class="cp-swatches-matrix"
+      role="group"
+      :aria-label="l.colorSwatches"
+      :style="{ '--cp-group-cols': String(groups.length) }"
+    >
       <div v-for="group in groups" :key="group.name" class="cp-swatch-col">
         <button
           v-for="c in group.colors"

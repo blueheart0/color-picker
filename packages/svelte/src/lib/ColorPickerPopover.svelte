@@ -55,11 +55,14 @@ const dispatch = createEventDispatcher<{
 }>();
 
 const dialogId = `cp-popover-${++popoverUid}`;
+const FOCUSABLE_SELECTOR =
+  'input:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"]), [role="slider"]:not([aria-disabled="true"])';
 let triggerEl: HTMLButtonElement;
 let panelEl: HTMLDivElement | undefined;
 let coords = { top: 0, left: 0, side };
 let listenersAttached = false;
 let rendered = open;
+let wasOpen = false;
 let closing = false;
 let closeTimer: ReturnType<typeof setTimeout> | undefined;
 let closeCleanup: (() => void) | undefined;
@@ -176,7 +179,13 @@ async function syncOpenState(
     attachListeners();
     await tick();
     updatePosition();
+    if (!wasOpen) {
+      const firstFocusable = panelEl?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
+      (firstFocusable ?? panelEl)?.focus();
+    }
+    wasOpen = true;
   } else {
+    wasOpen = false;
     detachListeners();
     if (!rendered) return;
     const node = panelEl;
@@ -249,6 +258,7 @@ onDestroy(() => {
       bind:this={panelEl}
       id={dialogId}
       role="dialog"
+      tabindex="-1"
       dir={resolvedDir}
       aria-label={resolvedTriggerLabel}
       data-slot="popover-content"

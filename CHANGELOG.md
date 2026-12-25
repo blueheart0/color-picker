@@ -8,6 +8,23 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-26
+
+### Added
+
+- Windows High Contrast / Forced Colors support (`@media (forced-colors: active)`) in `@blueheart0/color-picker-core/styles.css`, preserving color-bearing tracks and swatches (`forced-color-adjust: none`) while ensuring visible `Highlight`/`Canvas` borders, thumbs, and focus rings.
+- Coarse-pointer touch target sizing (`@media (pointer: coarse)`) enforcing WCAG 2.5.8 (≥ 24px) minimum hit targets for compact swatch controls, plus a `.cp-sr-only` visually-hidden utility class.
+- Popover focus management on open (WCAG 2.4.3): `ColorPickerPopover` moves focus to the first focusable control (or `tabindex="-1"` dialog fallback) when opened across React, Vue 3, and Svelte while keeping Escape/dismiss trigger focus restoration.
+- Unit-formatted `aria-valuetext` on `HueSlider` (`°`), `AlphaSlider` (`%`), and `ColorWheel` (`°`, fixing Svelte parity), plus polite `aria-live="polite"` copy confirmation in `ColorInput` across React, Vue 3, and Svelte.
+- Semantic `role="group"` with localized `aria-label` (`recentColors` / `colorSwatches`) on `.cp-recent`, `.cp-swatch-grid`, `.cp-swatches-matrix`, and `.cp-slider-strip` across all three frameworks.
+- GitHub Pages site (`apps/site`) accessibility improvements: skip link (`#main-content`), `th[scope="col"]` on API/variant tables, and WAI-ARIA `role="tablist"` keyboard navigation (`ArrowLeft`/`ArrowRight`/`Home`/`End` + roving `tabIndex`).
+- Release check guard in `scripts/check-release.mjs` verifying that `apps/site/src/App.tsx`'s version badge stays in sync with package versions.
+
+### Changed
+
+- Changed `ContrastBadge` from `role="status"` to `role="group"` (keeping `aria-label`) across React, Vue 3, and Svelte to avoid excessive screen-reader announcements during continuous color drags.
+- Fixed Svelte `ColorInput` input `aria-label` to use `formatValue(outputFormat)` for parity with React and Vue 3.
+
 ## [0.4.1] - 2026-12-25
 
 ### Added

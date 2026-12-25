@@ -82,7 +82,7 @@ function commit() {
     }}
     on:commit={commit}
   />
-  <div class="cp-slider-strip">
+  <div class="cp-slider-strip" role="group" aria-label={text.colorSwatches}>
     {#each swatches as chip (chip.hex)}
       {@const active = isSameColor(chip.hex, snap.hex)}
       <button
