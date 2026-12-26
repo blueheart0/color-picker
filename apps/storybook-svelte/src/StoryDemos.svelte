@@ -29,6 +29,7 @@ export let locale: ColorPickerLocale = "en";
 export let dir: ColorPickerDirection | undefined = undefined;
 export let theme: ColorPickerTheme = "neutral";
 export let disabled = false;
+export let recentColors: string[] = [];
 
 $: resolvedDir = dir ?? (getLocaleDirection(locale) === "rtl" ? "rtl" : undefined);
 
@@ -44,7 +45,6 @@ const initialColor =
           : "#6366F1";
 
 let color = initialColor;
-let recent = ["#7C3AED", "#0EA5E9", "#10B981"];
 
 const themes = ["neutral", "ocean", "emerald", "amber", "rose"] as const;
 
@@ -82,7 +82,7 @@ function onHueChange(e: CustomEvent<number>) {
   </div>
 {:else if mode === "controlled"}
   <div class="space-y-3">
-    <ColorPicker bind:value={color} bind:recentColors={recent} {locale} {dir} {theme} {disabled} />
+    <ColorPicker bind:value={color} bind:recentColors {locale} {dir} {theme} {disabled} />
     <p class="text-center font-mono text-sm">{color}</p>
   </div>
 {:else if mode === "themes"}

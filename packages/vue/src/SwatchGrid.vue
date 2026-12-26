@@ -5,6 +5,7 @@ import {
   getContrastColor,
   getLabels,
   isSameColor,
+  toSafeCssColor,
 } from "@blueheart0/color-picker-core";
 import { computed } from "vue";
 
@@ -56,7 +57,7 @@ const l = computed(() => getLabels(props.locale, props.labels));
       :title="c"
       :disabled="disabled"
       :class="variant === 'circle' ? 'cp-circle-swatch' : 'cp-grid-swatch'"
-      :style="{ background: c }"
+      :style="{ backgroundColor: toSafeCssColor(c) }"
       @click="emit('select', c)"
     >
       <svg

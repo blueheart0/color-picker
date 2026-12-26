@@ -6,6 +6,7 @@ import {
   type Hsva,
   pointToSV,
   stepSVFromKey,
+  toSafeCssColor,
 } from "@blueheart0/color-picker-core";
 import { createEventDispatcher } from "svelte";
 
@@ -102,6 +103,6 @@ function onKey(e: KeyboardEvent) {
     class="cp-sv-thumb"
     style:left="{hsva.s * 100}%"
     style:top="{(1 - hsva.v) * 100}%"
-    style:background={hex}
+    style:background-color={toSafeCssColor(hex)}
   />
 </div>

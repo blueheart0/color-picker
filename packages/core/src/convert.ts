@@ -279,6 +279,15 @@ export function getContrastColor(color: string | Pick<Rgba, "r" | "g" | "b">): "
   return getRelativeLuminance(rgb) > 0.36 ? "#000000" : "#FFFFFF";
 }
 
+export function toSafeCssColor(input: string | null | undefined, fallback = "transparent"): string {
+  if (input == null || input.trim() === "") return fallback;
+  const parsed = parseColor(input);
+  if (!parsed) return fallback;
+  if (parsed.a === 0) return "transparent";
+  if (parsed.a < 1) return `rgb(${parsed.r} ${parsed.g} ${parsed.b} / ${parsed.a})`;
+  return rgbaToHex(parsed);
+}
+
 export function isSameColor(a: string, b: string, checkAlpha = false): boolean {
   const ra = parseColor(a);
   const rb = parseColor(b);

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -7,6 +7,7 @@ import {
   ColorInput,
   ColorPicker,
   ColorPickerPopover,
+  ColorSwatch,
   CompactColorPicker,
   ContrastBadge,
   SliderColorPicker,
@@ -17,6 +18,20 @@ import {
 afterEach(cleanup);
 
 describe("ColorPicker (React)", () => {
+  it("renders untrusted recent colors as transparent", () => {
+    const { container } = render(<ColorPicker recentColors={["url(https://evil.test/x.png)"]} />);
+    const swatch = container.querySelector<HTMLButtonElement>(".cp-recent-btn");
+    expect(swatch?.style.backgroundColor).toBe("transparent");
+    expect(swatch?.getAttribute("style")).not.toContain("url(");
+  });
+
+  it("sanitizes malicious ColorSwatch inline background values", () => {
+    const { container } = render(<ColorSwatch color="url(https://evil.test/track.png)" />);
+    const fill = container.querySelector<HTMLElement>(".cp-swatch-fill");
+    expect(fill?.style.backgroundColor).toBe("transparent");
+    expect(fill?.getAttribute("style")?.toLowerCase()).not.toContain("url(");
+  });
+
   it("renders with accessible labels and passes axe checks", async () => {
     const { container } = render(
       <ColorPicker defaultValue="#336699" enableAlpha recentColors={["#336699", "#FF5733"]} />,
@@ -250,6 +265,28 @@ describe("ColorPicker variants & popover (React)", () => {
 
     const results = await axe.run(container);
     expect(results.violations).toEqual([]);
+  });
+
+  it("ColorPickerPopover closes on outside focus and leaves focus there", () => {
+    render(
+      <>
+        <ColorPickerPopover variant="circle" />
+        <button type="button">Outside</button>
+      </>,
+    );
+    const trigger = screen.getByRole("button", { name: /Open color picker/i });
+    const outside = screen.getByRole("button", { name: "Outside" });
+    fireEvent.click(trigger);
+
+    act(() => trigger.focus());
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    act(() => screen.getByRole("button", { name: "Select #EF4444" }).focus());
+    const dialog = screen.getByRole("dialog");
+    fireEvent.focusOut(dialog, { relatedTarget: outside });
+    act(() => outside.focus());
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(outside);
   });
 
   it("ColorPickerPopover opens, selects color, closes on Escape restoring focus, and passes axe", async () => {

@@ -3,8 +3,8 @@
   "name": "color-picker-vue",
   "type": "registry:ui",
   "title": "Color Picker (Vue 3)",
-  "description": "Accessible Vue 3 color picker suite with OKLCH, Wheel, ColorInput, Popover, ContrastBadge, and EN/KO i18n (v0.4.2).",
-  "dependencies": ["@blueheart0/color-picker-vue@^0.4.2"],
+  "description": "Accessible Vue 3 color picker suite with OKLCH, Wheel, ColorInput, Popover, ContrastBadge, and EN/KO/JA/ZH/AR i18n with RTL (v0.4.3).",
+  "dependencies": ["@blueheart0/color-picker-vue@^0.4.3"],
   "files": [
     {
       "path": "components/ui/color-picker-vue.ts",

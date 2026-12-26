@@ -7,6 +7,24 @@
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-26
+
+### 추가
+
+- `@blueheart0/color-picker-core`에 `toSafeCssColor(input, fallback)` 헬퍼를 추가·export하고, React · Vue 3 · Svelte의 모든 인라인 `backgroundColor` / `color` 바인딩에 적용해 CSS `url(...)` 주입 및 외부 리소스 요청을 차단.
+- `ColorController.commit()`에 재진입 구독자 가드 및 리스너 스냅샷 순회 적용.
+- React · Vue 3 · Svelte `ColorPickerPopover` 및 `ColorInput`에서 포커스가 트리거·다이얼로그 바깥으로 이동(`focusout`)할 때 포커스를 되돌리지 않고 자연스럽게 닫히도록 개선(`Escape` 시 트리거 복귀 유지).
+- Svelte `ColorPickerPopover` 및 `ColorInput`에 결정적 SSR 다이얼로그 ID용 선택적 `id` prop 추가.
+
+### 수정
+
+- Vue 3(`useId()` 및 Vue 3.4 마운트 폴백) 및 Svelte(SSR 중 모듈 전역 카운터 변이 제거)의 SSR 하이드레이션 불일치 수정.
+- Svelte 9개 컴포넌트의 `onChangeEnd` 콜백을 React · Vue 3와 동일하게 `(value, snapshot)`을 전달하도록 통일(`changeEnd` 이벤트 하위 호환 유지).
+- `ColorInput` 기본 `variant`를 React · Vue 3 · Svelte 모두 `"chrome"`으로 통일.
+- Vue · Svelte Storybook 컨트롤 패리티 보완(`Chrome` `contrastAgainst`, Vue `WithAlpha` `modelValue`, Svelte `Controlled` `recentColors`).
+- shadcn 레지스트리 설명을 `EN/KO/JA/ZH/AR i18n with RTL`로 갱신.
+- `ci.yml`, `pages.yml`, `release.yml`의 모든 GitHub Actions를 검증된 커밋 SHA로 고정하고 `release.yml`에 `npm view` 멱등성 검사를 추가해 부분 실패 재실행 시 이미 배포된 패키지를 안전하게 건너뛰도록 개선.
+
 ## [0.4.2] - 2026-12-26
 
 ### 추가

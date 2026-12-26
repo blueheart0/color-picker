@@ -17,6 +17,7 @@ import {
   stepChannelFromKey,
   stepHueFromKey,
   stepSVFromKey,
+  toSafeCssColor,
   wheelHueThumbPosition,
 } from "@blueheart0/color-picker-core";
 import type React from "react";
@@ -157,7 +158,9 @@ export function ColorArea({
       aria-disabled={disabled || undefined}
       tabIndex={disabled ? -1 : 0}
       className={cn("cp-area", className)}
-      style={{ backgroundImage: `linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,${pure})` }}
+      style={{
+        backgroundImage: `linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,${toSafeCssColor(pure)})`,
+      }}
       onPointerDown={(e) => {
         if (disabled) return;
         dragging.current = true;
@@ -195,7 +198,7 @@ export function ColorArea({
       <span
         data-slot="sv-thumb"
         className="cp-sv-thumb"
-        style={{ left: `${hsva.s * 100}%`, top: `${(1 - hsva.v) * 100}%`, background: hex }}
+        style={{ left: `${hsva.s * 100}%`, top: `${(1 - hsva.v) * 100}%`, backgroundColor: toSafeCssColor(hex) }}
       />
     </div>
   );
@@ -233,7 +236,7 @@ export function HueSlider({
       disabled={disabled}
       value={Math.round(hue)}
       className={cn("cp-range cp-range-hue", className)}
-      style={{ "--cp-thumb-color": pure } as React.CSSProperties}
+      style={{ "--cp-thumb-color": toSafeCssColor(pure) } as React.CSSProperties}
       onChange={(e) => onChange(Number(e.target.value))}
       onPointerUp={() => onCommit?.()}
       onKeyUp={(e) => {
@@ -281,7 +284,7 @@ export function AlphaSlider({
       style={
         {
           "--cp-alpha-gradient": `linear-gradient(var(--cp-gradient-dir, to right),transparent,rgb(${rgba.r} ${rgba.g} ${rgba.b}))`,
-          "--cp-thumb-color": rgbString,
+          "--cp-thumb-color": toSafeCssColor(rgbString),
         } as React.CSSProperties
       }
       onChange={(e) => onChange(Number(e.target.value) / 100)}
@@ -390,7 +393,7 @@ export function ColorWheel({
       <span
         data-slot="wheel-thumb"
         className="cp-wheel-thumb"
-        style={{ left: `${thumb.left}%`, top: `${thumb.top}%`, background: pure }}
+        style={{ left: `${thumb.left}%`, top: `${thumb.top}%`, backgroundColor: toSafeCssColor(pure) }}
       />
       {children && <div className="cp-wheel-inner">{children}</div>}
     </div>
@@ -406,7 +409,7 @@ export interface ColorSwatchProps {
 export function ColorSwatch({ color, circle = false, className }: ColorSwatchProps) {
   return (
     <span data-slot="swatch" className={cn("cp-swatch", circle && "cp-swatch-circle", className)}>
-      <span className="cp-swatch-fill" style={{ background: color }} />
+      <span className="cp-swatch-fill" style={{ backgroundColor: toSafeCssColor(color) }} />
     </span>
   );
 }
@@ -434,7 +437,11 @@ export function ContrastBadge({ foreground, background, locale = "en", dir, labe
       aria-label={`${t.contrastLabel}: ${report.ratio}:1 (${report.level})`}
       className={cn("cp-contrast-badge", className)}
     >
-      <span className="cp-contrast-sample" style={{ background, color: foreground }} aria-hidden="true">
+      <span
+        className="cp-contrast-sample"
+        style={{ backgroundColor: toSafeCssColor(background), color: toSafeCssColor(foreground) }}
+        aria-hidden="true"
+      >
         Aa
       </span>
       <span className="cp-contrast-ratio">{report.ratio.toFixed(2)}:1</span>
@@ -493,7 +500,7 @@ export function SwatchGrid({
             title={c}
             disabled={disabled}
             className={variant === "circle" ? "cp-circle-swatch" : "cp-grid-swatch"}
-            style={{ background: c }}
+            style={{ backgroundColor: toSafeCssColor(c) }}
             onClick={() => onSelect(c)}
           >
             {active && <CheckIcon color={getContrastColor(c)} />}

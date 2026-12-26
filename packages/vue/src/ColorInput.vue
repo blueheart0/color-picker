@@ -17,6 +17,7 @@ import {
   rgbToHsv,
   type SwatchGroup,
   snapshotFrom,
+  toSafeCssColor,
 } from "@blueheart0/color-picker-core";
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import ChromeColorPicker from "./ChromeColorPicker.vue";
@@ -25,9 +26,8 @@ import ColorPicker from "./ColorPicker.vue";
 import CompactColorPicker from "./CompactColorPicker.vue";
 import SliderColorPicker from "./SliderColorPicker.vue";
 import SwatchesColorPicker from "./SwatchesColorPicker.vue";
+import { useDialogId } from "./useDialogId";
 import WheelColorPicker from "./WheelColorPicker.vue";
-
-let inputSeq = 0;
 
 const props = withDefaults(
   defineProps<{
@@ -61,7 +61,7 @@ const props = withDefaults(
     clearable: false,
     copyable: false,
     placeholder: undefined,
-    variant: "default",
+    variant: "chrome",
     outputFormat: "hex",
     enableAlpha: false,
     locale: "en",
@@ -85,7 +85,7 @@ const emit = defineEmits<{
   changeEnd: [value: string, snapshot: ColorSnapshot];
 }>();
 
-const dialogId = `cp-input-popover-${++inputSeq}`;
+const dialogId = useDialogId("cp-input-popover");
 const l = computed(() => getLabels(props.locale, props.labels));
 const resolvedDir = computed(() => props.dir ?? (getLocaleDirection(props.locale) === "rtl" ? "rtl" : undefined));
 const resolvedPlaceholder = computed(() => props.placeholder ?? l.value.emptyColor);
@@ -118,6 +118,7 @@ const coords = ref<{ top: number; left: number; side: PopoverSide }>({
   left: 0,
   side: props.side,
 });
+const rootRef = ref<HTMLDivElement>();
 const swatchBtnRef = ref<HTMLButtonElement>();
 const panelRef = ref<HTMLDivElement>();
 
@@ -239,6 +240,13 @@ function onPointerDown(e: PointerEvent) {
   setOpen(false);
 }
 
+function onFocusOut(e: FocusEvent) {
+  const target = e.relatedTarget;
+  if (!isOpen.value || !(target instanceof Node)) return;
+  if (rootRef.value?.contains(target) || panelRef.value?.contains(target)) return;
+  setOpen(false);
+}
+
 function onKeyDown(e: KeyboardEvent) {
   if (e.key === "Escape") {
     e.preventDefault();
@@ -338,11 +346,13 @@ onBeforeUnmount(() => {
 
 <template>
   <div
+    ref="rootRef"
     data-slot="color-input"
     :data-theme="theme"
     :data-disabled="disabled ? 'true' : undefined"
     :dir="resolvedDir"
     class="cp-color-input-root"
+    @focusout="onFocusOut"
   >
     <input v-if="name" type="hidden" :name="name" :value="currentValue" />
 
@@ -359,7 +369,7 @@ onBeforeUnmount(() => {
         class="cp-input-swatch-btn"
         @click="setOpen(!isOpen)"
       >
-        <span v-if="currentValue" class="cp-swatch-fill" :style="{ background: currentValue }" />
+        <span v-if="currentValue" class="cp-swatch-fill" :style="{ backgroundColor: toSafeCssColor(currentValue) }" />
         <span v-else class="cp-input-empty-slash" aria-hidden="true" />
       </button>
 

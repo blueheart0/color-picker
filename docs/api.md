@@ -36,10 +36,10 @@ All **17 components** (7 presets, 2 form/trigger components, and 8 primitives) a
 
 ## Form & Trigger Components (2)
 
-| Component            | Description                                                                                                                                                                                                                        |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ColorInput`         | Form-ready color input: swatch trigger + typed field (HEX/RGB/HSL/OKLCH parsing) opening any preset via `variant`, hidden `name` input, optional `clearable`, `copyable`, `allowEmpty`, and live contrast badge.                   |
-| `ColorPickerPopover` | Trigger button (`[■ #HEX]`) opening any preset (`variant`) or custom children/slot in a viewport-aware popover (`Escape` closes & restores focus, outside click closes). Supports `side`/`align`, `locale`, and `contrastAgainst`. |
+| Component            | Description                                                                                                                                                                                                                                                                  |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ColorInput`         | Form-ready color input: swatch trigger + typed field (HEX/RGB/HSL/OKLCH parsing) opening any preset via `variant` (default `"chrome"`), hidden `name` input, optional `clearable`, `copyable`, `allowEmpty`, live contrast badge, and SSR-safe dialog IDs.                   |
+| `ColorPickerPopover` | Trigger button (`[■ #HEX]`) opening any preset (`variant`) or custom children/slot in a viewport-aware popover (`Escape` closes & restores focus, outside click & external `focusout` close, SSR-safe dialog IDs). Supports `side`/`align`, `locale`, and `contrastAgainst`. |
 
 ## Composable Primitives (8)
 
@@ -58,12 +58,12 @@ All **17 components** (7 presets, 2 form/trigger components, and 8 primitives) a
 - `ColorInput` announces copy confirmation via a visually-hidden `aria-live="polite"` region (`.cp-sr-only`).
 - `ContrastBadge` uses `role="group"` with `aria-label` (avoiding noisy live announcements while dragging).
 - Recent colors (`.cp-recent`) and swatch containers (`.cp-swatch-grid`, `.cp-swatches-matrix`, `.cp-slider-strip`) use `role="group"` with localized `aria-label` (`recentColors` / `colorSwatches`).
-- `ColorPickerPopover` moves focus into the first focusable control (or dialog fallback) on open and restores focus to the trigger on `Escape`/close.
+- `ColorPickerPopover` and `ColorInput` move focus into the first focusable control (or dialog fallback) on open, dismiss on external `focusout` without stealing focus, and restore focus to the trigger on `Escape`.
 
 ## Core Exports (`@blueheart0/color-picker-core`)
 
 - `ColorController`: `setSV`, `setHue`, `setAlpha`, `setRgb`, `setHsl`, `setOklch`, `setColor`, `subscribe`, `snapshot` (`hex`, `hexa`, `rgbString`, `hslString`, `oklchString`, `hsva`, `rgba`, `hsla`, `oklcha`).
-- Conversion, formatting & parsing: `parseColor` (HEX/RGB/HSL/OKLCH/`transparent`), `hsvToRgb`, `rgbToHsv`, `hsvToHsl`, `hslToHsv`, `rgbToOklch`, `oklchToRgb`, `rgbaToHex`, `formatRgb`, `formatHsl`, `formatOklch`, `formatSnapshot`, `snapshotFrom`, `clamp`.
+- Conversion, formatting & parsing: `parseColor` (HEX/RGB/HSL/OKLCH/`transparent`), `toSafeCssColor`, `hsvToRgb`, `rgbToHsv`, `hsvToHsl`, `hslToHsv`, `rgbToOklch`, `oklchToRgb`, `rgbaToHex`, `formatRgb`, `formatHsl`, `formatOklch`, `formatSnapshot`, `snapshotFrom`, `clamp`.
 - Contrast & comparison: `getRelativeLuminance`, `getContrastRatio`, `getContrastReport`, `getContrastColor`, `isSameColor`.
 - Localization & RTL: `getLabels`, `describeColor`, `getLocaleDirection` (EN/KO/JA/ZH/AR labels, numeric channel ARIA labels, screen-reader color descriptions, auto-RTL for `"ar"`, and `labels.describeColor` custom hook).
 - Palettes & popover layout: `COMPACT_PALETTE`, `CIRCLE_PALETTE`, `SWATCH_GROUPS`, `getSliderSwatches`, `computePopoverPosition` (supports `dir: "ltr" | "rtl"` for RTL `start`/`end` alignment).

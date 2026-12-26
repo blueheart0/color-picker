@@ -3,7 +3,7 @@
 [![npm](https://img.shields.io/npm/v/@blueheart0/color-picker-core?label=npm)](https://www.npmjs.com/package/@blueheart0/color-picker-core)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
 
-Framework-agnostic color picker logic: HSV/RGB/HSL/HEX/OKLCH conversion, color parser (including `oklch(...)` and `transparent`), `ColorController` (with `setOklch`), `stepSVFromKey`, `getContrastColor`, `getContrastRatio`/`getContrastReport`, `describeColor`/`getLabels`/`getLocaleDirection` (EN/KO/JA/ZH/AR + RTL), palettes, wheel helpers (`pointToWheelHue`, `wheelHueThumbPosition`, `stepHueFromKey`), `computePopoverPosition`, EyeDropper & recent-color helpers, and the shared self-contained `styles.css` (zero dependencies).
+Framework-agnostic color picker logic: HSV/RGB/HSL/HEX/OKLCH conversion, color parser (including `oklch(...)` and `transparent`), `toSafeCssColor` CSS sanitizer, `ColorController` (with `setOklch` and re-entrant subscriber guard), `stepSVFromKey`, `getContrastColor`, `getContrastRatio`/`getContrastReport`, `describeColor`/`getLabels`/`getLocaleDirection` (EN/KO/JA/ZH/AR + RTL), palettes, wheel helpers (`pointToWheelHue`, `wheelHueThumbPosition`, `stepHueFromKey`), `computePopoverPosition`, EyeDropper & recent-color helpers, and the shared self-contained `styles.css` (zero dependencies).
 
 Docs, live playground and Storybook: https://blueheart0.github.io/color-picker/
 

@@ -14,6 +14,7 @@ import {
   isSameColor,
   SWATCH_GROUPS,
   type SwatchGroup,
+  toSafeCssColor,
 } from "@blueheart0/color-picker-core";
 import { createEventDispatcher, onDestroy } from "svelte";
 
@@ -25,7 +26,7 @@ export let theme: ColorPickerTheme = "neutral";
 export let locale: ColorPickerLocale = "en";
 export let dir: ColorPickerDirection | undefined = undefined;
 export let labels: Partial<ColorPickerLabels> | undefined = undefined;
-export let onChangeEnd: ((value: string) => void) | undefined = undefined;
+export let onChangeEnd: ((value: string, snapshot?: ColorSnapshot) => void) | undefined = undefined;
 let className = "";
 
 export { className as class };
@@ -54,7 +55,7 @@ function commit() {
   emitted = out(controller.snapshot);
   value = emitted;
   dispatch("change", emitted);
-  onChangeEnd?.(emitted);
+  onChangeEnd?.(emitted, snap);
   dispatch("changeEnd", emitted);
 }
 </script>
@@ -81,7 +82,7 @@ function commit() {
             title="{group.name} {c}"
             {disabled}
             class="cp-shade-btn"
-            style:background={c}
+            style:background-color={toSafeCssColor(c)}
             on:click={() => {
               controller.setColor(c);
               commit();

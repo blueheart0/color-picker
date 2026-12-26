@@ -1,5 +1,10 @@
 <script setup lang="ts">
-import { type ColorPickerLabels, type ColorPickerLocale, getLabels } from "@blueheart0/color-picker-core";
+import {
+  type ColorPickerLabels,
+  type ColorPickerLocale,
+  getLabels,
+  toSafeCssColor,
+} from "@blueheart0/color-picker-core";
 import { computed } from "vue";
 
 const props = withDefaults(
@@ -23,6 +28,7 @@ const emit = defineEmits<{
 
 const COMMIT_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"]);
 const l = computed(() => getLabels(props.locale, props.labels));
+const thumbColor = computed(() => toSafeCssColor(`hsl(${props.hue} 100% 50%)`));
 
 function onInput(e: Event) {
   emit("change", Number((e.target as HTMLInputElement).value));
@@ -44,7 +50,7 @@ function onKeyUp(e: KeyboardEvent) {
     :disabled="props.disabled"
     :value="Math.round(props.hue)"
     class="cp-range cp-range-hue"
-    :style="{ '--cp-thumb-color': `hsl(${props.hue} 100% 50%)` }"
+    :style="{ '--cp-thumb-color': thumbColor }"
     @input="onInput"
     @pointerup="emit('commit')"
     @keyup="onKeyUp"

@@ -13,6 +13,7 @@ import {
   getLocaleDirection,
   getSliderSwatches,
   isSameColor,
+  toSafeCssColor,
 } from "@blueheart0/color-picker-core";
 import { createEventDispatcher, onDestroy } from "svelte";
 import HueSlider from "./HueSlider.svelte";
@@ -24,7 +25,7 @@ export let theme: ColorPickerTheme = "neutral";
 export let locale: ColorPickerLocale = "en";
 export let dir: ColorPickerDirection | undefined = undefined;
 export let labels: Partial<ColorPickerLabels> | undefined = undefined;
-export let onChangeEnd: ((value: string) => void) | undefined = undefined;
+export let onChangeEnd: ((value: string, snapshot?: ColorSnapshot) => void) | undefined = undefined;
 let className = "";
 
 export { className as class };
@@ -58,7 +59,7 @@ function emit() {
 
 function commit() {
   emit();
-  onChangeEnd?.(emitted);
+  onChangeEnd?.(emitted, snap);
   dispatch("changeEnd", emitted);
 }
 </script>
@@ -94,7 +95,7 @@ function commit() {
         title={chip.hex}
         {disabled}
         class="cp-strip-swatch"
-        style:background={chip.hex}
+        style:background-color={toSafeCssColor(chip.hex)}
         on:click={() => {
           controller.setSV(chip.s, chip.v);
           commit();

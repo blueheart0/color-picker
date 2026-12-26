@@ -8,6 +8,24 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-26
+
+### Added
+
+- `toSafeCssColor(input, fallback)` helper exported from `@blueheart0/color-picker-core`, used across all React, Vue 3, and Svelte inline `backgroundColor` / `color` bindings to prevent CSS `url(...)` injection and external resource exfiltration.
+- Re-entrant subscriber guard with listener snapshot iteration in `ColorController.commit()`.
+- Popover `focusout` dismissal across React, Vue 3, and Svelte (`ColorPickerPopover`, `ColorInput`) when focus leaves both the trigger and dialog without stealing focus back (preserving `Escape` focus restoration).
+- Optional `id` prop on Svelte `ColorPickerPopover` and `ColorInput` for deterministic SSR dialog IDs.
+
+### Fixed
+
+- SSR hydration mismatches in Vue 3 (`useId()` with Vue 3.4 mount fallback via `useDialogId`) and Svelte (removed shared module-level counter mutation during SSR).
+- Svelte `onChangeEnd` callback parity across all 9 picker/form components, now passing `(value, snapshot)` matching React and Vue 3 (while keeping the `changeEnd` event detail backward-compatible).
+- Unified `ColorInput` default `variant` to `"chrome"` across React, Vue 3, and Svelte.
+- Storybook controls parity in Vue 3 and Svelte (`Chrome` `contrastAgainst`, Vue `WithAlpha` `modelValue`, Svelte `Controlled` `recentColors`).
+- Updated shadcn registry descriptions to `EN/KO/JA/ZH/AR i18n with RTL`.
+- Pinned all GitHub Actions in `ci.yml`, `pages.yml`, and `release.yml` to verified commit SHAs and added idempotent `npm view` checks in `release.yml` so partial publish retries safely skip already-published packages.
+
 ## [0.4.2] - 2026-12-26
 
 ### Added

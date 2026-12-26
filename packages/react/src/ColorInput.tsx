@@ -16,6 +16,7 @@ import {
   rgbToHsv,
   type SwatchGroup,
   snapshotFrom,
+  toSafeCssColor,
 } from "@blueheart0/color-picker-core";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { ColorPicker } from "./ColorPicker";
@@ -192,6 +193,13 @@ export function ColorInput({
 
   useEffect(() => {
     if (!isOpen) return;
+    const root = rootRef.current;
+    const onFocusOut = (e: FocusEvent) => {
+      const target = e.relatedTarget;
+      if (!(target instanceof Node)) return;
+      if (root?.contains(target) || panelRef.current?.contains(target)) return;
+      setOpen(false);
+    };
     const onPointerDown = (e: PointerEvent) => {
       const target = e.target as Node | null;
       if (!target) return;
@@ -204,11 +212,13 @@ export function ColorInput({
         setOpen(false, true);
       }
     };
+    root?.addEventListener("focusout", onFocusOut);
     window.addEventListener("pointerdown", onPointerDown, true);
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("resize", updatePosition);
     window.addEventListener("scroll", updatePosition, true);
     return () => {
+      root?.removeEventListener("focusout", onFocusOut);
       window.removeEventListener("pointerdown", onPointerDown, true);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("resize", updatePosition);
@@ -282,7 +292,7 @@ export function ColorInput({
           onClick={() => setOpen(!isOpen)}
         >
           {parsed ? (
-            <span className="cp-swatch-fill" style={{ background: currentValue }} />
+            <span className="cp-swatch-fill" style={{ backgroundColor: toSafeCssColor(currentValue) }} />
           ) : (
             <span className="cp-input-empty-slash" aria-hidden="true" />
           )}

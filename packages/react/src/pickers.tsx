@@ -15,6 +15,7 @@ import {
   pickWithEyeDropper,
   SWATCH_GROUPS,
   type SwatchGroup,
+  toSafeCssColor,
 } from "@blueheart0/color-picker-core";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
@@ -555,7 +556,7 @@ export function SwatchesColorPicker({
                   title={`${group.name} ${c}`}
                   disabled={disabled}
                   className="cp-shade-btn"
-                  style={{ background: c }}
+                  style={{ backgroundColor: toSafeCssColor(c) }}
                   onClick={() => {
                     controller.setColor(c);
                     commit();
@@ -645,7 +646,7 @@ export function SliderColorPicker({
               title={chip.hex}
               disabled={disabled}
               className="cp-strip-swatch"
-              style={{ background: chip.hex }}
+              style={{ backgroundColor: toSafeCssColor(chip.hex) }}
               onClick={() => {
                 controller.setSV(chip.s, chip.v);
                 commit();

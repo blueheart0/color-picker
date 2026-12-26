@@ -32,11 +32,11 @@ jobs:
       contents: write # push the tag and create the GitHub release
       id-token: write # npm provenance
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0 # tags, for the "tag already exists" check
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
           cache: pnpm
@@ -66,9 +66,9 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           PUBLISH: ${{ inputs.publish }}
         run: |
-          flags="--recursive --access public --no-git-checks"
+          flags=(--access public --no-git-checks)
           # Pre-releases (0.2.0-beta.1) go to the "next" dist-tag so `npm install` keeps getting the last stable version.
-          case "$VERSION" in *-*) flags="$flags --tag next" ;; esac
+          case "$VERSION" in *-*) flags+=(--tag next) ;; esac
           if [ -z "$NODE_AUTH_TOKEN" ]; then
             if [ "$PUBLISH" = "true" ]; then
               echo "::error::The NPM_TOKEN secret is not set (Settings → Environments → npm → secrets)."
@@ -79,11 +79,20 @@ jobs:
             # Fails here, before anything is uploaded, if the token is wrong or expired.
             echo "npm user for NPM_TOKEN: $(npm whoami)"
           fi
-          if [ "$PUBLISH" = "true" ]; then
-            pnpm publish $flags --provenance
-          else
-            pnpm publish $flags --dry-run
-          fi
+          for package in core react vue svelte; do
+            package_dir="packages/$package"
+            name=$(node -p "require('./$package_dir/package.json').name")
+            version=$(node -p "require('./$package_dir/package.json').version")
+            if [ "$PUBLISH" = "true" ]; then
+              if npm view "${name}@${version}" version >/dev/null 2>&1; then
+                echo "Skipping ${name}@${version}, already published."
+                continue
+              fi
+              pnpm --dir "$package_dir" publish "${flags[@]}" --provenance
+            else
+              pnpm --dir "$package_dir" publish "${flags[@]}" --dry-run
+            fi
+          done
 
       - name: Tag and GitHub release
         if: inputs.publish

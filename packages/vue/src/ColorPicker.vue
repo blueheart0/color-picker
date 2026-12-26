@@ -17,6 +17,7 @@ import {
   pushRecentColor,
   stepChannelFromKey,
   stepSVFromKey,
+  toSafeCssColor,
 } from "@blueheart0/color-picker-core";
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
 import ContrastBadge from "./ContrastBadge.vue";
@@ -266,7 +267,7 @@ function useRecent(c: string) {
       <span
         data-slot="sv-thumb"
         class="cp-sv-thumb"
-        :style="{ left: `${hsva.s * 100}%`, top: `${(1 - hsva.v) * 100}%`, background: snap.hex }"
+        :style="{ left: `${hsva.s * 100}%`, top: `${(1 - hsva.v) * 100}%`, backgroundColor: toSafeCssColor(snap.hex) }"
       />
     </div>
 
@@ -279,7 +280,7 @@ function useRecent(c: string) {
       :disabled="disabled"
       :value="Math.round(hsva.h)"
       class="cp-range cp-range-hue"
-      :style="{ '--cp-thumb-color': `hsl(${hsva.h} 100% 50%)` }"
+      :style="{ '--cp-thumb-color': toSafeCssColor(`hsl(${hsva.h} 100% 50%)`) }"
       @input="onHue"
       @pointerup="commit"
       @keyup="onRangeKeyUp"
@@ -295,7 +296,7 @@ function useRecent(c: string) {
       :disabled="disabled"
       :value="Math.round(hsva.a * 100)"
       class="cp-range cp-range-alpha"
-      :style="{ '--cp-alpha-gradient': alphaBg, '--cp-thumb-color': snap.rgbString }"
+      :style="{ '--cp-alpha-gradient': alphaBg, '--cp-thumb-color': toSafeCssColor(snap.rgbString) }"
       @input="onAlpha"
       @pointerup="commit"
       @keyup="onRangeKeyUp"
@@ -328,7 +329,7 @@ function useRecent(c: string) {
         </svg>
       </button>
       <span data-slot="swatch" class="cp-swatch">
-        <span class="cp-swatch-fill" :style="{ background: snap.rgbString }" />
+        <span class="cp-swatch-fill" :style="{ backgroundColor: toSafeCssColor(snap.rgbString) }" />
       </span>
       <input
         data-slot="hex-input"
@@ -403,7 +404,7 @@ function useRecent(c: string) {
         :disabled="disabled"
         :aria-label="l.selectColor(c)"
         class="cp-recent-btn"
-        :style="{ background: c }"
+        :style="{ backgroundColor: toSafeCssColor(c) }"
         @click="useRecent(c)"
       />
     </div>

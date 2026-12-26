@@ -11,6 +11,7 @@ import {
   getLocaleDirection,
   getSliderSwatches,
   isSameColor,
+  toSafeCssColor,
 } from "@blueheart0/color-picker-core";
 import { computed } from "vue";
 import HueSlider from "./HueSlider.vue";
@@ -103,7 +104,7 @@ function onSelectChip(s: number, v: number) {
         :title="chip.hex"
         :disabled="disabled"
         class="cp-strip-swatch"
-        :style="{ background: chip.hex }"
+        :style="{ backgroundColor: toSafeCssColor(chip.hex) }"
         @click="onSelectChip(chip.s, chip.v)"
       >
         <svg

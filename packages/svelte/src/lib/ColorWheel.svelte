@@ -5,6 +5,7 @@ import {
   getLabels,
   pointToWheelHue,
   stepHueFromKey,
+  toSafeCssColor,
   wheelHueThumbPosition,
 } from "@blueheart0/color-picker-core";
 import { createEventDispatcher } from "svelte";
@@ -98,7 +99,7 @@ function onKey(e: KeyboardEvent) {
     class="cp-wheel-thumb"
     style:left="{thumb.left}%"
     style:top="{thumb.top}%"
-    style:background="hsl({hue} 100% 50%)"
+    style:background-color={toSafeCssColor(`hsl(${hue} 100% 50%)`)}
   />
   <div class="cp-wheel-inner">
     <slot />

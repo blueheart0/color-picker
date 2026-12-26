@@ -17,6 +17,7 @@ import {
   pushRecentColor,
   stepChannelFromKey,
   stepSVFromKey,
+  toSafeCssColor,
 } from "@blueheart0/color-picker-core";
 import { createEventDispatcher, onDestroy, onMount } from "svelte";
 import ContrastBadge from "./ContrastBadge.svelte";
@@ -32,7 +33,7 @@ export let dir: ColorPickerDirection | undefined = undefined;
 export let labels: Partial<ColorPickerLabels> | undefined = undefined;
 export let contrastAgainst: string | undefined = undefined;
 export let name: string | undefined = undefined;
-export let onChangeEnd: ((value: string) => void) | undefined = undefined;
+export let onChangeEnd: ((value: string, snapshot?: ColorSnapshot) => void) | undefined = undefined;
 let className = "";
 
 export { className as class };
@@ -84,7 +85,7 @@ function push() {
 }
 function commit() {
   push();
-  onChangeEnd?.(emitted);
+  onChangeEnd?.(emitted, snap);
   dispatch("changeEnd", emitted);
   recentColors = pushRecentColor(recentColors, controller.snapshot.hex);
 }
@@ -237,7 +238,7 @@ function useRecent(c: string) {
       class="cp-sv-thumb"
       style:left="{hsva.s * 100}%"
       style:top="{(1 - hsva.v) * 100}%"
-      style:background={snap.hex}
+      style:background-color={toSafeCssColor(snap.hex)}
     />
   </div>
 
@@ -303,7 +304,7 @@ function useRecent(c: string) {
       </button>
     {/if}
     <span data-slot="swatch" class="cp-swatch">
-      <span class="cp-swatch-fill" style:background={snap.rgbString} />
+      <span class="cp-swatch-fill" style:background-color={toSafeCssColor(snap.rgbString)} />
     </span>
     <input
       data-slot="hex-input"
@@ -372,7 +373,7 @@ function useRecent(c: string) {
           {disabled}
           aria-label={text.selectColor(c)}
           class="cp-recent-btn"
-          style:background={c}
+          style:background-color={toSafeCssColor(c)}
           on:click={() => useRecent(c)}
         />
       {/each}

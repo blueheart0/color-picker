@@ -12,6 +12,7 @@ import {
   isSameColor,
   SWATCH_GROUPS,
   type SwatchGroup,
+  toSafeCssColor,
 } from "@blueheart0/color-picker-core";
 import { computed } from "vue";
 import { useColorController } from "./useColorController";
@@ -96,7 +97,7 @@ function onSelect(c: string) {
           :title="`${group.name} ${c}`"
           :disabled="disabled"
           class="cp-shade-btn"
-          :style="{ background: c }"
+          :style="{ backgroundColor: toSafeCssColor(c) }"
           @click="onSelect(c)"
         >
           <svg

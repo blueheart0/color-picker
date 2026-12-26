@@ -6,6 +6,7 @@ import {
   getContrastReport,
   getLabels,
   getLocaleDirection,
+  toSafeCssColor,
 } from "@blueheart0/color-picker-core";
 import { computed } from "vue";
 
@@ -40,7 +41,7 @@ const report = computed(() => getContrastReport(props.foreground, props.backgrou
   >
     <span
       class="cp-contrast-sample"
-      :style="{ color: foreground, background: background }"
+      :style="{ color: toSafeCssColor(foreground), backgroundColor: toSafeCssColor(background) }"
       aria-hidden="true"
     >
       Aa

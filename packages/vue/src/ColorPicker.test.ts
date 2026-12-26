@@ -1,6 +1,8 @@
 import { mount } from "@vue/test-utils";
 import axe from "axe-core";
 import { describe, expect, it } from "vitest";
+import { createSSRApp, h } from "vue";
+import { renderToString } from "vue/server-renderer";
 import {
   AlphaSlider,
   ChromeColorPicker,
@@ -19,6 +21,16 @@ import {
 const last = <T>(arr: T[] | undefined): T | undefined => (arr && arr.length > 0 ? arr[arr.length - 1] : undefined);
 
 describe("ColorPicker (Vue)", () => {
+  it("renders untrusted recent colors as transparent", () => {
+    const wrapper = mount(ColorPicker, {
+      props: { recentColors: ["url(https://evil.test/x.png)"] },
+    });
+    const swatch = wrapper.get<HTMLButtonElement>(".cp-recent-btn");
+    expect(swatch.element.style.backgroundColor).toBe("transparent");
+    expect(swatch.attributes("style")).not.toContain("url(");
+    wrapper.unmount();
+  });
+
   it("renders all controls including alpha channel and passes axe checks", async () => {
     const wrapper = mount(ColorPicker, {
       attachTo: document.body,
@@ -219,6 +231,60 @@ describe("ColorPicker variants & popover (Vue)", () => {
       const results = await axe.run(wrapper.element);
       expect(results.violations).toEqual([]);
       wrapper.unmount();
+    }
+  });
+
+  it("ColorPickerPopover closes on outside focus and leaves focus there", async () => {
+    const wrapper = mount(ColorPickerPopover, {
+      attachTo: document.body,
+      props: { variant: "circle" },
+    });
+    const outside = document.createElement("button");
+    document.body.append(outside);
+    try {
+      const trigger = wrapper.get<HTMLButtonElement>('[data-slot="popover-trigger"]');
+      await trigger.trigger("click");
+      trigger.element.focus();
+      expect(wrapper.find('[role="dialog"]').exists()).toBe(true);
+      wrapper.get<HTMLButtonElement>('[aria-label="Select #EF4444"]').element.focus();
+      outside.focus();
+      await wrapper.find('[role="dialog"]').trigger("focusout", { relatedTarget: outside });
+      await wrapper.vm.$nextTick();
+
+      expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
+      expect(trigger.attributes("aria-expanded")).toBe("false");
+      expect(document.activeElement).toBe(outside);
+    } finally {
+      wrapper.unmount();
+      outside.remove();
+    }
+  });
+
+  it("keeps unique dialog IDs through SSR hydration", async () => {
+    const root = {
+      render: () =>
+        h("div", [
+          h(ColorPickerPopover, { defaultOpen: true, variant: "circle" }),
+          h(ColorPickerPopover, { defaultOpen: true, variant: "circle" }),
+        ]),
+    };
+    const container = document.createElement("div");
+    container.innerHTML = await renderToString(createSSRApp(root));
+    const dialogIds = () => Array.from(container.querySelectorAll('[role="dialog"]'), (dialog) => dialog.id);
+    const controlledIds = () =>
+      Array.from(container.querySelectorAll("[aria-controls]"), (trigger) => trigger.getAttribute("aria-controls"));
+    const ids = dialogIds();
+    expect(ids).toHaveLength(2);
+    expect(new Set(ids).size).toBe(2);
+    expect(controlledIds()).toEqual(ids);
+
+    const app = createSSRApp(root);
+    app.mount(container);
+    try {
+      expect(dialogIds()).toEqual(ids);
+      expect(controlledIds()).toEqual(ids);
+    } finally {
+      app.unmount();
     }
   });
 

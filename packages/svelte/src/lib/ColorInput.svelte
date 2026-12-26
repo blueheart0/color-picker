@@ -10,6 +10,7 @@ import {
   type ColorPickerLocale,
   type ColorPickerTheme,
   type ColorPickerVariant,
+  type ColorSnapshot,
   computePopoverPosition,
   formatSnapshot,
   getLabels,
@@ -20,8 +21,9 @@ import {
   rgbToHsv,
   snapshotFrom,
   type SwatchGroup,
+  toSafeCssColor,
 } from "@blueheart0/color-picker-core";
-import { createEventDispatcher, onDestroy, tick } from "svelte";
+import { createEventDispatcher, onDestroy, onMount, tick } from "svelte";
 import ChromeColorPicker from "./ChromeColorPicker.svelte";
 import CircleColorPicker from "./CircleColorPicker.svelte";
 import ColorPicker from "./ColorPicker.svelte";
@@ -36,7 +38,7 @@ export let allowEmpty = false;
 export let clearable = false;
 export let copyable = false;
 export let placeholder = "#RRGGBB";
-export let variant: ColorPickerVariant = "default";
+export let variant: ColorPickerVariant = "chrome";
 export let outputFormat: ColorFormat = "hex";
 export let enableAlpha = false;
 export let locale: ColorPickerLocale = "en";
@@ -51,7 +53,8 @@ export let recentColors: string[] = [];
 export let side: PopoverSide = "bottom";
 export let align: PopoverAlign = "start";
 export let open = false;
-export let onChangeEnd: ((value: string) => void) | undefined = undefined;
+export let id: string | undefined = undefined;
+export let onChangeEnd: ((value: string, snapshot?: ColorSnapshot) => void) | undefined = undefined;
 let className = "";
 
 export { className as class };
@@ -62,7 +65,8 @@ const dispatch = createEventDispatcher<{
   openChange: boolean;
 }>();
 
-const dialogId = `cp-input-popover-${++colorInputUid}`;
+let generatedId: string | undefined;
+let rootEl: HTMLDivElement;
 let swatchBtnEl: HTMLButtonElement;
 let panelEl: HTMLDivElement | undefined;
 let coords = { top: 0, left: 0, side };
@@ -86,6 +90,7 @@ function cancelClose() {
   closing = false;
 }
 
+$: dialogId = id ?? generatedId;
 $: text = getLabels(locale, labels);
 $: resolvedDir = dir ?? (getLocaleDirection(locale) === "rtl" ? "rtl" : undefined);
 $: parsed = value.trim() ? parseColor(value) : null;
@@ -132,19 +137,18 @@ function emitValue(next: string) {
   dispatch("change", next);
 }
 
-function commitValue(next: string) {
+function commitValue(next: string, snapshot?: ColorSnapshot) {
   emitValue(next);
-  onChangeEnd?.(next);
-  dispatch("changeEnd", next);
+  handlePickerChangeEnd(next, snapshot);
 }
 
 function handlePickerChange(e: CustomEvent<string>) {
   emitValue(e.detail);
 }
 
-function handlePickerChangeEnd(e: CustomEvent<string>) {
-  onChangeEnd?.(e.detail);
-  dispatch("changeEnd", e.detail);
+function handlePickerChangeEnd(next: string, snapshot?: ColorSnapshot) {
+  onChangeEnd?.(next, snapshot);
+  dispatch("changeEnd", next);
 }
 
 function onTextFocus() {
@@ -175,8 +179,8 @@ function onTextBlur() {
   }
   const rgba = parseColor(draft);
   if (rgba) {
-    const formatted = formatSnapshot(snapshotFrom(rgbToHsv(rgba)), outputFormat, enableAlpha);
-    commitValue(formatted);
+    const snapshot = snapshotFrom(rgbToHsv(rgba));
+    commitValue(formatSnapshot(snapshot, outputFormat, enableAlpha), snapshot);
   } else {
     draft = value;
   }
@@ -190,8 +194,8 @@ function onTextKeyDown(e: KeyboardEvent) {
     }
     const rgba = parseColor(draft);
     if (rgba) {
-      const formatted = formatSnapshot(snapshotFrom(rgbToHsv(rgba)), outputFormat, enableAlpha);
-      commitValue(formatted);
+      const snapshot = snapshotFrom(rgbToHsv(rgba));
+      commitValue(formatSnapshot(snapshot, outputFormat, enableAlpha), snapshot);
     } else {
       draft = value;
     }
@@ -240,6 +244,13 @@ function onPointerDown(e: PointerEvent) {
   if (!target) return;
   if (panelEl?.contains(target) || swatchBtnEl?.contains(target)) return;
   setOpen(false);
+}
+
+function onFocusOut(e: FocusEvent) {
+  const next = e.relatedTarget;
+  if (open && next instanceof Node && !rootEl.contains(next)) {
+    setOpen(false);
+  }
 }
 
 function onKeyDown(e: KeyboardEvent) {
@@ -308,6 +319,10 @@ async function syncOpenState(
 
 $: void syncOpenState(open, side, align, resolvedDir);
 
+onMount(() => {
+  generatedId = `cp-input-popover-${++colorInputUid}`;
+});
+
 onDestroy(() => {
   cancelClose();
   detachListeners();
@@ -316,6 +331,8 @@ onDestroy(() => {
 </script>
 
 <div
+  bind:this={rootEl}
+  on:focusout={onFocusOut}
   data-slot="color-input"
   data-theme={theme}
   data-disabled={disabled ? "true" : undefined}
@@ -342,7 +359,7 @@ onDestroy(() => {
       {#if isEmpty}
         <span class="cp-input-empty-slash" aria-hidden="true" />
       {:else}
-        <span class="cp-swatch-fill" style:background={value} />
+        <span class="cp-swatch-fill" style:background-color={toSafeCssColor(value)} />
       {/if}
     </button>
 
@@ -462,7 +479,7 @@ onDestroy(() => {
           {labels}
           {contrastAgainst}
           on:change={handlePickerChange}
-          on:changeEnd={handlePickerChangeEnd}
+          onChangeEnd={handlePickerChangeEnd}
         />
       {:else if variant === "compact"}
         <CompactColorPicker
@@ -475,7 +492,7 @@ onDestroy(() => {
           dir={resolvedDir}
           {labels}
           on:change={handlePickerChange}
-          on:changeEnd={handlePickerChangeEnd}
+          onChangeEnd={handlePickerChangeEnd}
         />
       {:else if variant === "circle"}
         <CircleColorPicker
@@ -488,7 +505,7 @@ onDestroy(() => {
           dir={resolvedDir}
           {labels}
           on:change={handlePickerChange}
-          on:changeEnd={handlePickerChangeEnd}
+          onChangeEnd={handlePickerChangeEnd}
         />
       {:else if variant === "swatches"}
         <SwatchesColorPicker
@@ -501,7 +518,7 @@ onDestroy(() => {
           dir={resolvedDir}
           {labels}
           on:change={handlePickerChange}
-          on:changeEnd={handlePickerChangeEnd}
+          onChangeEnd={handlePickerChangeEnd}
         />
       {:else if variant === "slider"}
         <SliderColorPicker
@@ -513,7 +530,7 @@ onDestroy(() => {
           dir={resolvedDir}
           {labels}
           on:change={handlePickerChange}
-          on:changeEnd={handlePickerChangeEnd}
+          onChangeEnd={handlePickerChangeEnd}
         />
       {:else if variant === "wheel"}
         <WheelColorPicker
@@ -527,7 +544,7 @@ onDestroy(() => {
           {labels}
           {contrastAgainst}
           on:change={handlePickerChange}
-          on:changeEnd={handlePickerChangeEnd}
+          onChangeEnd={handlePickerChangeEnd}
         />
       {:else}
         <ColorPicker
@@ -542,7 +559,7 @@ onDestroy(() => {
           {labels}
           {contrastAgainst}
           on:change={handlePickerChange}
-          on:changeEnd={handlePickerChangeEnd}
+          onChangeEnd={handlePickerChangeEnd}
         />
       {/if}
     </div>

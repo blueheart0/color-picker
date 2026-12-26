@@ -10,6 +10,7 @@ import {
   getLocaleDirection,
   pickWithEyeDropper,
   stepChannelFromKey,
+  toSafeCssColor,
 } from "@blueheart0/color-picker-core";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "./cn";
@@ -262,7 +263,7 @@ export function ColorPicker({
               disabled={disabled}
               aria-label={t.selectColor(c)}
               className="cp-recent-btn"
-              style={{ background: c }}
+              style={{ backgroundColor: toSafeCssColor(c) }}
               onClick={() => {
                 controller.setColor(c);
                 commit();

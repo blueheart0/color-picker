@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { type ColorPickerLabels, type ColorPickerLocale, getLabels, type Rgba } from "@blueheart0/color-picker-core";
+import {
+  type ColorPickerLabels,
+  type ColorPickerLocale,
+  getLabels,
+  type Rgba,
+  toSafeCssColor,
+} from "@blueheart0/color-picker-core";
 import { computed } from "vue";
 
 const props = withDefaults(
@@ -30,6 +36,7 @@ const alphaBg = computed(
   () =>
     `linear-gradient(var(--cp-gradient-dir, to right),transparent,rgb(${props.rgba.r} ${props.rgba.g} ${props.rgba.b}))`,
 );
+const thumbColor = computed(() => toSafeCssColor(props.rgbString));
 
 function onInput(e: Event) {
   emit("change", Number((e.target as HTMLInputElement).value) / 100);
@@ -51,7 +58,7 @@ function onKeyUp(e: KeyboardEvent) {
     :disabled="props.disabled"
     :value="Math.round(props.alpha * 100)"
     class="cp-range cp-range-alpha"
-    :style="{ '--cp-alpha-gradient': alphaBg, '--cp-thumb-color': props.rgbString }"
+    :style="{ '--cp-alpha-gradient': alphaBg, '--cp-thumb-color': thumbColor }"
     @input="onInput"
     @pointerup="emit('commit')"
     @keyup="onKeyUp"

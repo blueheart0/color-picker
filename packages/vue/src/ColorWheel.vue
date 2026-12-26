@@ -5,6 +5,7 @@ import {
   getLabels,
   pointToWheelHue,
   stepHueFromKey,
+  toSafeCssColor,
   wheelHueThumbPosition,
 } from "@blueheart0/color-picker-core";
 import { computed, ref } from "vue";
@@ -102,7 +103,7 @@ function onKeyDown(e: KeyboardEvent) {
     <span
       data-slot="wheel-thumb"
       class="cp-wheel-thumb"
-      :style="{ left: `${thumbPos.left}%`, top: `${thumbPos.top}%`, background: `hsl(${hue} 100% 50%)` }"
+      :style="{ left: `${thumbPos.left}%`, top: `${thumbPos.top}%`, backgroundColor: toSafeCssColor(`hsl(${hue} 100% 50%)`) }"
     />
     <div class="cp-wheel-inner">
       <slot />

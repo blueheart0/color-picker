@@ -61,7 +61,7 @@ const sharedProps = (args: Record<string, unknown>) => ({
 
 const demo = (mode: DemoMode) => (args: Record<string, unknown>) => ({
   Component: StoryDemos as never,
-  props: { mode, ...sharedProps(args) },
+  props: { mode, recentColors: args.recentColors, ...sharedProps(args) },
 });
 
 export const Default: Story = { args: { value: "#336699" } };
@@ -72,7 +72,7 @@ export const WithRecentColors: Story = {
 export const Chrome: Story = {
   render: (args) => ({
     Component: ChromeColorPicker as never,
-    props: { value: "#336699CC", enableAlpha: true, ...sharedProps(args) },
+    props: { value: "#336699CC", enableAlpha: true, contrastAgainst: args.contrastAgainst, ...sharedProps(args) },
   }),
 };
 export const Compact: Story = {
@@ -89,7 +89,10 @@ export const Slider: Story = {
 };
 export const Popover: Story = { render: demo("popover") };
 export const CustomComposed: Story = { render: demo("custom") };
-export const Controlled: Story = { render: demo("controlled") };
+export const Controlled: Story = {
+  args: { recentColors: ["#7C3AED", "#0EA5E9", "#10B981"] },
+  render: demo("controlled"),
+};
 export const Themes: Story = { render: demo("themes") };
 export const Disabled: Story = { args: { value: "#336699", enableAlpha: true, disabled: true } };
 export const Wheel: Story = {

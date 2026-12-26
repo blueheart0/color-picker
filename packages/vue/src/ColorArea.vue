@@ -6,6 +6,7 @@ import {
   type Hsva,
   pointToSV,
   stepSVFromKey,
+  toSafeCssColor,
 } from "@blueheart0/color-picker-core";
 import { computed, ref } from "vue";
 
@@ -109,7 +110,7 @@ function onKeyDown(e: KeyboardEvent) {
     <span
       data-slot="sv-thumb"
       class="cp-sv-thumb"
-      :style="{ left: `${hsva.s * 100}%`, top: `${(1 - hsva.v) * 100}%`, background: hex }"
+      :style="{ left: `${hsva.s * 100}%`, top: `${(1 - hsva.v) * 100}%`, backgroundColor: toSafeCssColor(hex) }"
     />
   </div>
 </template>

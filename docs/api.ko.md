@@ -36,10 +36,10 @@
 
 ## 폼·트리거 컴포넌트 (2종)
 
-| 컴포넌트             | 설명                                                                                                                                                                                        |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ColorInput`         | 폼 친화적 색상 입력: 스와치 트리거 + 직접 입력 필드(HEX/RGB/HSL/OKLCH 파싱), `variant` 선택 시 해당 프리셋 팝오버, 숨김 `name` 입력, 선택적 `clearable`/`copyable`/`allowEmpty`, 대비 배지. |
-| `ColorPickerPopover` | `[■ #HEX]` 트리거 버튼 + 뷰포트 자동 플립 팝오버 (`variant` 또는 커스텀 슬롯, `Escape` 닫기·포커스 복원, 외부 클릭 닫기). `side`/`align`, `locale`, `contrastAgainst` 지원.                 |
+| 컴포넌트             | 설명                                                                                                                                                                                                                                 |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ColorInput`         | 폼 친화적 색상 입력: 스와치 트리거 + 직접 입력 필드(HEX/RGB/HSL/OKLCH 파싱), `variant`(기본 `"chrome"`) 선택 시 해당 프리셋 팝오버, 숨김 `name` 입력, 선택적 `clearable`/`copyable`/`allowEmpty`, 대비 배지, SSR 안전 다이얼로그 ID. |
+| `ColorPickerPopover` | `[■ #HEX]` 트리거 버튼 + 뷰포트 자동 플립 팝오버 (`variant` 또는 커스텀 슬롯, `Escape` 닫기·포커스 복원, 외부 클릭·외부 `focusout` 닫기, SSR 안전 다이얼로그 ID). `side`/`align`, `locale`, `contrastAgainst` 지원.                  |
 
 ## 조합형 프리미티브 (8종)
 
@@ -58,12 +58,12 @@
 - `ColorInput`은 시각적으로 숨긴 `aria-live="polite"` 영역(`.cp-sr-only`)으로 복사 완료를 알립니다.
 - `ContrastBadge`는 드래그 중 과도한 라이브 알림을 피하도록 `role="group"`과 `aria-label`을 사용합니다.
 - 최근 색상(`.cp-recent`)과 스와치 컨테이너(`.cp-swatch-grid`, `.cp-swatches-matrix`, `.cp-slider-strip`)는 지역화된 `aria-label`(`recentColors` / `colorSwatches`)과 함께 `role="group"`을 사용합니다.
-- `ColorPickerPopover`는 열릴 때 첫 번째 포커스 가능한 컨트롤(없으면 다이얼로그 폴백)로 포커스를 이동하고, `Escape`/닫기 시 트리거로 포커스를 복원합니다.
+- `ColorPickerPopover`와 `ColorInput`은 열릴 때 첫 번째 포커스 가능한 컨트롤(없으면 다이얼로그 폴백)로 포커스를 이동하고, 외부 `focusout` 시 포커스를 뺏지 않고 닫히며, `Escape` 시 트리거로 포커스를 복원합니다.
 
 ## 코어 유틸리티 (`@blueheart0/color-picker-core`)
 
 - `ColorController`: `setSV`, `setHue`, `setAlpha`, `setRgb`, `setHsl`, `setOklch`, `setColor`, `subscribe`, `snapshot` (`hex`, `hexa`, `rgbString`, `hslString`, `oklchString`, `hsva`, `rgba`, `hsla`, `oklcha`)
-- 변환·포맷·파싱: `parseColor` (HEX/RGB/HSL/OKLCH/`transparent`), `hsvToRgb`, `rgbToHsv`, `hsvToHsl`, `hslToHsv`, `rgbToOklch`, `oklchToRgb`, `rgbaToHex`, `formatRgb`, `formatHsl`, `formatOklch`, `formatSnapshot`, `snapshotFrom`, `clamp`
+- 변환·포맷·파싱: `parseColor` (HEX/RGB/HSL/OKLCH/`transparent`), `toSafeCssColor`, `hsvToRgb`, `rgbToHsv`, `hsvToHsl`, `hslToHsv`, `rgbToOklch`, `oklchToRgb`, `rgbaToHex`, `formatRgb`, `formatHsl`, `formatOklch`, `formatSnapshot`, `snapshotFrom`, `clamp`
 - 대비·비교: `getRelativeLuminance`, `getContrastRatio`, `getContrastReport`, `getContrastColor`, `isSameColor`
 - 다국어·RTL: `getLabels`, `describeColor`, `getLocaleDirection` (EN/KO/JA/ZH/AR 라벨, 숫자 채널 ARIA 라벨, 스크린리더 색상 설명, `"ar"` 자동 RTL 및 `labels.describeColor` 커스텀 훅)
 - 팔레트·팝오버 배치: `COMPACT_PALETTE`, `CIRCLE_PALETTE`, `SWATCH_GROUPS`, `getSliderSwatches`, `computePopoverPosition` (`dir: "ltr" | "rtl"`로 RTL `start`/`end` 정렬 지원)

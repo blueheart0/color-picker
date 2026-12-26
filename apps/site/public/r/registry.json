@@ -7,8 +7,8 @@
       "name": "color-picker",
       "type": "registry:ui",
       "title": "Color Picker (React)",
-      "description": "Accessible shadcn-ready color picker suite with OKLCH, Wheel, ColorInput, Popover, ContrastBadge, and EN/KO i18n (v0.4.2).",
-      "dependencies": ["@blueheart0/color-picker-react@^0.4.2"],
+      "description": "Accessible shadcn-ready color picker suite with OKLCH, Wheel, ColorInput, Popover, ContrastBadge, and EN/KO/JA/ZH/AR i18n with RTL (v0.4.3).",
+      "dependencies": ["@blueheart0/color-picker-react@^0.4.3"],
       "files": [
         {
           "path": "components/ui/color-picker.tsx",
@@ -20,8 +20,8 @@
       "name": "color-picker-vue",
       "type": "registry:ui",
       "title": "Color Picker (Vue 3)",
-      "description": "Accessible Vue 3 color picker suite with OKLCH, Wheel, ColorInput, Popover, ContrastBadge, and EN/KO i18n (v0.4.2).",
-      "dependencies": ["@blueheart0/color-picker-vue@^0.4.2"],
+      "description": "Accessible Vue 3 color picker suite with OKLCH, Wheel, ColorInput, Popover, ContrastBadge, and EN/KO/JA/ZH/AR i18n with RTL (v0.4.3).",
+      "dependencies": ["@blueheart0/color-picker-vue@^0.4.3"],
       "files": [
         {
           "path": "components/ui/color-picker-vue.ts",
@@ -33,8 +33,8 @@
       "name": "color-picker-svelte",
       "type": "registry:ui",
       "title": "Color Picker (Svelte)",
-      "description": "Accessible Svelte color picker suite with OKLCH, Wheel, ColorInput, Popover, ContrastBadge, and EN/KO i18n (v0.4.2).",
-      "dependencies": ["@blueheart0/color-picker-svelte@^0.4.2"],
+      "description": "Accessible Svelte color picker suite with OKLCH, Wheel, ColorInput, Popover, ContrastBadge, and EN/KO/JA/ZH/AR i18n with RTL (v0.4.3).",
+      "dependencies": ["@blueheart0/color-picker-svelte@^0.4.3"],
       "files": [
         {
           "path": "components/ui/color-picker-svelte.ts",

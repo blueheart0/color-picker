@@ -6,6 +6,7 @@ import {
   getContrastReport,
   getLabels,
   getLocaleDirection,
+  toSafeCssColor,
 } from "@blueheart0/color-picker-core";
 
 export let foreground: string;
@@ -30,7 +31,7 @@ $: report = getContrastReport(foreground, background);
     aria-label="{text.contrastLabel}: {report.ratio}:1 ({report.level})"
     class="cp-contrast-badge {className}"
   >
-    <span class="cp-contrast-sample" aria-hidden="true" style:color={foreground} style:background={background}>Aa</span>
+    <span class="cp-contrast-sample" aria-hidden="true" style:color={toSafeCssColor(foreground)} style:background-color={toSafeCssColor(background)}>Aa</span>
     <span class="cp-contrast-ratio">{report.ratio.toFixed(2)}:1</span>
     <span
       data-slot="contrast-level"

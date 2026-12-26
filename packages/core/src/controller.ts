@@ -167,6 +167,9 @@ export function stepSVFromKey(key: string, hsva: Hsva, shiftKey = false): { s: n
 export class ColorController {
   private hsva: Hsva;
   private listeners = new Set<ColorListener>();
+  private notifying = false;
+  private pendingNotify = false;
+  private static MAX_REENTRANT_FLUSHES = 8;
 
   constructor(initial: string = "#FF0000") {
     const rgba = parseColor(initial) ?? { r: 255, g: 0, b: 0, a: 1 };
@@ -185,8 +188,26 @@ export class ColorController {
 
   private commit(next: Hsva) {
     this.hsva = next;
-    const snap = this.snapshot;
-    for (const listener of this.listeners) listener(snap);
+    if (this.notifying) {
+      this.pendingNotify = true;
+      return;
+    }
+    this.notifying = true;
+    this.pendingNotify = false;
+    try {
+      for (let i = 0; i < ColorController.MAX_REENTRANT_FLUSHES; i++) {
+        const snapshot = this.snapshot;
+        for (const listener of Array.from(this.listeners)) {
+          listener(snapshot);
+          if (this.pendingNotify) break;
+        }
+        if (!this.pendingNotify) break;
+        this.pendingNotify = false;
+      }
+    } finally {
+      this.notifying = false;
+      this.pendingNotify = false;
+    }
   }
 
   setSV(s: number, v: number) {

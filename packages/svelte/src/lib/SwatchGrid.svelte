@@ -5,6 +5,7 @@ import {
   getContrastColor,
   getLabels,
   isSameColor,
+  toSafeCssColor,
 } from "@blueheart0/color-picker-core";
 import { createEventDispatcher } from "svelte";
 
@@ -46,7 +47,7 @@ $: cols = columns ?? (variant === "circle" ? 7 : 12);
       title={c}
       {disabled}
       class={variant === "circle" ? "cp-circle-swatch" : "cp-grid-swatch"}
-      style:background={c}
+      style:background-color={toSafeCssColor(c)}
       on:click={() => dispatch("select", c)}
     >
       {#if active}

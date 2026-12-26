@@ -10,14 +10,16 @@ import {
   type ColorPickerLocale,
   type ColorPickerTheme,
   type ColorPickerVariant,
+  type ColorSnapshot,
   computePopoverPosition,
   getLabels,
   getLocaleDirection,
   type PopoverAlign,
   type PopoverSide,
   type SwatchGroup,
+  toSafeCssColor,
 } from "@blueheart0/color-picker-core";
-import { createEventDispatcher, onDestroy, tick } from "svelte";
+import { createEventDispatcher, onDestroy, onMount, tick } from "svelte";
 import ChromeColorPicker from "./ChromeColorPicker.svelte";
 import CircleColorPicker from "./CircleColorPicker.svelte";
 import ColorPicker from "./ColorPicker.svelte";
@@ -28,6 +30,7 @@ import WheelColorPicker from "./WheelColorPicker.svelte";
 
 export let value = "#336699";
 export let open = false;
+export let id: string | undefined = undefined;
 export let variant: ColorPickerVariant = "default";
 export let outputFormat: ColorFormat = "hex";
 export let side: PopoverSide = "bottom";
@@ -43,7 +46,7 @@ export let dir: ColorPickerDirection | undefined = undefined;
 export let labels: Partial<ColorPickerLabels> | undefined = undefined;
 export let contrastAgainst: string | undefined = undefined;
 export let triggerLabel: string | undefined = undefined;
-export let onChangeEnd: ((value: string) => void) | undefined = undefined;
+export let onChangeEnd: ((value: string, snapshot?: ColorSnapshot) => void) | undefined = undefined;
 let className = "";
 
 export { className as class };
@@ -54,7 +57,8 @@ const dispatch = createEventDispatcher<{
   openChange: boolean;
 }>();
 
-const dialogId = `cp-popover-${++popoverUid}`;
+let generatedId: string | undefined;
+let rootEl: HTMLDivElement;
 const FOCUSABLE_SELECTOR =
   'input:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"]), [role="slider"]:not([aria-disabled="true"])';
 let triggerEl: HTMLButtonElement;
@@ -77,6 +81,7 @@ function cancelClose() {
   closing = false;
 }
 
+$: dialogId = id ?? generatedId;
 $: text = getLabels(locale, labels);
 $: resolvedDir = dir ?? (getLocaleDirection(locale) === "rtl" ? "rtl" : undefined);
 $: resolvedTriggerLabel = triggerLabel ?? text.openPicker;
@@ -118,9 +123,9 @@ function handleChange(e: CustomEvent<string>) {
   dispatch("change", e.detail);
 }
 
-function handleChangeEnd(e: CustomEvent<string>) {
-  onChangeEnd?.(e.detail);
-  dispatch("changeEnd", e.detail);
+function handleChangeEnd(next: string, snapshot?: ColorSnapshot) {
+  onChangeEnd?.(next, snapshot);
+  dispatch("changeEnd", next);
 }
 
 function updatePosition() {
@@ -140,6 +145,13 @@ function onPointerDown(e: PointerEvent) {
   if (!target) return;
   if (panelEl?.contains(target) || triggerEl?.contains(target)) return;
   setOpen(false);
+}
+
+function onFocusOut(e: FocusEvent) {
+  const next = e.relatedTarget;
+  if (open && next instanceof Node && !rootEl.contains(next)) {
+    setOpen(false);
+  }
 }
 
 function onKeyDown(e: KeyboardEvent) {
@@ -178,6 +190,7 @@ async function syncOpenState(
     rendered = true;
     attachListeners();
     await tick();
+    if (!open) return;
     updatePosition();
     if (!wasOpen) {
       const firstFocusable = panelEl?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
@@ -214,13 +227,17 @@ async function syncOpenState(
 
 $: void syncOpenState(open, side, align, resolvedDir);
 
+onMount(() => {
+  generatedId = `cp-popover-${++popoverUid}`;
+});
+
 onDestroy(() => {
   cancelClose();
   detachListeners();
 });
 </script>
 
-<div dir={resolvedDir} class="cp-popover-root {className}">
+<div bind:this={rootEl} on:focusout={onFocusOut} dir={resolvedDir} class="cp-popover-root {className}">
   <button
     bind:this={triggerEl}
     type="button"
@@ -234,7 +251,7 @@ onDestroy(() => {
     on:click={() => setOpen(!open)}
   >
     <span class="cp-popover-trigger-swatch">
-      <span class="cp-swatch-fill" style:background={value} />
+      <span class="cp-swatch-fill" style:background-color={toSafeCssColor(value)} />
     </span>
     <span>{value.toUpperCase()}</span>
     <svg
@@ -283,7 +300,7 @@ onDestroy(() => {
           {labels}
           {contrastAgainst}
           on:change={handleChange}
-          on:changeEnd={handleChangeEnd}
+          onChangeEnd={handleChangeEnd}
         />
       {:else if variant === "compact"}
         <CompactColorPicker
@@ -296,7 +313,7 @@ onDestroy(() => {
           dir={resolvedDir}
           {labels}
           on:change={handleChange}
-          on:changeEnd={handleChangeEnd}
+          onChangeEnd={handleChangeEnd}
         />
       {:else if variant === "circle"}
         <CircleColorPicker
@@ -309,7 +326,7 @@ onDestroy(() => {
           dir={resolvedDir}
           {labels}
           on:change={handleChange}
-          on:changeEnd={handleChangeEnd}
+          onChangeEnd={handleChangeEnd}
         />
       {:else if variant === "swatches"}
         <SwatchesColorPicker
@@ -322,7 +339,7 @@ onDestroy(() => {
           dir={resolvedDir}
           {labels}
           on:change={handleChange}
-          on:changeEnd={handleChangeEnd}
+          onChangeEnd={handleChangeEnd}
         />
       {:else if variant === "slider"}
         <SliderColorPicker
@@ -334,7 +351,7 @@ onDestroy(() => {
           dir={resolvedDir}
           {labels}
           on:change={handleChange}
-          on:changeEnd={handleChangeEnd}
+          onChangeEnd={handleChangeEnd}
         />
       {:else if variant === "wheel"}
         <WheelColorPicker
@@ -348,7 +365,7 @@ onDestroy(() => {
           {labels}
           {contrastAgainst}
           on:change={handleChange}
-          on:changeEnd={handleChangeEnd}
+          onChangeEnd={handleChangeEnd}
         />
       {:else}
         <ColorPicker
@@ -363,7 +380,7 @@ onDestroy(() => {
           {labels}
           {contrastAgainst}
           on:change={handleChange}
-          on:changeEnd={handleChangeEnd}
+          onChangeEnd={handleChangeEnd}
         />
       {/if}
     </div>

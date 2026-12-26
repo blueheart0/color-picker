@@ -12,6 +12,7 @@ import {
   type PopoverAlign,
   type PopoverSide,
   type SwatchGroup,
+  toSafeCssColor,
 } from "@blueheart0/color-picker-core";
 import type React from "react";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
@@ -84,6 +85,7 @@ export function ColorPickerPopover({
   const [innerValue, setInnerValue] = useState(defaultValue);
   const [innerOpen, setInnerOpen] = useState(defaultOpen);
   const [coords, setCoords] = useState({ top: 0, left: 0, side });
+  const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const dialogId = useId();
@@ -205,6 +207,13 @@ export function ColorPickerPopover({
 
   useEffect(() => {
     if (!isOpen) return;
+    const root = rootRef.current;
+    const onFocusOut = (e: FocusEvent) => {
+      const target = e.relatedTarget;
+      if (!(target instanceof Node)) return;
+      if (root?.contains(target) || panelRef.current?.contains(target)) return;
+      setOpen(false);
+    };
     const onPointerDown = (e: PointerEvent) => {
       const target = e.target as Node | null;
       if (!target) return;
@@ -217,11 +226,13 @@ export function ColorPickerPopover({
         setOpen(false, true);
       }
     };
+    root?.addEventListener("focusout", onFocusOut);
     window.addEventListener("pointerdown", onPointerDown, true);
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("resize", updatePosition);
     window.addEventListener("scroll", updatePosition, true);
     return () => {
+      root?.removeEventListener("focusout", onFocusOut);
       window.removeEventListener("pointerdown", onPointerDown, true);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("resize", updatePosition);
@@ -269,7 +280,7 @@ export function ColorPickerPopover({
   };
 
   return (
-    <div dir={resolvedDir} className={cn("cp-popover-root", className)}>
+    <div ref={rootRef} dir={resolvedDir} className={cn("cp-popover-root", className)}>
       <button
         ref={triggerRef}
         type="button"
@@ -283,7 +294,7 @@ export function ColorPickerPopover({
         onClick={() => setOpen(!isOpen)}
       >
         <span className="cp-popover-trigger-swatch">
-          <span className="cp-swatch-fill" style={{ background: currentValue }} />
+          <span className="cp-swatch-fill" style={{ backgroundColor: toSafeCssColor(currentValue) }} />
         </span>
         <span>{currentValue.toUpperCase()}</span>
         <svg

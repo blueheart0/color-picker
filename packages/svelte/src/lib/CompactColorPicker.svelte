@@ -24,7 +24,7 @@ export let theme: ColorPickerTheme = "neutral";
 export let locale: ColorPickerLocale = "en";
 export let dir: ColorPickerDirection | undefined = undefined;
 export let labels: Partial<ColorPickerLabels> | undefined = undefined;
-export let onChangeEnd: ((value: string) => void) | undefined = undefined;
+export let onChangeEnd: ((value: string, snapshot?: ColorSnapshot) => void) | undefined = undefined;
 let className = "";
 
 export { className as class };
@@ -62,7 +62,7 @@ function emit() {
 
 function commit() {
   emit();
-  onChangeEnd?.(emitted);
+  onChangeEnd?.(emitted, snap);
   dispatch("changeEnd", emitted);
 }
 

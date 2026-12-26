@@ -13,6 +13,7 @@ import {
   type PopoverAlign,
   type PopoverSide,
   type SwatchGroup,
+  toSafeCssColor,
 } from "@blueheart0/color-picker-core";
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import ChromeColorPicker from "./ChromeColorPicker.vue";
@@ -21,12 +22,11 @@ import ColorPicker from "./ColorPicker.vue";
 import CompactColorPicker from "./CompactColorPicker.vue";
 import SliderColorPicker from "./SliderColorPicker.vue";
 import SwatchesColorPicker from "./SwatchesColorPicker.vue";
+import { useDialogId } from "./useDialogId";
 import WheelColorPicker from "./WheelColorPicker.vue";
 
 const FOCUSABLE_SELECTOR =
   'input:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"]), [role="slider"]:not([aria-disabled="true"])';
-let popoverSeq = 0;
-
 const props = withDefaults(
   defineProps<{
     modelValue?: string;
@@ -80,7 +80,7 @@ const emit = defineEmits<{
   changeEnd: [value: string, snapshot: ColorSnapshot];
 }>();
 
-const dialogId = `cp-popover-${++popoverSeq}`;
+const dialogId = useDialogId("cp-popover");
 const innerValue = ref(props.defaultValue);
 const innerOpen = ref(props.defaultOpen);
 const coords = ref<{ top: number; left: number; side: PopoverSide }>({
@@ -149,6 +149,13 @@ function onPointerDown(e: PointerEvent) {
   const target = e.target as Node | null;
   if (!target) return;
   if (panelRef.value?.contains(target) || triggerRef.value?.contains(target)) return;
+  setOpen(false);
+}
+
+function onFocusOut(e: FocusEvent) {
+  const target = e.relatedTarget;
+  if (!isOpen.value || !(target instanceof Node)) return;
+  if (triggerRef.value?.contains(target) || panelRef.value?.contains(target)) return;
   setOpen(false);
 }
 
@@ -257,7 +264,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div :dir="resolvedDir" class="cp-popover-root">
+  <div :dir="resolvedDir" class="cp-popover-root" @focusout="onFocusOut">
     <button
       ref="triggerRef"
       type="button"
@@ -271,7 +278,7 @@ onBeforeUnmount(() => {
       @click="setOpen(!isOpen)"
     >
       <span class="cp-popover-trigger-swatch">
-        <span class="cp-swatch-fill" :style="{ background: currentValue }" />
+        <span class="cp-swatch-fill" :style="{ backgroundColor: toSafeCssColor(currentValue) }" />
       </span>
       <span>{{ currentValue.toUpperCase() }}</span>
       <svg

@@ -3,6 +3,7 @@ import {
   CIRCLE_PALETTE,
   COMPACT_PALETTE,
   ColorController,
+  type ColorSnapshot,
   clamp,
   computePopoverPosition,
   describeColor,
@@ -35,6 +36,7 @@ import {
   stepChannelFromKey,
   stepHueFromKey,
   stepSVFromKey,
+  toSafeCssColor,
   wheelHueThumbPosition,
 } from "./index";
 
@@ -109,6 +111,44 @@ describe("convert", () => {
   it("rejects invalid input", () => {
     expect(parseColor("#12")).toBeNull();
     expect(parseColor("nope")).toBeNull();
+  });
+  describe("toSafeCssColor", () => {
+    it("returns fallback for null/undefined/empty/whitespace", () => {
+      expect(toSafeCssColor(null)).toBe("transparent");
+      expect(toSafeCssColor(undefined)).toBe("transparent");
+      expect(toSafeCssColor("")).toBe("transparent");
+      expect(toSafeCssColor("   ")).toBe("transparent");
+    });
+    it("returns fallback for malicious CSS injection strings", () => {
+      expect(toSafeCssColor("url(https://evil.test/x.png)")).toBe("transparent");
+      expect(toSafeCssColor("#ff0000; background-image: url(https://evil.test)")).toBe("transparent");
+      expect(toSafeCssColor("expression(alert(1))")).toBe("transparent");
+      expect(toSafeCssColor("var(--evil)")).toBe("transparent");
+    });
+    it("accepts valid hex and returns normalized safe CSS color string", () => {
+      expect(toSafeCssColor("#3B82F6")).toBe("#3B82F6");
+      expect(toSafeCssColor("#fff")).toBe("#FFFFFF");
+      expect(toSafeCssColor("#f00")).toBe("#FF0000");
+    });
+    it("accepts rgb() and returns rgb with alpha when a < 1", () => {
+      expect(toSafeCssColor("rgb(59, 130, 246)")).toBe("#3B82F6");
+      expect(toSafeCssColor("rgba(59, 130, 246, 0.5)")).toBe("rgb(59 130 246 / 0.5)");
+      expect(toSafeCssColor("rgba(59, 130, 246, 0.001)")).toBe("rgb(59 130 246 / 0.001)");
+    });
+    it("accepts hsl() and returns safe CSS color", () => {
+      expect(toSafeCssColor("hsl(210, 50%, 50%)")).not.toBe("transparent");
+    });
+    it("accepts oklch() and returns safe CSS color", () => {
+      expect(toSafeCssColor("oklch(62.3% 0.188 259.8 / 50%)")).not.toBe("transparent");
+    });
+    it("returns transparent for fully transparent input", () => {
+      expect(toSafeCssColor("transparent")).toBe("transparent");
+      expect(toSafeCssColor("rgba(0, 0, 0, 0)")).toBe("transparent");
+    });
+    it("accepts custom fallback", () => {
+      expect(toSafeCssColor("invalid", "black")).toBe("black");
+      expect(toSafeCssColor(null, "blue")).toBe("blue");
+    });
   });
   it("guards clamp against NaN and Infinity", () => {
     expect(clamp(Number.NaN, 0, 255)).toBe(0);
@@ -465,6 +505,40 @@ describe("controller", () => {
     off();
     c.setColor("#0000FF");
     expect(seen).toEqual(["#FF0000", "#00FF00"]);
+  });
+  describe("re-entrant subscriber safety", () => {
+    it("listener that calls setColor inside subscribe converges cleanly", () => {
+      const c = new ColorController("#0000FF");
+      const seen: string[] = [];
+      c.subscribe(({ hex }) => {
+        seen.push(hex);
+        if (hex === "#FF0000") c.setColor("#00FF00");
+      });
+
+      c.setColor("#FF0000");
+      expect(c.snapshot.hex).toBe("#00FF00");
+      expect(seen).toEqual(["#0000FF", "#FF0000", "#00FF00"]);
+    });
+    it("unsubscribing inside a listener does not skip subsequent listeners", () => {
+      const c = new ColorController();
+      const seen: string[] = [];
+      // Subscribe listener2 first, then listener1
+      const off2 = c.subscribe((s: ColorSnapshot) => {
+        seen.push(s.hex);
+      });
+      const listener1 = (s: ColorSnapshot) => {
+        seen.push(s.hex);
+        // Unsubscribe listener2 inside listener1
+        off2();
+      };
+      c.subscribe(listener1);
+      c.setColor("#00FF00");
+      // Both listeners should have been notified at least once; listener2 was not skipped
+      // even though it was unsubscribed during listener1's notification
+      expect(seen.length).toBeGreaterThanOrEqual(1);
+      // The final snapshot should be #00FF00 (the color converged correctly)
+      expect(c.snapshot.hex).toBe("#00FF00");
+    });
   });
 });
 

@@ -20,10 +20,10 @@
 3개 프레임워크 패키지 모두 **17종 컴포넌트**를 동일하게 제공합니다:
 
 - **프리셋 (7종)**: `ColorPicker`, `ChromeColorPicker` (`HEX ↔ RGB ↔ HSL ↔ OKLCH`), `WheelColorPicker` (Hue 휠 + 2D SV 영역), `CompactColorPicker`, `CircleColorPicker`, `SwatchesColorPicker`, `SliderColorPicker`
-- **폼·트리거 (2종)**: `ColorInput` (폼 제출용 `name`, `copyable`, `clearable`, `allowEmpty` 지원), `ColorPickerPopover` (`variant` prop 또는 커스텀 슬롯, 열릴 때 첫 컨트롤로 포커스 이동, `Escape` 닫기·포커스 복원)
+- **폼·트리거 (2종)**: `ColorInput` (기본 `variant="chrome"`, 폼 제출용 `name`, `copyable`, `clearable`, `allowEmpty`, SSR 안전 ID), `ColorPickerPopover` (`variant` prop 또는 커스텀 슬롯, 열릴 때 첫 컨트롤로 포커스 이동, 외부 `focusout` 닫기, `Escape` 닫기·포커스 복원)
 - **프리미티브 (8종)**: `ColorArea`, `HueSlider`, `AlphaSlider`, `ColorWheel`, `ColorSwatch`, `SwatchGrid`, `ColorFormatInput`, `ContrastBadge`
 
-네이티브 **OKLCH** 지원(`outputFormat="oklch"`), 전체 `ColorSnapshot`을 전달하는 `onChangeEnd` 콜백, 실시간 **WCAG 대비** (`contrastAgainst`, `ContrastBadge`, `getContrastRatio`/`getContrastReport`), 내장 **EN/KO/JA/ZH/AR `locale`** (아랍어 자동 **RTL** 및 `dir` 지원)과 `labels` 오버라이드를 제공합니다. 접근성으로는 Hue/Alpha/Wheel 슬라이더의 단위 형식 `aria-valuetext`(`°`, `%`), `ColorInput`의 `aria-live="polite"` 복사 확인, 대비·최근 색상·스와치 그룹의 `role="group"` 라벨, Windows 강제 색상 모드(`forced-colors: active`) 지원, `pointer: coarse` ≥24px 터치 타깃을 갖췄습니다.
+네이티브 **OKLCH** 지원(`outputFormat="oklch"`), 전체 `ColorSnapshot`을 전달하는 `onChangeEnd` 콜백, 안전한 CSS 색상 정규화(`toSafeCssColor`), 실시간 **WCAG 대비** (`contrastAgainst`, `ContrastBadge`, `getContrastRatio`/`getContrastReport`), 내장 **EN/KO/JA/ZH/AR `locale`** (아랍어 자동 **RTL** 및 `dir` 지원)과 `labels` 오버라이드를 제공합니다. 접근성으로는 Hue/Alpha/Wheel 슬라이더의 단위 형식 `aria-valuetext`(`°`, `%`), `ColorInput`의 `aria-live="polite"` 복사 확인, 대비·최근 색상·스와치 그룹의 `role="group"` 라벨, Windows 강제 색상 모드(`forced-colors: active`) 지원, `pointer: coarse` ≥24px 터치 타깃을 갖췄습니다.
 
 ## 빠른 시작
 

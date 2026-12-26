@@ -8,6 +8,7 @@ import {
   ColorInput,
   ColorPicker,
   ColorPickerPopover,
+  ColorSwatch,
   ColorWheel,
   CompactColorPicker,
   ContrastBadge,
@@ -17,10 +18,14 @@ import {
   WheelColorPicker,
 } from "./lib/index";
 
-function mountTemp(Comp: unknown, props: Record<string, unknown>) {
+function mountTemp(
+  Comp: unknown,
+  props: Record<string, unknown>,
+  events?: Record<string, (event: CustomEvent<string>) => void>,
+) {
   const target = document.createElement("div");
   document.body.appendChild(target);
-  const app = mount(Comp as never, { target, props });
+  const app = mount(Comp as never, { target, props, events });
   flushSync();
   return {
     target,
@@ -32,6 +37,17 @@ function mountTemp(Comp: unknown, props: Record<string, unknown>) {
 }
 
 describe("ColorPicker (Svelte)", () => {
+  it.each([
+    [ColorSwatch, { color: "url(https://example.test/color.png)" }],
+    [ColorPickerPopover, { value: "url(https://example.test/color.png)" }],
+  ] as const)("uses a safe background color for invalid swatch CSS", (Component, props) => {
+    const { target, cleanup } = mountTemp(Component, props);
+    const swatch = target.querySelector<HTMLElement>(".cp-swatch-fill");
+    expect(swatch?.style.backgroundColor).toBe("transparent");
+    expect(swatch?.style.backgroundImage).toBe("");
+    cleanup();
+  });
+
   it("renders all controls including alpha channel and passes axe checks", async () => {
     const { target, cleanup } = mountTemp(ColorPicker, {
       value: "#336699",
@@ -82,7 +98,10 @@ describe("ColorPicker (Svelte)", () => {
     rInput.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", shiftKey: true, bubbles: true }));
     flushSync();
     expect(Number(rInput.value)).toBeGreaterThanOrEqual(60);
-    expect(onChangeEnd).toHaveBeenCalled();
+    expect(onChangeEnd).toHaveBeenCalledWith(
+      "#3D6699",
+      expect.objectContaining({ hex: "#3D6699", rgba: { r: 61, g: 102, b: 153, a: 1 } }),
+    );
     cleanup();
   });
 
@@ -134,6 +153,30 @@ describe("ColorPicker (Svelte)", () => {
 });
 
 describe("ColorPicker variants & popover (Svelte)", () => {
+  it.each([
+    [ColorInput, { open: true }],
+    [ColorPickerPopover, { open: true, variant: "chrome" }],
+  ] as const)("forwards the picker snapshot through onChangeEnd", (Component, props) => {
+    const onChangeEnd = vi.fn();
+    const changeEnd = vi.fn();
+    const { target, cleanup } = mountTemp(
+      Component,
+      { ...props, value: "#FF0000", outputFormat: "rgb", onChangeEnd },
+      { changeEnd },
+    );
+    const hue = target.querySelector('[data-slot="hue-slider"]') as HTMLInputElement;
+    hue.value = "120";
+    hue.dispatchEvent(new Event("input", { bubbles: true }));
+    hue.dispatchEvent(new KeyboardEvent("keyup", { key: "ArrowRight", bubbles: true }));
+    flushSync();
+    expect(onChangeEnd).toHaveBeenCalledWith(
+      "rgb(0, 255, 0)",
+      expect.objectContaining({ hex: "#00FF00", hsva: { h: 120, s: 1, v: 1, a: 1 } }),
+    );
+    expect(changeEnd).toHaveBeenCalledWith(expect.objectContaining({ detail: "rgb(0, 255, 0)" }));
+    cleanup();
+  });
+
   it("ChromeColorPicker toggles HEX -> RGB -> HSL -> OKLCH and passes axe", async () => {
     const { target, cleanup } = mountTemp(ChromeColorPicker, { value: "#FF0000", enableAlpha: true });
     const toggle = target.querySelector('[data-slot="format-toggle"]') as HTMLButtonElement;
@@ -233,6 +276,38 @@ describe("ColorPicker variants & popover (Svelte)", () => {
     flushSync();
     expect(target.querySelector('[role="dialog"]')).toBeNull();
     expect(document.activeElement).toBe(trigger);
+    cleanup();
+  });
+
+  it.each([
+    [ColorPickerPopover, "popover-trigger"],
+    [ColorInput, "color-input-trigger"],
+  ] as const)("closes the dialog when focus leaves and keeps focus on the destination", async (Component, slot) => {
+    const { target, cleanup } = mountTemp(Component, { value: "#3B82F6", variant: "chrome", id: "brand-picker" });
+    const outside = document.createElement("button");
+    target.after(outside);
+    const trigger = target.querySelector(`[data-slot="${slot}"]`) as HTMLButtonElement;
+    trigger.focus();
+    trigger.click();
+    await tick();
+    await tick();
+
+    const panel = target.querySelector('[role="dialog"]') as HTMLElement;
+    const hue = panel.querySelector('[data-slot="hue-slider"]') as HTMLInputElement;
+    expect(panel.id).toBe("brand-picker");
+    expect(trigger.getAttribute("aria-controls")).toBe(panel.id);
+    hue.focus();
+    trigger.focus();
+    flushSync();
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+
+    hue.focus();
+    outside.focus();
+    flushSync();
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(target.querySelector('[role="dialog"]')).toBeNull();
+    expect(document.activeElement).toBe(outside);
+    outside.remove();
     cleanup();
   });
 });
